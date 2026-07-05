@@ -18,6 +18,10 @@ interface StorageDriver {
   deleteWorkspaceLogo(storageKey: string): Promise<void>;
   saveWorkspaceCover(buffer: Buffer, mimeType: string): Promise<StoredFile>;
   deleteWorkspaceCover(storageKey: string): Promise<void>;
+  saveProjectIcon(buffer: Buffer, mimeType: string): Promise<StoredFile>;
+  deleteProjectIcon(storageKey: string): Promise<void>;
+  saveProjectCover(buffer: Buffer, mimeType: string): Promise<StoredFile>;
+  deleteProjectCover(storageKey: string): Promise<void>;
 }
 
 const EXTENSION_BY_MIME: Record<string, string> = {
@@ -58,6 +62,10 @@ const localDriver: StorageDriver = {
   deleteWorkspaceLogo: (storageKey) => deleteFromFolder('workspace-logos', storageKey),
   saveWorkspaceCover: (buffer, mimeType) => saveToFolder('workspace-covers', buffer, mimeType),
   deleteWorkspaceCover: (storageKey) => deleteFromFolder('workspace-covers', storageKey),
+  saveProjectIcon: (buffer, mimeType) => saveToFolder('project-icons', buffer, mimeType),
+  deleteProjectIcon: (storageKey) => deleteFromFolder('project-icons', storageKey),
+  saveProjectCover: (buffer, mimeType) => saveToFolder('project-covers', buffer, mimeType),
+  deleteProjectCover: (storageKey) => deleteFromFolder('project-covers', storageKey),
 };
 
 /**
@@ -81,6 +89,10 @@ const cloudinaryDriver: StorageDriver = {
   deleteWorkspaceLogo: notConfigured,
   saveWorkspaceCover: notConfigured,
   deleteWorkspaceCover: notConfigured,
+  saveProjectIcon: notConfigured,
+  deleteProjectIcon: notConfigured,
+  saveProjectCover: notConfigured,
+  deleteProjectCover: notConfigured,
 };
 
 export const storageService: StorageDriver =

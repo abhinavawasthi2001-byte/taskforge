@@ -110,4 +110,31 @@ export const emailService = {
       ),
     });
   },
+
+  /**
+   * Unlike workspace invitations, adding someone to a project is
+   * immediate (they're already a workspace member) — this is a
+   * best-effort notification, not an invitation the recipient must
+   * accept. Callers should `.catch()` this rather than fail the request
+   * if delivery fails, same pattern as every other outbound email here.
+   */
+  async sendAddedToProjectEmail(
+    to: string,
+    actorName: string,
+    projectName: string,
+    workspaceId: string,
+    projectId: string,
+  ): Promise<void> {
+    const url = `${env.clientOrigin}/workspaces/${workspaceId}/projects/${projectId}`;
+    await sendEmail({
+      to,
+      subject: `${actorName} added you to ${projectName} on TaskForge`,
+      html: actionEmailHtml(
+        `You're on ${projectName}`,
+        `${actorName} added you to <strong>${projectName}</strong>. You can start collaborating right away.`,
+        url,
+        'Open Project',
+      ),
+    });
+  },
 };

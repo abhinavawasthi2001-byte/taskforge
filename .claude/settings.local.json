@@ -145,13 +145,41 @@
       "Bash(npx --prefix frontend prettier --write ../README.md ../docs/phase-3-workspaces.md ../backend/CLAUDE.md ../frontend/CLAUDE.md)",
       "Bash(npx --prefix frontend prettier --write README.md docs/phase-3-workspaces.md backend/CLAUDE.md frontend/CLAUDE.md)",
       "Bash(/usr/bin/curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/workspaces)",
-      "Bash(/usr/bin/curl -s -o /dev/null -w \"%{http_code}\\\\n\" \"http://localhost:3000/workspaces/6a4a610b83c451002c7d3943/settings\")"
+      "Bash(/usr/bin/curl -s -o /dev/null -w \"%{http_code}\\\\n\" \"http://localhost:3000/workspaces/6a4a610b83c451002c7d3943/settings\")",
+      "Bash(node -e \"console.log\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('login.json'\\)\\).data.accessToken\\)\")",
+      "Bash(/usr/bin/curl -s -X POST http://localhost:5000/api/workspaces -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"name\":\"Phase4 Test WS\",\"visibility\":\"private\"}')",
+      "Bash(node -e \"console.log\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('ws.json'\\)\\).data.workspace.id\\)\")",
+      "Bash(/usr/bin/curl -s http://localhost:5000/api/project-templates -H 'Authorization: Bearer __TRACKED_VAR__')",
+      "Read(//private/tmp/**)",
+      "Bash(/usr/bin/curl -s -X POST http://localhost:5000/api/projects -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"workspaceId\":\"__TRACKED_VAR__\",\"name\":\"Website Redesign\",\"templateKey\":\"software_development\",\"visibility\":\"private\"}')",
+      "Bash(node -e \"console.log\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('project.json'\\)\\).data.project.id\\)\")",
+      "Bash(/usr/bin/curl -s http://localhost:5000/api/projects/__TRACKED_VAR__/labels -H 'Authorization: Bearer __TRACKED_VAR__')",
+      "Bash(/usr/bin/curl -s http://localhost:5000/api/projects/__TRACKED_VAR__/dashboard -H 'Authorization: Bearer __TRACKED_VAR__')",
+      "Bash(EMAIL2=\"ph4member1783263840@test.com\" *)",
+      "Bash(tail -14 /tmp/backend-dev.log)",
+      "Bash(node -e \"console.log\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('login2.json'\\)\\).data.accessToken\\)\")",
+      "Bash(/usr/bin/curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' http://localhost:5000/api/projects/__TRACKED_VAR__ -H 'Authorization: Bearer __TRACKED_VAR__')",
+      "Bash(/usr/bin/curl -s -X POST http://localhost:5000/api/workspaces/__TRACKED_VAR__/invite-link -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"role\":\"developer\"}')",
+      "Bash(node -e \"console.log\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('invitelink.json'\\)\\).data.link.url.split\\('/'\\).pop\\(\\)\\)\")",
+      "Bash(/usr/bin/curl -s -X POST http://localhost:5000/api/projects/__TRACKED_VAR__/members -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"userId\":\"__TRACKED_VAR__\",\"role\":\"developer\"}')",
+      "Bash(node -e \"console.log\\(JSON.parse\\(require\\('fs'\\).readFileSync\\('addmember.json'\\)\\).data.member.id\\)\")",
+      "Bash(/usr/bin/curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X DELETE http://localhost:5000/api/projects/__TRACKED_VAR__/members/__TRACKED_VAR__ -H 'Authorization: Bearer __TRACKED_VAR__')",
+      "Bash(/usr/bin/curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X POST http://localhost:5000/api/projects/__TRACKED_VAR__/labels -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"name\":\"Test Label\"}')",
+      "Bash(/usr/bin/curl -s -X POST http://localhost:5000/api/projects -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"workspaceId\":\"__TRACKED_VAR__\",\"name\":\"Internal Docs\",\"visibility\":\"internal\"}')",
+      "Bash(/usr/bin/curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X PATCH http://localhost:5000/api/projects/__TRACKED_VAR__ -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{\"description\":\"hacked\"}')",
+      "Bash(/usr/bin/curl -s -X POST http://localhost:5000/api/projects/__TRACKED_VAR__/duplicate -H 'Content-Type: application/json' -H 'Authorization: Bearer __TRACKED_VAR__' -d '{}')",
+      "Bash(/usr/bin/curl -s 'http://localhost:5000/api/projects?workspaceId=__TRACKED_VAR__&filter=archived' -H 'Authorization: Bearer __TRACKED_VAR__')",
+      "Bash(rm -f /tmp/register.json /tmp/register2.json /tmp/login.json /tmp/login2.json /tmp/ws.json /tmp/project.json /tmp/internal.json /tmp/dup.json /tmp/addmember.json /tmp/invitelink.json)",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/new\" \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/members\" \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/settings\")",
+      "Bash(/usr/bin/curl -s \"http://localhost:3000/workspaces/x/projects/y/settings\")",
+      "Bash(npx --prefix frontend prettier --write README.md docs/phase-4-projects.md backend/CLAUDE.md frontend/CLAUDE.md)"
     ],
     "additionalDirectories": [
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge",
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/.git",
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]",
-      "/private/tmp"
+      "/private/tmp",
+      "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects"
     ]
   }
 }

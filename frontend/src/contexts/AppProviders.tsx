@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { AuthProvider } from '@/contexts/AuthProvider';
+import { ProjectProvider } from '@/contexts/ProjectProvider';
 import { QueryProvider } from '@/contexts/QueryProvider';
 import { SidebarProvider } from '@/contexts/SidebarProvider';
 import { WorkspaceProvider } from '@/contexts/WorkspaceProvider';
@@ -23,7 +24,9 @@ export function AppProviders({ children }: AppProvidersProps) {
         <QueryProvider>
           <AuthProvider>
             <WorkspaceProvider>
-              <SidebarProvider>{children}</SidebarProvider>
+              <ProjectProvider>
+                <SidebarProvider>{children}</SidebarProvider>
+              </ProjectProvider>
             </WorkspaceProvider>
           </AuthProvider>
         </QueryProvider>

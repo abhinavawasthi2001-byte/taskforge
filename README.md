@@ -22,6 +22,8 @@ TaskForge/
   security decisions, and the full auth folder structure.
 - [Phase 3 — Workspaces](./docs/phase-3-workspaces.md) — multi-tenant workspace model,
   invitation/invite-link flows, permission design, and the full workspace folder structure.
+- [Phase 4 — Projects](./docs/phase-4-projects.md) — project role/permission model,
+  visibility-tiered access, templates, and the full project folder structure.
 
 ## Quick start
 
@@ -50,5 +52,13 @@ management, and role-based access control. See
 logo/cover upload, archive/restore), a sidebar workspace switcher with recent/search, email
 invitations and reusable invite links, member management with rank-based role/permission
 enforcement, ownership transfer, workspace statistics/activity, and a tabbed settings page. See
-[docs/phase-3-workspaces.md](./docs/phase-3-workspaces.md). Phase 4 begins on top of this
-foundation.
+[docs/phase-3-workspaces.md](./docs/phase-3-workspaces.md).
+
+**Phase 4 — complete.** Project management within a workspace: project CRUD (icon/cover upload,
+archive/restore, duplicate, favorite/pin), 9 seeded creation templates, visibility-tiered access
+(public/internal/private, including an "implicit viewer" tier for workspace members without
+explicit project membership), a third independent role/permission system scoped to each project,
+member management (no invitation step — members must already belong to the workspace), a project
+dashboard (statistics, health, activity, upcoming deadlines), and per-project labels/statuses/
+priorities. See [docs/phase-4-projects.md](./docs/phase-4-projects.md). Phase 5 begins on top of
+this foundation.

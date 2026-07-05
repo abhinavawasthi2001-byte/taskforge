@@ -19,6 +19,8 @@ Deeper architectural writeups exist in `../docs/`:
 - `../docs/phase-2-authentication.md` — auth flow, refresh-token rotation, RBAC, security decisions.
 - `../docs/phase-3-workspaces.md` — multi-tenant workspace model, invitation/invite-link flows,
   permission design, page consolidation decisions.
+- `../docs/phase-4-projects.md` — project role/permission model, visibility-tiered access,
+  templates, page consolidation decisions.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -44,19 +46,20 @@ Requires the backend running at `NEXT_PUBLIC_API_BASE_URL` (see `.env.local`, de
 **Path alias**: `@/*` → `src/*` (see `tsconfig.json`).
 
 **Provider composition matters** — `src/contexts/AppProviders.tsx` nests, in order: `ThemeProvider` →
-`AntdAppProvider` → `QueryProvider` → `AuthProvider` → `WorkspaceProvider` → `SidebarProvider`. This
-is the one file to check when a new global provider needs adding, or when something inside one
-provider needs a value from another (e.g. `AuthProvider`'s API calls go through the axios instance
-`QueryProvider`'s consumers also use; `WorkspaceProvider` needs `useAuth().isAuthenticated` before it
-fetches anything).
+`AntdAppProvider` → `QueryProvider` → `AuthProvider` → `WorkspaceProvider` → `ProjectProvider` →
+`SidebarProvider`. This is the one file to check when a new global provider needs adding, or when
+something inside one provider needs a value from another (e.g. `AuthProvider`'s API calls go through
+the axios instance `QueryProvider`'s consumers also use; `WorkspaceProvider` needs
+`useAuth().isAuthenticated` before it fetches anything; `ProjectProvider` needs
+`WorkspaceProvider`'s `currentWorkspace` before it can fetch that workspace's projects).
 
 **Critical gotcha — Ant Design + React Server Components**: any Ant Design component accessed via a
 dotted static sub-property (`Typography.Title`, `Layout.Content`, `Input.Password`, `Menu.Item`, …)
 resolves to `undefined` when rendered from a Server Component in this Next.js/antd version — but
 works fine from a Client Component. This was confirmed by isolating it with a throwaway debug route
 during the Bootstrap→Ant Design migration. **Every file under `components/ui/`, `components/auth/`,
-`components/dashboard/`, `components/layout/`, `components/workspace/`, and `layouts/` is marked
-`'use client'`** as the systematic fix. If you add a new component that imports antd, keep it a Client Component — don't try
+`components/dashboard/`, `components/layout/`, `components/workspace/`, `components/project/`, and
+`layouts/` is marked `'use client'`** as the systematic fix. If you add a new component that imports antd, keep it a Client Component — don't try
 to make it a Server Component "for performance," it will break at build time with an opaque
 "Element type is invalid" error.
 
@@ -121,6 +124,20 @@ small MRU list backing the switcher's "Recent" section. See `../docs/phase-3-wor
 workspace roles are a separate system from the global `UserRole`, and why email invitations and
 reusable invite links are modeled/routed as two distinct flows.
 
+**Projects (Phase 4)**: `contexts/ProjectContext.ts` + `ProjectProvider.tsx` own "which project is
+currently active WITHIN the active workspace" — one level below `WorkspaceProvider` in the
+hierarchy (Workspace → Projects → Selected Project). It resets whenever the active workspace
+changes, since each workspace has its own `localStorage` key
+(`constants/projectStorage.constants.ts`) — switching workspaces naturally restores that
+workspace's own last-selected project (or none) instead of carrying over the previous one. The
+Sidebar's `ProjectSwitcher` renders directly below `WorkspaceSwitcher` and, unlike
+`WorkspaceSwitcher`, navigates to the project's dashboard on selection (there's no
+"workspace-level landing page" a selection needs to preserve staying on). `ProjectDto.myRole` is
+`null` for an "implicit viewer" — a workspace member who can see a `public`/`internal` project
+without an explicit `ProjectMember` row; `ProjectRoleBadge` renders that as a plain "Viewer" tag.
+See `../docs/phase-4-projects.md` for the full visibility-tiered access model and why project roles
+are a third, independent system from both `UserRole` and `WorkspaceRole`.
+
 ## Where to look
 
 | Concern                                                              | File(s)                                                                                                                                             |
@@ -155,3 +172,9 @@ reusable invite links are modeled/routed as two distinct flows.
 | Workspace components (cards, switcher, badges, modals)               | `src/components/workspace/*.tsx` (barrel: `index.ts`)                                                                                               |
 | Workspace pages (list/create/dashboard/members/invitations/settings) | `src/app/(dashboard)/workspaces/**/page.tsx`                                                                                                        |
 | Standalone invitation/invite-link pages                              | `src/app/invitations/[token]/page.tsx`, `src/app/join/[token]/page.tsx`                                                                             |
+| Active-project state/hook                                            | `src/contexts/ProjectContext.ts`, `ProjectProvider.tsx`                                                                                             |
+| All `/api/projects` (+ `/api/project-templates`) calls               | `src/services/project.service.ts`                                                                                                                   |
+| Project TanStack Query hooks                                         | `src/hooks/useProject{,s,Members,Activity,Dashboard,Labels,Statuses,Priorities,Templates}.ts`                                                       |
+| Project-scoped role/permission enums                                 | `src/types/project.types.ts`                                                                                                                        |
+| Project components (cards, switcher, badges, uploads, add-member)    | `src/components/project/*.tsx` (barrel: `index.ts`)                                                                                                 |
+| Project pages (list/create/dashboard/members/settings)               | `src/app/(dashboard)/workspaces/[id]/projects/**/page.tsx`                                                                                          |

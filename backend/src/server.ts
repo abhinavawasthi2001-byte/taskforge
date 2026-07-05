@@ -1,10 +1,12 @@
 import { createApp } from '@/app';
 import { env } from '@/config/env.config';
 import { connectDatabase } from '@/database/connectDatabase';
+import { seedProjectTemplates } from '@/seeds/projectTemplate.seed';
 import { logger } from '@/utils/logger.util';
 
 async function bootstrap(): Promise<void> {
   await connectDatabase();
+  await seedProjectTemplates();
 
   const app = createApp();
 

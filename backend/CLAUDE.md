@@ -14,6 +14,8 @@ Deeper architectural writeups already exist in `../docs/`:
 - `../docs/phase-2-authentication.md` — auth flow, refresh-token rotation, RBAC, security decisions.
 - `../docs/phase-3-workspaces.md` — multi-tenant workspace model, invitation/invite-link flows,
   permission design, cursor pagination trade-offs.
+- `../docs/phase-4-projects.md` — project role/permission model, visibility-tiered access,
+  templates, page consolidations.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -89,10 +91,10 @@ Mongo-operator-key stripper — not `express-mongo-sanitize`, which mutates `req
 property under Express 5) → static `/uploads` → rate-limited `/api` routes.
 
 **Avatar storage**: `services/storage.service.ts` defines a `StorageDriver` interface (`saveAvatar`,
-`deleteAvatar`, plus Phase 3's `save/deleteWorkspaceLogo`/`save/deleteWorkspaceCover`) with a `local`
-implementation (writes to `UPLOAD_DIR/<folder>`, served statically) and a `cloudinary` stub gated by
-`STORAGE_DRIVER` env var. Swapping to Cloudinary means implementing that one interface — no caller
-changes.
+`deleteAvatar`, plus Phase 3's `save/deleteWorkspaceLogo`/`save/deleteWorkspaceCover` and Phase 4's
+`save/deleteProjectIcon`/`save/deleteProjectCover`) with a `local` implementation (writes to
+`UPLOAD_DIR/<folder>`, served statically) and a `cloudinary` stub gated by `STORAGE_DRIVER` env var.
+Swapping to Cloudinary means implementing that one interface — no caller changes.
 
 **Workspaces (Phase 3)**: every Project/Issue/Sprint (future phases) belongs to a `Workspace`; a
 user can belong to many. `WorkspaceMember.role` is a _separate_ role system from the global
@@ -109,12 +111,27 @@ different security properties — don't conflate them. Cursor pagination
 pipeline (not `find()+populate()`) because member search matches the _joined_ user's fields.
 
 **Express 5 + ts-node gotcha**: global `Express.Request` augmentations (e.g.
-`types/workspace.types.ts`) only register under `ts-node`'s dev server if the file is genuinely
-`require()`'d somewhere in the real import graph — an `import type`-only reference is erased by
-TypeScript and silently never registers, even though `tsc --noEmit` passes clean (its whole-program
-check doesn't have this issue). Fixed via an explicit side-effect import in `app.ts`. Any new global
-augmentation file needs the same treatment or `npm run dev` will crash on a property that `tsc`
-insists exists.
+`types/workspace.types.ts`, `types/project.types.ts`) only register under `ts-node`'s dev server if
+the file is genuinely `require()`'d somewhere in the real import graph — an `import type`-only
+reference is erased by TypeScript and silently never registers, even though `tsc --noEmit` passes
+clean (its whole-program check doesn't have this issue). Fixed via explicit side-effect imports in
+`app.ts`. Any new global augmentation file needs the same treatment or `npm run dev` will crash on a
+property that `tsc` insists exists.
+
+**Projects (Phase 4)**: every Project belongs to a `Workspace`; a workspace member can belong to
+many of its projects, with a THIRD independent role system (`ProjectMember.role`) — see
+`../docs/phase-4-projects.md` for why this doesn't collapse into `WorkspaceMember.role`.
+`middlewares/projectAccess.middleware.ts#requireProjectAccess` resolves access by visibility:
+`private` needs an explicit `ProjectMember` row (404 otherwise, non-disclosure); `internal`/`public`
+grant any workspace member view-only access via `IMPLICIT_VIEWER_PERMISSIONS`, with
+`req.projectMember` left `undefined`. `POST /api/projects` and `GET /api/projects` are flat (not
+nested under `/workspaces/:id`) per the spec's literal endpoint list, so
+`requireWorkspaceMemberForProjectCreate`/`...ForProjectList` read `workspaceId` from the body/query
+instead of a route param. Adding a project member has no invitation step — `userId` must already be
+a workspace member (`projectMember.service.ts#add`, 422 otherwise). `ProjectTemplate` is seeded at
+boot (`seeds/projectTemplate.seed.ts`, idempotent upsert by `key`) from
+`constants/projectTemplates.constants.ts` — that constants file is the actual source of truth for
+what a new project is pre-populated with.
 
 ## Where to look
 
@@ -155,3 +172,10 @@ insists exists.
 | Email invitation + invite-link logic                               | `src/services/workspaceInvitation.service.ts`                                          |
 | Cursor pagination helper                                           | `src/utils/cursorPagination.util.ts`                                                   |
 | Search-aware member listing (aggregation pipeline)                 | `src/repositories/workspaceMember.repository.ts`                                       |
+| Project-scoped roles/permissions                                   | `src/constants/projectRoles.constants.ts`                                              |
+| Project routes (full endpoint list)                                | `src/routes/project.routes.ts`                                                         |
+| Project membership + visibility-tiered access guards               | `src/middlewares/projectAccess.middleware.ts`                                          |
+| Project CRUD/archive/duplicate/favorite/pin/dashboard logic        | `src/services/project.service.ts`                                                      |
+| Project member add/role/status/removal/ownership-transfer logic    | `src/services/projectMember.service.ts`                                                |
+| Project templates (seed source of truth)                           | `src/constants/projectTemplates.constants.ts`, `src/seeds/projectTemplate.seed.ts`     |
+| Label/status/priority CRUD                                         | `src/services/project{Label,Status,Priority}.service.ts`                               |

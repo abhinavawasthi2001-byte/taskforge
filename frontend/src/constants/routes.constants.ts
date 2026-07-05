@@ -39,4 +39,13 @@ export const ROUTES = {
   workspaceSettings: (id: string) => `/workspaces/${id}/settings`,
   invitationAccept: (token: string) => `/invitations/${token}`,
   workspaceJoin: (token: string) => `/join/${token}`,
+  /** Projects are scoped to a workspace (Phase 4): Workspace → Projects → Selected Project. */
+  workspaceProjects: (workspaceId: string) => `/workspaces/${workspaceId}/projects`,
+  projectCreate: (workspaceId: string) => `/workspaces/${workspaceId}/projects/new`,
+  projectDashboard: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}`,
+  projectMembers: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/members`,
+  projectSettings: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/settings`,
 } as const;

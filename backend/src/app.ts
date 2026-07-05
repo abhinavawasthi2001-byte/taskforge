@@ -12,13 +12,15 @@ import { notFoundHandler } from '@/middlewares/notFoundHandler.middleware';
 import { apiRateLimiter } from '@/middlewares/rateLimit.middleware';
 import { sanitizeRequest } from '@/middlewares/sanitize.middleware';
 import routes from '@/routes/index.routes';
-// Side-effect import: registers the `req.workspaceMember`/`validatedQuery`
-// global Express.Request augmentation. Every other reference to this
-// module is `import type`, which TypeScript erases entirely — under
-// ts-node's lazy, require-order-dependent compilation (unlike `tsc`'s
-// whole-program pass, which sees it regardless), the ambient declaration
-// never registers unless something actually executes a real import of it.
+// Side-effect imports: register the `req.workspaceMember`/`validatedQuery`
+// and `req.project`/`req.projectMember` global Express.Request
+// augmentations. Every other reference to these modules is `import type`,
+// which TypeScript erases entirely — under ts-node's lazy, require-order-
+// dependent compilation (unlike `tsc`'s whole-program pass, which sees it
+// regardless), the ambient declaration never registers unless something
+// actually executes a real import of it.
 import '@/types/workspace.types';
+import '@/types/project.types';
 
 /**
  * Builds and configures the Express application. Kept separate from

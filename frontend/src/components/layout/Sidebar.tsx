@@ -28,62 +28,75 @@ import { UserDropdown } from '@/components/auth/UserDropdown';
 import { Badge } from '@/components/ui/Badge';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
+import { ProjectSwitcher } from '@/components/project/ProjectSwitcher';
 import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher';
 import { env } from '@/constants/env.constants';
 import { ROUTES } from '@/constants/routes.constants';
 import { useSidebar } from '@/contexts/SidebarContext';
+import { useWorkspaceContext } from '@/contexts/WorkspaceContext';
 
 type SidebarMenuItem = Required<MenuProps>['items'][number];
 
 const NAV_ICON_SIZE = 16;
 
-const PRIMARY_NAV_ITEMS: SidebarMenuItem[] = [
-  {
-    key: ROUTES.DASHBOARD,
-    icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.DASHBOARD}>Dashboard</Link>,
-  },
-  {
-    key: ROUTES.ISSUES,
-    icon: <ListTodo size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.ISSUES}>Issues</Link>,
-  },
-  {
-    key: ROUTES.PROJECTS,
-    icon: <LayoutGrid size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.PROJECTS}>Projects</Link>,
-  },
-  {
-    key: ROUTES.BOARDS,
-    icon: <Kanban size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.BOARDS}>Boards</Link>,
-  },
-  {
-    key: ROUTES.SPRINTS,
-    icon: <Zap size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.SPRINTS}>Sprints</Link>,
-  },
-  {
-    key: ROUTES.REPORTS,
-    icon: <ChartColumn size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.REPORTS}>Reports</Link>,
-  },
-  {
-    key: ROUTES.CALENDAR,
-    icon: <Calendar size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.CALENDAR}>Calendar</Link>,
-  },
-  {
-    key: ROUTES.DOCUMENTS,
-    icon: <FileText size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.DOCUMENTS}>Documents</Link>,
-  },
-  {
-    key: ROUTES.USERS,
-    icon: <Users size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.USERS}>Users</Link>,
-  },
-];
+/**
+ * "Projects" is the one primary nav item scoped to the active workspace
+ * (Phase 4) — it needs `workspaceId` to build its link, so this is a
+ * function instead of a static array like the other nav lists. Falls
+ * back to the static placeholder route if no workspace is active yet
+ * (first paint, before WorkspaceProvider resolves one).
+ */
+function buildPrimaryNavItems(workspaceId: string | null): SidebarMenuItem[] {
+  const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
+
+  return [
+    {
+      key: ROUTES.DASHBOARD,
+      icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.DASHBOARD}>Dashboard</Link>,
+    },
+    {
+      key: ROUTES.ISSUES,
+      icon: <ListTodo size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.ISSUES}>Issues</Link>,
+    },
+    {
+      key: projectsHref,
+      icon: <LayoutGrid size={NAV_ICON_SIZE} />,
+      label: <Link href={projectsHref}>Projects</Link>,
+    },
+    {
+      key: ROUTES.BOARDS,
+      icon: <Kanban size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.BOARDS}>Boards</Link>,
+    },
+    {
+      key: ROUTES.SPRINTS,
+      icon: <Zap size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.SPRINTS}>Sprints</Link>,
+    },
+    {
+      key: ROUTES.REPORTS,
+      icon: <ChartColumn size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.REPORTS}>Reports</Link>,
+    },
+    {
+      key: ROUTES.CALENDAR,
+      icon: <Calendar size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.CALENDAR}>Calendar</Link>,
+    },
+    {
+      key: ROUTES.DOCUMENTS,
+      icon: <FileText size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.DOCUMENTS}>Documents</Link>,
+    },
+    {
+      key: ROUTES.USERS,
+      icon: <Users size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.USERS}>Users</Link>,
+    },
+  ];
+}
 
 const SETTINGS_NAV_ITEMS: SidebarMenuItem[] = [
   {
@@ -160,6 +173,8 @@ function SectionLabel({ children, collapsed }: { children: string; collapsed: bo
 export function Sidebar() {
   const pathname = usePathname();
   const { collapsed, toggleCollapsed } = useSidebar();
+  const { currentWorkspace } = useWorkspaceContext();
+  const primaryNavItems = buildPrimaryNavItems(currentWorkspace?.id ?? null);
 
   return (
     <Layout.Sider
@@ -192,13 +207,14 @@ export function Sidebar() {
         </Flex>
 
         <WorkspaceSwitcher collapsed={collapsed} />
+        <ProjectSwitcher collapsed={collapsed} />
 
         <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 8 }}>
           <Menu
             mode="inline"
             inlineCollapsed={collapsed}
             selectedKeys={[pathname]}
-            items={PRIMARY_NAV_ITEMS}
+            items={primaryNavItems}
             style={{ border: 'none', background: 'transparent' }}
           />
 
