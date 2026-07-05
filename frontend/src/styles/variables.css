@@ -1,0 +1,94 @@
+/*
+ * Centralized design tokens for TaskForge's custom (non-Ant Design)
+ * surfaces — dashboard cards, charts, sidebar, navbar. Ant Design's own
+ * components are themed separately via `theme/themes.config.ts`; the
+ * `--tf-color-primary`/`--tf-font-family` values here are kept in sync
+ * with `theme/tokens.constants.ts` by convention (CSS can't import a JS
+ * module, so this is a deliberate, low-churn duplication).
+ *
+ * Light values live on `:root`; `[data-theme='dark']` overrides only what
+ * changes between themes, so both stay easy to compare.
+ */
+
+:root {
+  /* Layout */
+  --tf-sidebar-width-expanded: 260px;
+  --tf-sidebar-width-collapsed: 80px;
+  --tf-navbar-height: 64px;
+  --tf-transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Spacing scale */
+  --tf-space-1: 4px;
+  --tf-space-2: 8px;
+  --tf-space-3: 12px;
+  --tf-space-4: 16px;
+  --tf-space-5: 20px;
+  --tf-space-6: 24px;
+  --tf-space-8: 32px;
+  --tf-space-10: 40px;
+
+  /* Radius */
+  --tf-radius-control: 8px;
+  --tf-radius-card: 16px;
+  --tf-radius-pill: 999px;
+
+  /* Typography */
+  --tf-font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Brand + status accents */
+  --tf-color-primary: #4f46e5;
+  --tf-color-primary-soft: #eef2ff;
+  --tf-color-success: #16a34a;
+  --tf-color-success-soft: #ecfdf3;
+  --tf-color-warning: #d97706;
+  --tf-color-warning-soft: #fff7ed;
+  --tf-color-danger: #dc2626;
+  --tf-color-danger-soft: #fef2f2;
+  --tf-color-info: #2563eb;
+  --tf-color-info-soft: #eff6ff;
+  --tf-color-purple: #7c3aed;
+  --tf-color-purple-soft: #f5f3ff;
+
+  /* Chart palette (donut/bar series) */
+  --tf-chart-1: #4f46e5;
+  --tf-chart-2: #2563eb;
+  --tf-chart-3: #d97706;
+  --tf-chart-4: #16a34a;
+  --tf-chart-5: #dc2626;
+
+  /* Surfaces */
+  --tf-color-bg-page: #f7f8fa;
+  --tf-color-bg-surface: #ffffff;
+  --tf-color-bg-surface-hover: #f2f3f7;
+  --tf-color-border: #e7e9ee;
+  --tf-color-text-primary: rgba(17, 24, 39, 0.92);
+  --tf-color-text-secondary: rgba(17, 24, 39, 0.62);
+  --tf-color-text-tertiary: rgba(17, 24, 39, 0.42);
+
+  /* Shadows */
+  --tf-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --tf-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+  --tf-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.09);
+}
+
+[data-theme='dark'] {
+  --tf-color-primary-soft: rgba(79, 70, 229, 0.16);
+  --tf-color-success-soft: rgba(22, 163, 74, 0.16);
+  --tf-color-warning-soft: rgba(217, 119, 6, 0.16);
+  --tf-color-danger-soft: rgba(220, 38, 38, 0.16);
+  --tf-color-info-soft: rgba(37, 99, 235, 0.16);
+  --tf-color-purple-soft: rgba(124, 58, 237, 0.16);
+
+  --tf-color-bg-page: #0b0e14;
+  --tf-color-bg-surface: #141824;
+  --tf-color-bg-surface-hover: #1b202f;
+  --tf-color-border: #262c3d;
+  --tf-color-text-primary: rgba(255, 255, 255, 0.92);
+  --tf-color-text-secondary: rgba(255, 255, 255, 0.64);
+  --tf-color-text-tertiary: rgba(255, 255, 255, 0.44);
+
+  --tf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --tf-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.36);
+  --tf-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
+}

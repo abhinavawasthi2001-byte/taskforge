@@ -1,0 +1,157 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+The Next.js 15 (App Router) + TypeScript frontend for TaskForge, an enterprise issue-tracking platform.
+Completely separate from `../backend` — talks to it only via the REST API (`services/*.service.ts` +
+axios) and mirrors its response/DTO shapes in `src/types/*.ts` by hand (no shared package).
+
+UI is built entirely on **Ant Design** (not Bootstrap, despite what older docs/specs in this repo may
+say — that migration is done) plus **lucide-react** icons and a custom CSS-variable design system for
+anything Ant Design doesn't style (dashboard cards, charts, sidebar/navbar chrome).
+
+Deeper architectural writeups exist in `../docs/`:
+
+- `../docs/frontend-architecture.md` — folder-by-folder rationale, package choices (predates the
+  Ant Design migration and auth phase — this CLAUDE.md's "Where to look" table is more current).
+- `../docs/phase-2-authentication.md` — auth flow, refresh-token rotation, RBAC, security decisions.
+- `../docs/phase-3-workspaces.md` — multi-tenant workspace model, invitation/invite-link flows,
+  permission design, page consolidation decisions.
+- `../docs/environment-variables.md` — what every env var does.
+
+## Commands
+
+```bash
+npm run dev           # next dev, http://localhost:3000
+npm run build           # next build (also type-checks and lints)
+npm run start              # next start — run build first
+npm run typecheck             # tsc --noEmit
+npm run lint                    # eslint
+npm run lint:fix                  # eslint --fix
+npm run format                      # prettier --write .
+npm run format:check                  # prettier --check .
+```
+
+No test framework is configured yet — there are no test files or test script.
+
+Requires the backend running at `NEXT_PUBLIC_API_BASE_URL` (see `.env.local`, default
+`http://localhost:5000/api`) for anything beyond static pages to work.
+
+## Architecture
+
+**Path alias**: `@/*` → `src/*` (see `tsconfig.json`).
+
+**Provider composition matters** — `src/contexts/AppProviders.tsx` nests, in order: `ThemeProvider` →
+`AntdAppProvider` → `QueryProvider` → `AuthProvider` → `WorkspaceProvider` → `SidebarProvider`. This
+is the one file to check when a new global provider needs adding, or when something inside one
+provider needs a value from another (e.g. `AuthProvider`'s API calls go through the axios instance
+`QueryProvider`'s consumers also use; `WorkspaceProvider` needs `useAuth().isAuthenticated` before it
+fetches anything).
+
+**Critical gotcha — Ant Design + React Server Components**: any Ant Design component accessed via a
+dotted static sub-property (`Typography.Title`, `Layout.Content`, `Input.Password`, `Menu.Item`, …)
+resolves to `undefined` when rendered from a Server Component in this Next.js/antd version — but
+works fine from a Client Component. This was confirmed by isolating it with a throwaway debug route
+during the Bootstrap→Ant Design migration. **Every file under `components/ui/`, `components/auth/`,
+`components/dashboard/`, `components/layout/`, `components/workspace/`, and `layouts/` is marked
+`'use client'`** as the systematic fix. If you add a new component that imports antd, keep it a Client Component — don't try
+to make it a Server Component "for performance," it will break at build time with an opaque
+"Element type is invalid" error.
+
+**`components/ui/` is a wrapper layer, not a re-export**: every Ant Design primitive the app uses gets
+a thin wrapper here (e.g. `Button.tsx` wraps antd's `Button`) so feature code imports from `@/components/ui`
+(barrel: `components/ui/index.ts`) instead of `antd` directly. This is the seam for future
+customization — if a component needs app-wide behavior changes, it happens in one wrapper file, not
+at every call site. `messageHelper.ts`/`notificationHelper.ts` are the centralized toast/notification
+APIs (theme-aware, work outside React via `providers/antdApiBridge.ts` — see below).
+
+**Theming — two systems, kept in sync by convention**:
+
+- Ant Design's own components are themed via `ConfigProvider` in `src/theme/ThemeProvider.tsx`, fed
+  tokens from `src/theme/tokens.constants.ts` + `themes.config.ts` (light/dark) and per-component
+  overrides in `componentOverrides.config.ts`.
+- Everything else (dashboard cards, charts, sidebar/navbar backgrounds) uses CSS custom properties
+  defined in `src/styles/variables.css` (`:root` = light, `[data-theme='dark']` overrides), applied
+  via the `data-theme` attribute `ThemeProvider` sets on `<html>`.
+- `THEME_TOKENS.colorPrimary`/`fontFamily` (JS) and `--tf-color-primary`/`--tf-font-family` (CSS) must
+  be changed together — CSS can't import a JS module, so this is a deliberate, low-churn duplication.
+- Light/Dark/**System** mode: `src/theme/ThemeModeContext.ts` + `ThemeProvider.tsx`. The user's
+  preference persists to `localStorage`; `src/theme/noFlashThemeScript.ts` is inlined into
+  `app/layout.tsx`'s `<head>` and runs before hydration so there's no flash of the wrong theme.
+
+**Auth — where tokens live and how refresh works**: see `../docs/phase-2-authentication.md` for the
+full flow. Short version: the access token lives in an in-memory JS variable
+(`services/api/accessTokenStore.ts`) — never localStorage — and is attached to every request by an
+interceptor in `services/api/httpClient.ts`. A 401 from any endpoint except the auth endpoints
+themselves triggers exactly one in-flight `POST /auth/refresh` (concurrent 401s await the same
+promise) using the httpOnly refresh cookie the browser sends automatically. `contexts/AuthProvider.tsx`
+calls `/auth/refresh` once on mount to silently restore a session; `contexts/AuthContext.ts` exposes
+`useAuth()` (`user`, `isLoading`, `login`, `logout`, `logoutAll`, `setUser`, `hasPermission`).
+
+**Route protection**: `components/auth/ProtectedRoute.tsx` (wraps `app/(dashboard)/layout.tsx`) and
+`PublicRoute.tsx` (wraps `app/(auth)/layout.tsx`) are client-side gates that key off
+`useAuth().isAuthenticated`/`isLoading`. `/verify-email` and `/unauthorized` are deliberately
+_standalone_ top-level routes, not inside either group — a verification link can be opened by someone
+already authenticated elsewhere, and `/unauthorized` specifically targets authenticated-but-forbidden
+users, so neither guard is appropriate for them.
+
+**Dashboard data is currently mocked**: `services/dashboard.service.ts` returns static mock data
+shaped exactly like `types/dashboard.types.ts` (`DashboardSummary`), consumed via TanStack Query in
+`hooks/useDashboardSummary.ts`. It's structured to swap for a real `httpClient.get(...)` call later
+with zero changes to any dashboard component — the Issues/Projects/Sprints backend domain doesn't
+exist yet.
+
+**Sidebar/Navbar state**: `contexts/SidebarContext.ts` + `SidebarProvider.tsx` hold the collapsed
+(260px/80px) state shared between the Navbar's hamburger toggle and the Sidebar's own collapse
+button — both need to stay in sync, so neither owns the state itself.
+
+**Workspaces (Phase 3)**: `contexts/WorkspaceContext.ts` + `WorkspaceProvider.tsx` own "which
+workspace is currently active" app-wide — the Sidebar's `WorkspaceSwitcher`, page headers, and every
+workspace-scoped page read `currentWorkspace`/`hasPermission()` from here rather than re-deriving it.
+The provider fetches a small, unpaginated, active-only workspace list purely to resolve the
+switcher/current-workspace UI; the full searchable/paginated Workspaces List page
+(`app/(dashboard)/workspaces/page.tsx`) calls `workspaceApi.list()` directly with its own params and
+manages its own cursor/"Load more" state — cursor-paginated lists in this app are NOT built on
+TanStack Query's `useInfiniteQuery`, just plain `useState` + direct service calls, matching the
+simple-async-function convention `EditProfileForm`/`SessionsPage` already use elsewhere. The "last
+selected workspace" persists to `localStorage` (`constants/workspaceStorage.constants.ts`), with a
+small MRU list backing the switcher's "Recent" section. See `../docs/phase-3-workspaces.md` for why
+workspace roles are a separate system from the global `UserRole`, and why email invitations and
+reusable invite links are modeled/routed as two distinct flows.
+
+## Where to look
+
+| Concern                                                              | File(s)                                                                                                                                             |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Env vars                                                             | `src/constants/env.constants.ts` — the only file that reads `process.env`                                                                           |
+| Route path constants                                                 | `src/constants/routes.constants.ts`                                                                                                                 |
+| Root layout, no-flash theme script injection                         | `src/app/layout.tsx`                                                                                                                                |
+| Provider composition order                                           | `src/contexts/AppProviders.tsx`                                                                                                                     |
+| Auth state/hook                                                      | `src/contexts/AuthContext.ts`, `AuthProvider.tsx`                                                                                                   |
+| Axios instance + refresh interceptor                                 | `src/services/api/httpClient.ts`                                                                                                                    |
+| In-memory access token                                               | `src/services/api/accessTokenStore.ts`                                                                                                              |
+| All `/api/auth` calls                                                | `src/services/auth.service.ts`                                                                                                                      |
+| Dashboard mock data                                                  | `src/services/dashboard.service.ts`                                                                                                                 |
+| Ant Design theme tokens (light/dark)                                 | `src/theme/themes.config.ts`, `tokens.constants.ts`, `componentOverrides.config.ts`                                                                 |
+| CSS custom properties (spacing/radius/shadows/colors)                | `src/styles/variables.css`                                                                                                                          |
+| Ant Design SSR style extraction                                      | `src/providers/AntdRegistryProvider.tsx`                                                                                                            |
+| Theme-aware message/notification bridge                              | `src/providers/antdApiBridge.ts`, `AntdAppProvider.tsx`                                                                                             |
+| Ant Design component wrappers (barrel import)                        | `src/components/ui/index.ts`                                                                                                                        |
+| Route guards                                                         | `src/components/auth/ProtectedRoute.tsx`, `PublicRoute.tsx`                                                                                         |
+| Auth forms/components                                                | `src/components/auth/{AuthLayout,PasswordStrengthInput,AvatarUploader,EditProfileForm,ChangePasswordForm,ProfileCard,SessionCard,UserDropdown}.tsx` |
+| Dashboard section components                                         | `src/components/dashboard/*.tsx` (barrel: `index.ts`)                                                                                               |
+| App shell (Navbar/Sidebar/Footer)                                    | `src/components/layout/*.tsx`, composed in `src/layouts/DashboardLayout.tsx`                                                                        |
+| Shared TypeScript types                                              | `src/types/{api,auth,dashboard,health}.types.ts`                                                                                                    |
+| Zod schemas + password-rule checklist source                         | `src/validators/auth.schemas.ts`                                                                                                                    |
+| Public auth pages                                                    | `src/app/(auth)/{login,register,forgot-password,reset-password}/page.tsx`                                                                           |
+| Standalone (unguarded) pages                                         | `src/app/{verify-email,unauthorized}/page.tsx`                                                                                                      |
+| Profile/session settings pages                                       | `src/app/(dashboard)/settings/{profile,sessions}/page.tsx`                                                                                          |
+| Active-workspace state/hook                                          | `src/contexts/WorkspaceContext.ts`, `WorkspaceProvider.tsx`                                                                                         |
+| All `/api/workspaces` calls                                          | `src/services/workspace.service.ts`                                                                                                                 |
+| Workspace/member/invitation TanStack Query hooks                     | `src/hooks/useWorkspace{,s,Members,Invitations,Activity,Statistics}.ts`                                                                             |
+| Workspace-scoped role/permission enums                               | `src/types/workspace.types.ts`                                                                                                                      |
+| Workspace components (cards, switcher, badges, modals)               | `src/components/workspace/*.tsx` (barrel: `index.ts`)                                                                                               |
+| Workspace pages (list/create/dashboard/members/invitations/settings) | `src/app/(dashboard)/workspaces/**/page.tsx`                                                                                                        |
+| Standalone invitation/invite-link pages                              | `src/app/invitations/[token]/page.tsx`, `src/app/join/[token]/page.tsx`                                                                             |

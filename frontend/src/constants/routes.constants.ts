@@ -1,0 +1,42 @@
+/**
+ * Single source of truth for internal navigation paths.
+ * Components should reference `ROUTES.*` instead of hardcoding path strings.
+ *
+ * Routes beyond DASHBOARD are declared now so the Sidebar's navigation
+ * structure is complete, but most don't have a page yet — they're built
+ * out page-by-page in later phases (Issues, Projects, Boards, Sprints, ...).
+ */
+export const ROUTES = {
+  HOME: '/',
+  LOGIN: '/login',
+  REGISTER: '/register',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  VERIFY_EMAIL: '/verify-email',
+  UNAUTHORIZED: '/unauthorized',
+  PROFILE: '/settings/profile',
+  SESSIONS: '/settings/sessions',
+  DASHBOARD: '/dashboard',
+  ISSUES: '/issues',
+  PROJECTS: '/projects',
+  BOARDS: '/boards',
+  SPRINTS: '/sprints',
+  REPORTS: '/reports',
+  CALENDAR: '/calendar',
+  DOCUMENTS: '/documents',
+  USERS: '/users',
+  SETTINGS: '/settings',
+  INTEGRATIONS: '/settings/integrations',
+  CUSTOM_FIELDS: '/settings/custom-fields',
+  WORKFLOWS: '/settings/workflows',
+  NOTIFICATIONS: '/notifications',
+  WORKSPACES: '/workspaces',
+  WORKSPACE_CREATE: '/workspaces/new',
+  /** Below: routes that take a dynamic segment, so they're builder functions rather than plain strings. */
+  workspaceDashboard: (id: string) => `/workspaces/${id}`,
+  workspaceMembers: (id: string) => `/workspaces/${id}/members`,
+  workspaceInvitations: (id: string) => `/workspaces/${id}/invitations`,
+  workspaceSettings: (id: string) => `/workspaces/${id}/settings`,
+  invitationAccept: (token: string) => `/invitations/${token}`,
+  workspaceJoin: (token: string) => `/join/${token}`,
+} as const;

@@ -1,0 +1,22 @@
+import { theme, type ThemeConfig } from 'antd';
+
+import { componentOverrides } from '@/theme/componentOverrides.config';
+import { THEME_TOKENS } from '@/theme/tokens.constants';
+
+const sharedTokens: ThemeConfig['token'] = {
+  colorPrimary: THEME_TOKENS.colorPrimary,
+  borderRadius: THEME_TOKENS.borderRadius,
+  fontFamily: THEME_TOKENS.fontFamily,
+};
+
+export const lightTheme: ThemeConfig = {
+  algorithm: theme.defaultAlgorithm,
+  token: sharedTokens,
+  components: componentOverrides,
+};
+
+export const darkTheme: ThemeConfig = {
+  algorithm: theme.darkAlgorithm,
+  token: sharedTokens,
+  components: componentOverrides,
+};

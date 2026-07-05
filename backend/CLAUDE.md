@@ -1,0 +1,157 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+The Express/TypeScript/MongoDB API for TaskForge, an enterprise issue-tracking platform (Jira/Linear/
+YouTrack-inspired). Completely separate from `../frontend` — they only communicate over HTTP, never
+share code or types directly (the frontend maintains its own mirrored TypeScript types).
+
+Deeper architectural writeups already exist in `../docs/`:
+
+- `../docs/backend-architecture.md` — folder-by-folder rationale, request lifecycle, package choices.
+- `../docs/phase-2-authentication.md` — auth flow, refresh-token rotation, RBAC, security decisions.
+- `../docs/phase-3-workspaces.md` — multi-tenant workspace model, invitation/invite-link flows,
+  permission design, cursor pagination trade-offs.
+- `../docs/environment-variables.md` — what every env var does.
+
+## Commands
+
+```bash
+npm run dev           # nodemon + ts-node, http://localhost:5000
+npm run build          # tsc && tsc-alias (compiles to dist/, rewrites @/ aliases to relative paths)
+npm run start            # node dist/server.js — run build first
+npm run typecheck          # tsc --noEmit
+npm run lint                 # eslint .
+npm run lint:fix              # eslint . --fix
+npm run format                  # prettier --write .
+npm run format:check              # prettier --check .
+```
+
+No test framework is configured yet — there are no test files or test script.
+
+Health check once running: `curl http://localhost:5000/api/health`.
+
+### Local development database
+
+`.env`'s `MONGODB_URI` may point at an Atlas cluster unreachable from a sandboxed environment. If
+`mongod` connection fails, run against `mongodb-memory-server` instead:
+
+```bash
+node -e "
+const { MongoMemoryServer } = require('mongodb-memory-server');
+MongoMemoryServer.create({ instance: { port: 27017 } }).then(m => console.log(m.getUri()));
+"
+# then: MONGODB_URI=mongodb://127.0.0.1:27017/taskforge npm run start
+```
+
+## Architecture
+
+**Layered, one direction only**: `routes → middlewares → controllers → services → repositories → models`.
+Controllers never import a Mongoose model or construct a query — that always goes through a
+repository, and business rules (lockout thresholds, token rotation, which emails to send) live in
+`services/`, not `controllers/`. This is what makes `authService.login` or `authService.refresh`
+readable as a sequence of decisions rather than a wall of `.findOne()`/`.updateOne()` calls.
+
+**Path alias**: `@/*` → `src/*` (see `tsconfig.json`). `tsc-alias` rewrites these to relative imports
+during build since Node can't resolve `tsconfig.json` paths at runtime.
+
+**Response envelope**: every response is `{ success, message, data? }` or `{ success: false, message,
+errors? }`, built exclusively via `sendSuccess`/`sendError` in `utils/apiResponse.util.ts`. Controllers
+throw `ApiError(statusCode, message, errors?)` for expected failures; the centralized
+`middlewares/errorHandler.middleware.ts` (mounted last, after `notFoundHandler`) is the only place
+that ever turns an error into a JSON response. Every controller is wrapped in
+`utils/asyncHandler.util.ts` so a rejected promise always reaches that handler.
+
+**Auth**: JWT access tokens (15 min, `utils/jwt.util.ts`) + opaque refresh tokens (7 days, stored as
+HMAC-SHA256 hashes, never plaintext — `utils/cryptoToken.util.ts`) delivered via an httpOnly cookie
+scoped to `/api/auth` (`utils/refreshCookie.util.ts`). Refresh tokens rotate on every use with reuse
+detection: replaying an already-used token revokes the entire session, not just that request. See
+`services/auth.service.ts` (`refresh` method) and `../docs/phase-2-authentication.md` for the full
+mechanism — this is the part most likely to need re-reading before touching auth code.
+
+**RBAC**: `constants/roles.constants.ts` is the single source of truth for the role hierarchy
+(`owner > admin > project_manager > developer > reporter > guest`) and the role→permission map.
+`middlewares/authorize.middleware.ts` exposes both `authorizeRoles(...)` (exact role list) and
+`authorizePermissions(...)` (preferred for feature routes — role→permission changes then don't touch
+route files). Mount `authenticate` before either.
+
+**Validation**: every mutating route runs a Zod schema via `middlewares/validate.middleware.ts`, which
+_replaces_ `req.body` with the parsed/trimmed/defaulted output — controllers never re-validate.
+Schemas live in `validators/*.validators.ts`; the password policy (`passwordSchema` in
+`validators/auth.validators.ts`) is mirrored on the frontend for live UX feedback, but this is the
+authoritative check.
+
+**Security middleware stack** (`app.ts`, in order): `helmet` → `cors` (single allowed origin,
+`credentials: true`) → `morgan` → `express.json` → `cookieParser` → `sanitizeRequest` (in-house
+Mongo-operator-key stripper — not `express-mongo-sanitize`, which mutates `req.query`, a getter-only
+property under Express 5) → static `/uploads` → rate-limited `/api` routes.
+
+**Avatar storage**: `services/storage.service.ts` defines a `StorageDriver` interface (`saveAvatar`,
+`deleteAvatar`, plus Phase 3's `save/deleteWorkspaceLogo`/`save/deleteWorkspaceCover`) with a `local`
+implementation (writes to `UPLOAD_DIR/<folder>`, served statically) and a `cloudinary` stub gated by
+`STORAGE_DRIVER` env var. Swapping to Cloudinary means implementing that one interface — no caller
+changes.
+
+**Workspaces (Phase 3)**: every Project/Issue/Sprint (future phases) belongs to a `Workspace`; a
+user can belong to many. `WorkspaceMember.role` is a _separate_ role system from the global
+`User.role` above — see `../docs/phase-3-workspaces.md` for why. `middlewares/workspaceAccess.middleware.ts`
+exposes `requireWorkspaceMember` (attaches `req.workspaceMember`, 404s — not 403s — for both a
+nonexistent workspace and a non-member, so private workspaces don't leak their existence),
+`requireWorkspaceRole`/`requireWorkspacePermission` (mount after it), and
+`requireWorkspaceMemberViaInvitation` (for the two admin-invitation routes whose path has no
+workspace-id segment). Email invitations (`WorkspaceInvitation`, single-use, bound to one address)
+and reusable invite links (a hashed token stored directly on `Workspace`) are separate flows with
+different security properties — don't conflate them. Cursor pagination
+(`utils/cursorPagination.util.ts`) fetches `limit + 1` rows sorted by `_id` descending as the
+"more pages exist" signal; `workspaceMember.repository.ts#listForWorkspace` uses an aggregation
+pipeline (not `find()+populate()`) because member search matches the _joined_ user's fields.
+
+**Express 5 + ts-node gotcha**: global `Express.Request` augmentations (e.g.
+`types/workspace.types.ts`) only register under `ts-node`'s dev server if the file is genuinely
+`require()`'d somewhere in the real import graph — an `import type`-only reference is erased by
+TypeScript and silently never registers, even though `tsc --noEmit` passes clean (its whole-program
+check doesn't have this issue). Fixed via an explicit side-effect import in `app.ts`. Any new global
+augmentation file needs the same treatment or `npm run dev` will crash on a property that `tsc`
+insists exists.
+
+## Where to look
+
+| Concern                                                            | File(s)                                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Env vars / config                                                  | `src/config/env.config.ts` — the only file that reads `process.env`                    |
+| App assembly, middleware order                                     | `src/app.ts`                                                                           |
+| Entry point                                                        | `src/server.ts`                                                                        |
+| Route aggregation                                                  | `src/routes/index.routes.ts` (mounts `health`, `auth`)                                 |
+| All 16 auth endpoints + their middleware chains                    | `src/routes/auth.routes.ts`                                                            |
+| RBAC roles/permissions                                             | `src/constants/roles.constants.ts`                                                     |
+| Models                                                             | `src/models/{user,session,refreshToken,verificationToken,passwordResetToken}.model.ts` |
+| Persistence layer                                                  | `src/repositories/{user,session,token}.repository.ts`                                  |
+| Auth state machine (register/login/refresh/logout/forgot/reset)    | `src/services/auth.service.ts`                                                         |
+| Profile/password/avatar/session management                         | `src/services/user.service.ts`                                                         |
+| Outbound email (logs to console in dev if `SMTP_HOST` unset)       | `src/services/email.service.ts`                                                        |
+| Avatar storage driver                                              | `src/services/storage.service.ts`                                                      |
+| Request DTOs / Zod schemas                                         | `src/validators/auth.validators.ts`                                                    |
+| Public-facing DTO shapes                                           | `src/interfaces/auth.interface.ts`                                                     |
+| JWT sign/verify                                                    | `src/utils/jwt.util.ts`                                                                |
+| Opaque token generation + hashing                                  | `src/utils/cryptoToken.util.ts`                                                        |
+| Password hashing                                                   | `src/utils/password.util.ts`                                                           |
+| Refresh-cookie attributes                                          | `src/utils/refreshCookie.util.ts`                                                      |
+| Mongoose doc → public DTO mapping                                  | `src/utils/userMapper.util.ts`                                                         |
+| `req.auth` type augmentation                                       | `src/types/express.types.ts`                                                           |
+| Auth guard (verifies access token)                                 | `src/middlewares/authenticate.middleware.ts`                                           |
+| Role/permission guard                                              | `src/middlewares/authorize.middleware.ts`                                              |
+| Rate limiters (general/auth/email tiers)                           | `src/middlewares/rateLimit.middleware.ts`                                              |
+| Mongo-injection body sanitizer                                     | `src/middlewares/sanitize.middleware.ts`                                               |
+| Avatar upload (multer, mime allowlist)                             | `src/middlewares/upload.middleware.ts`                                                 |
+| Centralized error handling                                         | `src/middlewares/errorHandler.middleware.ts`                                           |
+| Response envelope helpers                                          | `src/utils/apiResponse.util.ts`                                                        |
+| Workspace-scoped roles/permissions                                 | `src/constants/workspaceRoles.constants.ts`                                            |
+| Workspace routes (full endpoint list)                              | `src/routes/workspace.routes.ts`                                                       |
+| Workspace/member/invitation membership + permission guards         | `src/middlewares/workspaceAccess.middleware.ts`                                        |
+| Workspace CRUD/archive/statistics/activity logic                   | `src/services/workspace.service.ts`                                                    |
+| Member role/status/removal/ownership-transfer logic (rank-checked) | `src/services/workspaceMember.service.ts`                                              |
+| Email invitation + invite-link logic                               | `src/services/workspaceInvitation.service.ts`                                          |
+| Cursor pagination helper                                           | `src/utils/cursorPagination.util.ts`                                                   |
+| Search-aware member listing (aggregation pipeline)                 | `src/repositories/workspaceMember.repository.ts`                                       |
