@@ -22,6 +22,7 @@ import routes from '@/routes/index.routes';
 import '@/types/workspace.types';
 import '@/types/project.types';
 import '@/types/issue.types';
+import '@/types/board.types';
 
 /**
  * Builds and configures the Express application. Kept separate from

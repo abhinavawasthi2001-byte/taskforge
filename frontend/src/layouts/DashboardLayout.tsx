@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
+import CommandPalette from '@/components/search/CommandPalette';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -30,6 +31,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         </Layout.Content>
         <Footer />
       </Layout>
+      <CommandPalette />
     </Layout>
   );
 }

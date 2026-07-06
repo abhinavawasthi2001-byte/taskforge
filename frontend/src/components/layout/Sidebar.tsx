@@ -44,17 +44,25 @@ const NAV_ICON_SIZE = 16;
  * Scope workspace and project levels to map dynamic navigation paths cleanly.
  */
 function buildPrimaryNavItems(workspaceId: string | null, projectId: string | null): SidebarMenuItem[] {
+  const dashboardHref = workspaceId ? `/workspaces/${workspaceId}` : ROUTES.DASHBOARD;
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
   const issuesHref = workspaceId ? `/workspaces/${workspaceId}/issues` : ROUTES.ISSUES;
   const boardsHref = (workspaceId && projectId)
     ? `/workspaces/${workspaceId}/projects/${projectId}/boards`
-    : (workspaceId ? `/workspaces/${workspaceId}/issues` : ROUTES.BOARDS);
+    : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.BOARDS);
+  const sprintsHref = (workspaceId && projectId)
+    ? `/workspaces/${workspaceId}/projects/${projectId}/sprints`
+    : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.SPRINTS);
+  const documentsHref = (workspaceId && projectId)
+    ? `/workspaces/${workspaceId}/projects/${projectId}/notes`
+    : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.DOCUMENTS);
+  const usersHref = workspaceId ? `/workspaces/${workspaceId}/members` : ROUTES.USERS;
 
   return [
     {
-      key: ROUTES.DASHBOARD,
+      key: dashboardHref,
       icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.DASHBOARD}>Dashboard</Link>,
+      label: <Link href={dashboardHref}>Dashboard</Link>,
     },
     {
       key: issuesHref,
@@ -72,9 +80,9 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={boardsHref}>Boards</Link>,
     },
     {
-      key: ROUTES.SPRINTS,
+      key: sprintsHref,
       icon: <Zap size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.SPRINTS}>Sprints</Link>,
+      label: <Link href={sprintsHref}>Sprints</Link>,
     },
     {
       key: ROUTES.REPORTS,
@@ -87,14 +95,14 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={ROUTES.CALENDAR}>Calendar</Link>,
     },
     {
-      key: ROUTES.DOCUMENTS,
+      key: documentsHref,
       icon: <FileText size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.DOCUMENTS}>Documents</Link>,
+      label: <Link href={documentsHref}>Documents</Link>,
     },
     {
-      key: ROUTES.USERS,
+      key: usersHref,
       icon: <Users size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.USERS}>Users</Link>,
+      label: <Link href={usersHref}>Users</Link>,
     },
   ];
 }
