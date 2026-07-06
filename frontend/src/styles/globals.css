@@ -29,3 +29,21 @@ body {
   background-color: var(--tf-color-border);
   border-radius: var(--tf-radius-pill);
 }
+
+/* TipTap custom editor styles */
+.tf-tiptap-content {
+  outline: none;
+  min-height: 120px;
+}
+.tf-tiptap-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  display: inline-block;
+  margin: 8px 0;
+  vertical-align: middle;
+}
+.tf-tiptap-content img.ProseMirror-selectednode {
+  outline: 3px solid var(--tf-color-primary, #1890ff);
+  outline-offset: 2px;
+}

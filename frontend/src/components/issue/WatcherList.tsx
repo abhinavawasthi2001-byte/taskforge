@@ -82,7 +82,7 @@ export function WatcherList({
             icon={isWatching ? <EyeOff size={12} /> : <Eye size={12} />}
             onClick={handleToggleWatch}
           >
-            {isWatching ? 'Stop Watching' : 'Watch Issue'}
+            {isWatching ? 'Unwatch' : 'Watch'}
           </Button>
         )}
       </Flex>

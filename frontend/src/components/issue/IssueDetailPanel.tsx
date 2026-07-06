@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Row, Col, Space, Button, Select, DatePicker, InputNumber, Divider, Typography, Flex, Popconfirm, Tag, Tooltip } from 'antd';
@@ -290,6 +292,24 @@ export function IssueDetailPanel({
                     {m.user.firstName} {m.user.lastName}
                   </Select.Option>
                 ))}
+              </Select>
+            </div>
+
+            {/* Sprint Picker */}
+            <div style={{ marginBottom: 12 }}>
+              <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4 }}>
+                Sprint
+              </Typography.Text>
+              <Select
+                value={issue.sprintId || undefined}
+                onChange={(val) => handleUpdateField('sprintId', val || null)}
+                style={{ width: '100%' }}
+                allowClear
+                placeholder="No Sprint"
+              >
+                <Select.Option value="607f1f77bcf86cd799439011">Sprint 1</Select.Option>
+                <Select.Option value="607f1f77bcf86cd799439012">Sprint 2</Select.Option>
+                <Select.Option value="607f1f77bcf86cd799439013">Sprint 3</Select.Option>
               </Select>
             </div>
 

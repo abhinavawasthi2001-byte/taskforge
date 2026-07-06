@@ -1,10 +1,37 @@
 'use client';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
-import { Select, Input, Button, Space, Flex, Card, Typography, Tooltip, Row, Col, Divider, Progress, Tag } from 'antd';
-import { Search, Grid, List as ListIcon, Columns, Plus, Trash2, ArrowUpDown, Filter, RefreshCw } from 'lucide-react';
+import {
+  Select,
+  Input,
+  Button,
+  Space,
+  Flex,
+  Card,
+  Typography,
+  Tooltip,
+  Row,
+  Col,
+  Divider,
+  Tag,
+  Modal,
+  Dropdown,
+} from 'antd';
+import {
+  Search,
+  Grid,
+  List as ListIcon,
+  Columns,
+  Plus,
+  Trash2,
+  RefreshCw,
+  MoreHorizontal,
+  Pencil,
+} from 'lucide-react';
 
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Loader } from '@/components/ui/Loader';
@@ -21,8 +48,8 @@ import { IssueTable } from '@/components/issue/IssueTable';
 import { IssueDrawer } from '@/components/issue/IssueDrawer';
 import { IssueModal } from '@/components/issue/IssueModal';
 import { issueApi, type ListIssuesParams } from '@/services/issue.service';
+import { projectApi } from '@/services/project.service';
 import { messageHelper } from '@/components/ui/messageHelper';
-import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 export default function ProjectIssuesPage() {
   const { id: workspaceId, projectId } = useParams<{ id: string; projectId: string }>();
@@ -40,6 +67,13 @@ export default function ProjectIssuesPage() {
   // Modals/Drawer
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+
+  // Status creation/edit state
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [editingStatus, setEditingStatus] = useState<any | null>(null);
+  const [statusName, setStatusName] = useState('');
+  const [statusColor, setStatusColor] = useState('#1890ff');
+  const [statusCategory, setStatusCategory] = useState<'todo' | 'in_progress' | 'done' | 'blocked'>('in_progress');
 
   // Register command hotkeys
   useKeyboardShortcuts({
@@ -59,38 +93,34 @@ export default function ProjectIssuesPage() {
   const { data: membersPage, isLoading: loadingMembers } = useProjectMembers(projectId, { limit: 100 });
 
   const projectMembers = membersPage?.items || [];
+  const isAdmin = project?.myPermissions?.includes('settings:manage');
 
   // Fetch issues
   const { data: issuesPage, isLoading: loadingIssues } = useIssues({
     workspaceId,
     projectId,
+    search,
     priorityId,
     statusId,
     assigneeId,
     sort,
-    search: search || undefined,
   });
 
   const issuesList = issuesPage?.items || [];
 
   // Mutations
   const createMutation = useMutation({
-    mutationFn: (values: any) =>
-      issueApi.create({
-        ...values,
-        workspaceId,
-        projectId,
-      }),
+    mutationFn: (values: any) => issueApi.create({ ...values, projectId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issues'] });
       setCreateModalOpen(false);
-      messageHelper.success('Issue created');
+      messageHelper.success('Issue created successfully');
     },
   });
 
   const bulkDeleteMutation = useMutation({
-    mutationFn: async (keys: string[]) => {
-      await Promise.all(keys.map((k) => issueApi.delete(k)));
+    mutationFn: async (ids: string[]) => {
+      await Promise.all(ids.map((id) => issueApi.delete(id)));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issues'] });
@@ -102,16 +132,226 @@ export default function ProjectIssuesPage() {
   const updateStatusMutation = useMutation({
     mutationFn: (payload: { issueId: string; statusId: string }) =>
       issueApi.update(payload.issueId, { statusId: payload.statusId }),
-    onSuccess: () => {
+    onMutate: async (newPayload) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['issues'] });
+
+      const queryParams = {
+        workspaceId,
+        projectId,
+        search,
+        priorityId,
+        statusId,
+        assigneeId,
+        sort,
+      };
+
+      // Snapshot the previous state
+      const previousIssues = queryClient.getQueryData(['issues', queryParams]);
+
+      // Optimistically update the cache
+      queryClient.setQueryData(
+        ['issues', queryParams],
+        (old: any) => {
+          if (!old || !old.items) return old;
+          return {
+            ...old,
+            items: old.items.map((item: any) =>
+              item.id === newPayload.issueId ? { ...item, statusId: newPayload.statusId } : item
+            ),
+          };
+        }
+      );
+
+      return { previousIssues, queryParams };
+    },
+    onError: (err, newPayload, context: any) => {
+      if (context?.previousIssues) {
+        queryClient.setQueryData(
+          ['issues', context.queryParams],
+          context.previousIssues
+        );
+      }
+      messageHelper.error('Failed to move issue status');
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['issues'] });
     },
   });
+
+  const updatePriorityMutation = useMutation({
+    mutationFn: (payload: { issueId: string; priorityId: string }) =>
+      issueApi.update(payload.issueId, { priorityId: payload.priorityId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      messageHelper.success('Priority updated');
+    },
+  });
+
+  const updateAssigneeMutation = useMutation({
+    mutationFn: (payload: { issueId: string; assigneeId: string | null }) =>
+      issueApi.update(payload.issueId, { assigneeId: payload.assigneeId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      messageHelper.success('Assignee updated');
+    },
+  });
+
+  const duplicateMutation = useMutation({
+    mutationFn: (issueId: string) => issueApi.duplicate(issueId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      messageHelper.success('Issue duplicated successfully');
+    },
+    onError: () => {
+      messageHelper.error('Failed to duplicate issue');
+    },
+  });
+
+  const deleteIssueMutation = useMutation({
+    mutationFn: (issueId: string) => issueApi.delete(issueId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      messageHelper.success('Issue deleted successfully');
+    },
+    onError: () => {
+      messageHelper.error('Failed to delete issue');
+    },
+  });
+
+  const getCardContextMenu = (issue: any) => {
+    return {
+      items: [
+        {
+          key: 'status',
+          label: 'Change Status',
+          children: statuses.map((s) => ({
+            key: `status-${s.id}`,
+            label: s.name,
+            onClick: () => {
+              updateStatusMutation.mutate({ issueId: issue.id, statusId: s.id });
+            },
+          })),
+        },
+        {
+          key: 'priority',
+          label: 'Change Priority',
+          children: priorities.map((p) => ({
+            key: `priority-${p.id}`,
+            label: p.name,
+            onClick: () => {
+              updatePriorityMutation.mutate({ issueId: issue.id, priorityId: p.id });
+            },
+          })),
+        },
+        {
+          key: 'assignee',
+          label: 'Assign to',
+          children: [
+            {
+              key: 'assignee-unassigned',
+              label: 'Unassigned',
+              onClick: () => {
+                updateAssigneeMutation.mutate({ issueId: issue.id, assigneeId: null });
+              },
+            },
+            ...projectMembers.map((m) => ({
+              key: `assignee-${m.user.id}`,
+              label: `${m.user.firstName} ${m.user.lastName}`,
+              onClick: () => {
+                updateAssigneeMutation.mutate({ issueId: issue.id, assigneeId: m.user.id });
+              },
+            })),
+          ],
+        },
+        {
+          type: 'divider' as const,
+        },
+        {
+          key: 'duplicate',
+          label: 'Duplicate Issue',
+          onClick: () => {
+            duplicateMutation.mutate(issue.id);
+          },
+        },
+        {
+          key: 'delete',
+          label: 'Delete Issue',
+          danger: true,
+          onClick: () => {
+            deleteIssueMutation.mutate(issue.id);
+          },
+        },
+      ],
+    };
+  };
+
+  // Status columns mutations
+  const createStatusMutation = useMutation({
+    mutationFn: (values: { name: string; color: string; category: 'todo' | 'in_progress' | 'done' | 'blocked' }) =>
+      projectApi.createStatus(projectId, values),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['project-statuses', projectId] });
+      setStatusModalOpen(false);
+      setStatusName('');
+      setStatusColor('#1890ff');
+      setStatusCategory('in_progress');
+      messageHelper.success('Status column created');
+    },
+    onError: () => {
+      messageHelper.error('Failed to create status column');
+    },
+  });
+
+  const deleteStatusMutation = useMutation({
+    mutationFn: (statusId: string) => projectApi.deleteStatus(projectId, statusId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['project-statuses', projectId] });
+      messageHelper.success('Status column deleted');
+    },
+    onError: () => {
+      messageHelper.error('Failed to delete status column. Make sure it contains no issues.');
+    },
+  });
+
+  const updateStatusConfigMutation = useMutation({
+    mutationFn: (payload: { statusId: string; values: { name: string; color: string; category: 'todo' | 'in_progress' | 'done' | 'blocked' } }) =>
+      projectApi.updateStatus(projectId, payload.statusId, payload.values),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['project-statuses', projectId] });
+      setEditingStatus(null);
+      setStatusModalOpen(false);
+      setStatusName('');
+      setStatusColor('#1890ff');
+      setStatusCategory('in_progress');
+      messageHelper.success('Status column updated');
+    },
+    onError: () => {
+      messageHelper.error('Failed to update status column');
+    },
+  });
+
+  const handleSaveStatus = () => {
+    if (!statusName.trim()) {
+      messageHelper.error('Status name is required');
+      return;
+    }
+    const values = {
+      name: statusName.trim(),
+      color: statusColor,
+      category: statusCategory,
+    };
+    if (editingStatus) {
+      updateStatusConfigMutation.mutate({ statusId: editingStatus.id, values });
+    } else {
+      createStatusMutation.mutate(values);
+    }
+  };
 
   if (loadingProject || loadingStatuses || loadingPriorities || loadingLabels || loadingMembers || loadingIssues) {
     return <Loader fullScreen description="Loading project workflow board…" />;
   }
 
-  // Handle status shift (mock board drag & drop update)
   const handleMoveStatus = (issueId: string, newStatusId: string) => {
     updateStatusMutation.mutate({ issueId, statusId: newStatusId });
   };
@@ -252,7 +492,7 @@ export default function ProjectIssuesPage() {
           {viewType === 'board' && (
             <Row gutter={12} style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: 12 }}>
               {statuses.map((status) => {
-                const columnIssues = issuesList.filter((i) => i.statusId === status.id);
+                const columnIssues = issuesList.filter((i: any) => i.statusId === status.id);
                 return (
                   <Col
                     key={status.id}
@@ -263,12 +503,28 @@ export default function ProjectIssuesPage() {
                     }}
                   >
                     <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.currentTarget.style.background = 'var(--tf-bg-hover, #f0f0f0)';
+                      }}
+                      onDragLeave={(e) => {
+                        e.currentTarget.style.background = 'var(--tf-bg-component-dark, #fafafa)';
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        e.currentTarget.style.background = 'var(--tf-bg-component-dark, #fafafa)';
+                        const issueId = e.dataTransfer.getData('text/plain');
+                        if (issueId) {
+                          handleMoveStatus(issueId, status.id);
+                        }
+                      }}
                       style={{
                         background: 'var(--tf-bg-component-dark, #fafafa)',
                         borderRadius: 8,
                         padding: 12,
                         height: '100%',
                         border: '1px solid var(--tf-border-color, #e8e8e8)',
+                        transition: 'background-color 0.2s',
                       }}
                     >
                       {/* Column Header */}
@@ -287,23 +543,76 @@ export default function ProjectIssuesPage() {
                             {status.name}
                           </Typography.Text>
                         </Space>
-                        <Tag color="default" style={{ margin: 0, borderRadius: 12 }}>
-                          {columnIssues.length}
-                        </Tag>
+                        <Flex align="center" gap={4}>
+                          <Tag color="default" style={{ margin: 0, borderRadius: 12 }}>
+                            {columnIssues.length}
+                          </Tag>
+                          {isAdmin && (
+                            <Dropdown
+                              menu={{
+                                items: [
+                                  {
+                                    key: 'edit',
+                                    label: 'Edit Column',
+                                    icon: <Pencil size={12} />,
+                                    onClick: () => {
+                                      setEditingStatus(status);
+                                      setStatusName(status.name);
+                                      setStatusColor(status.color);
+                                      setStatusCategory(status.category || 'in_progress');
+                                      setStatusModalOpen(true);
+                                    },
+                                  },
+                                  {
+                                    key: 'delete',
+                                    danger: true,
+                                    label: 'Delete Column',
+                                    icon: <Trash2 size={12} />,
+                                    disabled: columnIssues.length > 0,
+                                    onClick: () => {
+                                      deleteStatusMutation.mutate(status.id);
+                                    },
+                                  },
+                                ],
+                              }}
+                              trigger={['click']}
+                            >
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<MoreHorizontal size={14} />}
+                                style={{ padding: 0, width: 20, height: 20 }}
+                              />
+                            </Dropdown>
+                          )}
+                        </Flex>
                       </Flex>
 
                       {/* Column Cards */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {columnIssues.map((issue) => (
-                          <IssueCard
+                        {columnIssues.map((issue: any) => (
+                          <Dropdown
                             key={issue.id}
-                            issue={issue}
-                            statuses={statuses}
-                            priorities={priorities}
-                            labels={labels}
-                            members={projectMembers}
-                            onClick={() => setSelectedIssueId(issue.id)}
-                          />
+                            menu={getCardContextMenu(issue)}
+                            trigger={['contextMenu']}
+                          >
+                            <div
+                              draggable
+                              onDragStart={(e) => {
+                                e.dataTransfer.setData('text/plain', issue.id);
+                              }}
+                              style={{ cursor: 'grab' }}
+                            >
+                              <IssueCard
+                                issue={issue}
+                                statuses={statuses}
+                                priorities={priorities}
+                                labels={labels}
+                                members={projectMembers}
+                                onClick={() => setSelectedIssueId(issue.id)}
+                              />
+                            </div>
+                          </Dropdown>
                         ))}
                         {columnIssues.length === 0 && (
                           <div
@@ -324,6 +633,45 @@ export default function ProjectIssuesPage() {
                   </Col>
                 );
               })}
+
+              {/* Dotted Admin Add Column Option */}
+              {isAdmin && (
+                <Col
+                  style={{
+                    width: 260,
+                    flexShrink: 0,
+                    minHeight: 500,
+                  }}
+                >
+                  <Button
+                    type="dashed"
+                    onClick={() => {
+                      setEditingStatus(null);
+                      setStatusName('');
+                      setStatusColor('#1890ff');
+                      setStatusCategory('in_progress');
+                      setStatusModalOpen(true);
+                    }}
+                    icon={<Plus size={14} />}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      minHeight: 300,
+                      borderRadius: 8,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      background: 'var(--tf-bg-component-dark, #fafafa)',
+                      border: '1px dashed var(--tf-border-color, #d9d9d9)',
+                      color: 'var(--tf-text-secondary, #8c8c8c)',
+                    }}
+                  >
+                    Add Column
+                  </Button>
+                </Col>
+              )}
             </Row>
           )}
 
@@ -400,6 +748,94 @@ export default function ProjectIssuesPage() {
         members={projectMembers}
         projectIssues={issuesList}
       />
+
+      {/* Create / Edit Status Modal */}
+      <Modal
+        title={editingStatus ? 'Edit Status Column' : 'Add Status Column'}
+        open={statusModalOpen}
+        onOk={handleSaveStatus}
+        onCancel={() => {
+          setStatusModalOpen(false);
+          setEditingStatus(null);
+          setStatusName('');
+          setStatusColor('#1890ff');
+          setStatusCategory('in_progress');
+        }}
+        confirmLoading={createStatusMutation.isPending || updateStatusConfigMutation.isPending}
+      >
+        <Flex vertical gap={12} style={{ marginTop: 12 }}>
+          <div>
+            <Typography.Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>
+              Status Name
+            </Typography.Text>
+            <Input
+              placeholder="e.g. Code Review"
+              value={statusName}
+              onChange={(e) => setStatusName(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <Typography.Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>
+              Category
+            </Typography.Text>
+            <Select
+              value={statusCategory}
+              onChange={(val: any) => setStatusCategory(val)}
+              style={{ width: '100%' }}
+              options={[
+                { value: 'todo', label: 'To Do' },
+                { value: 'in_progress', label: 'In Progress' },
+                { value: 'done', label: 'Done' },
+                { value: 'blocked', label: 'Blocked' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <Typography.Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>
+              Color
+            </Typography.Text>
+            <Flex gap={8} align="center">
+              <Input
+                type="color"
+                value={statusColor}
+                onChange={(e) => setStatusColor(e.target.value)}
+                style={{ width: 50, padding: 0, height: 32, border: 'none', cursor: 'pointer' }}
+              />
+              <Input
+                placeholder="#1890ff"
+                value={statusColor}
+                onChange={(e) => setStatusColor(e.target.value)}
+                style={{ flex: 1 }}
+              />
+            </Flex>
+          </div>
+        </Flex>
+      </Modal>
     </div>
   );
+}
+
+// Inline keyboard hook interface
+function useKeyboardShortcuts(handlers: { onCreate: () => void; onEscape: () => void }) {
+  useState(() => {
+    if (typeof window === 'undefined') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore when typing inside input / editor fields
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+        return;
+      }
+      if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        handlers.onCreate();
+      }
+      if (e.key === 'Escape') {
+        handlers.onEscape();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
 }

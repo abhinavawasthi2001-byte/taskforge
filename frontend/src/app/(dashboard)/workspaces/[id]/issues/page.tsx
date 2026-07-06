@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQueryClient, useMutation } from '@tanstack/react-query';

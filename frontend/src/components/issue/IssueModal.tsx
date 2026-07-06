@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Modal } from 'antd';
 
 import { IssueDetailPanel } from '@/components/issue/IssueDetailPanel';

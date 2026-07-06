@@ -24,6 +24,13 @@ export function IssueRow({ issue, statuses = [], priorities = [], members = [], 
   const assigneeMember = members.find((m) => m.user.id === issue.assigneeId);
   const assigneeUser = assigneeMember?.user || null;
 
+  const getSprintName = (sprintId?: string | null) => {
+    if (sprintId === '607f1f77bcf86cd799439011') return 'Sprint 1';
+    if (sprintId === '607f1f77bcf86cd799439012') return 'Sprint 2';
+    if (sprintId === '607f1f77bcf86cd799439013') return 'Sprint 3';
+    return null;
+  };
+
   return (
     <div
       onClick={onClick}
@@ -71,6 +78,12 @@ export function IssueRow({ issue, statuses = [], priorities = [], members = [], 
 
       {/* Right controls: status, priority, story points, assignee */}
       <Flex align="center" gap={16} style={{ flexShrink: 0 }}>
+        {getSprintName(issue.sprintId) && (
+          <Tag color="blue" style={{ margin: 0, borderRadius: 4, fontSize: 10 }}>
+            {getSprintName(issue.sprintId)}
+          </Tag>
+        )}
+
         {status && <IssueStatusBadge status={status} />}
         {priority && <IssuePriorityBadge priority={priority} />}
 

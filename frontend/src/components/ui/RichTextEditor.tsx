@@ -10,7 +10,7 @@ import TableHeader from '@tiptap/extension-table-header';
 import TableRow from '@tiptap/extension-table-row';
 import TableCell from '@tiptap/extension-table-cell';
 import Highlight from '@tiptap/extension-highlight';
-import { Button, Space, Divider, Modal, Input, Tooltip } from 'antd';
+import { Button, Space, Divider, Modal, Input, Tooltip, Flex, Typography } from 'antd';
 import {
   Bold,
   Italic,
@@ -31,6 +31,23 @@ import {
   Upload,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
+
+// Extend default TipTap Image extension to support customizable width attributes
+const ResizableImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      width: {
+        default: '100%',
+        renderHTML: (attributes) => ({
+          width: attributes.width,
+          style: `width: ${attributes.width}; max-width: 100%; height: auto; cursor: pointer; transition: all 0.2s;`,
+        }),
+        parseHTML: (element) => element.getAttribute('width') || element.style.width,
+      },
+    };
+  },
+});
 
 // Custom Markdown Translators
 function htmlToMarkdown(html: string): string {
@@ -59,22 +76,16 @@ function htmlToMarkdown(html: string): string {
 
 function markdownToHtml(markdown: string): string {
   let html = markdown;
-  // Convert headings
   html = html.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
   html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
   html = html.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
-  // Convert blockquotes
   html = html.replace(/^> (.*?)$/gm, '<blockquote>$1</blockquote>');
-  // Convert lists
   html = html.replace(/^\- (.*?)$/gm, '<li>$1</li>');
   html = html.replace(/^\* (.*?)$/gm, '<li>$1</li>');
-  // Bold/Italic/Strike/Underline
   html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
   html = html.replace(/~~(.*?)~~/g, '<s>$1</s>');
-  // Links
   html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
-  // Clean paragraphs
   html = html.split('\n\n').map(p => {
     if (p.trim().startsWith('<h') || p.trim().startsWith('<block') || p.trim().startsWith('<li')) {
       return p;
@@ -105,7 +116,7 @@ export function RichTextEditor({ value, onChange, placeholder = 'Write descripti
       Underline,
       Highlight,
       Link.configure({ openOnClick: false }),
-      Image,
+      ResizableImage,
       Table.configure({ resizable: true }),
       TableRow,
       TableHeader,
@@ -115,6 +126,35 @@ export function RichTextEditor({ value, onChange, placeholder = 'Write descripti
     editable,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
+    },
+    editorProps: {
+      handlePaste(view, event) {
+        const items = event.clipboardData?.items;
+        if (!items) return false;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = (readerEvent) => {
+                const url = readerEvent.target?.result as string;
+                if (url) {
+                  const { schema } = view.state;
+                  const node = schema.nodes.image.create({
+                    src: url,
+                    width: '50%', // default paste width
+                  });
+                  const transaction = view.state.tr.replaceSelectionWith(node);
+                  view.dispatch(transaction);
+                }
+              };
+              reader.readAsDataURL(file);
+              return true; // Handled clipboard paste
+            }
+          }
+        }
+        return false;
+      },
     },
   });
 
@@ -159,6 +199,11 @@ export function RichTextEditor({ value, onChange, placeholder = 'Write descripti
     onChange(html);
     setMarkdownModalOpen(false);
     setMarkdownText('');
+  };
+
+  const isImageSelected = editor.isActive('image');
+  const resizeImage = (width: string) => {
+    editor.chain().focus().updateAttributes('image', { width }).run();
   };
 
   return (
@@ -336,6 +381,34 @@ export function RichTextEditor({ value, onChange, placeholder = 'Write descripti
             </Tooltip>
           </Space>
         </div>
+      )}
+
+      {editable && isImageSelected && (
+        <Flex
+          align="center"
+          gap={12}
+          style={{
+            padding: '6px 12px',
+            background: 'var(--tf-bg-info-soft, #e6f7ff)',
+            borderBottom: '1px solid var(--tf-border-color, #d9d9d9)',
+          }}
+        >
+          <Typography.Text strong style={{ fontSize: 12 }}>
+            Resize Selected Image:
+          </Typography.Text>
+          <Space size={6}>
+            {['25%', '50%', '75%', '100%'].map((size) => (
+              <Button
+                key={size}
+                size="small"
+                type={editor.getAttributes('image').width === size ? 'primary' : 'default'}
+                onClick={() => resizeImage(size)}
+              >
+                {size}
+              </Button>
+            ))}
+          </Space>
+        </Flex>
       )}
 
       <div style={{ padding: '8px 12px', minHeight: 120 }}>

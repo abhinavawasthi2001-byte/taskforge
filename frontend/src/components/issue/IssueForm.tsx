@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Form, Input, Select, Button, InputNumber, DatePicker, Row, Col, Space, Divider } from 'antd';
 import dayjs from 'dayjs';
 
@@ -78,7 +80,7 @@ export function IssueForm({
         </Form.Item>
       </Form.Item>
 
-      <Row gutter={16}>
+      <Row gutter={[16, 18]}>
         <Col xs={24} md={12}>
           <Form.Item
             name="issueType"
@@ -112,7 +114,7 @@ export function IssueForm({
         </Col>
       </Row>
 
-      <Row gutter={16}>
+      <Row gutter={[16, 18]}>
         <Col xs={24} md={12}>
           <Form.Item
             name="priorityId"
@@ -142,7 +144,7 @@ export function IssueForm({
         </Col>
       </Row>
 
-      <Row gutter={16}>
+      <Row gutter={[16, 18]}>
         <Col xs={24} md={12}>
           <Form.Item name="epicId" label="Epic (Optional)">
             <Select placeholder="Link to epic issue" allowClear>
@@ -156,13 +158,25 @@ export function IssueForm({
         </Col>
 
         <Col xs={24} md={12}>
+          <Form.Item name="sprintId" label="Sprint (Optional)">
+            <Select placeholder="Select sprint" allowClear>
+              <Select.Option value="607f1f77bcf86cd799439011">Sprint 1</Select.Option>
+              <Select.Option value="607f1f77bcf86cd799439012">Sprint 2</Select.Option>
+              <Select.Option value="607f1f77bcf86cd799439013">Sprint 3</Select.Option>
+            </Select>
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 18]}>
+        <Col xs={24} md={12}>
           <Form.Item name="storyPoints" label="Story Points">
             <InputNumber min={0} style={{ width: '100%' }} placeholder="e.g. 5" />
           </Form.Item>
         </Col>
       </Row>
 
-      <Row gutter={16}>
+      <Row gutter={[16, 18]}>
         <Col xs={24} md={12}>
           <Form.Item name="startDate" label="Start Date">
             <DatePicker style={{ width: '100%' }} />
@@ -176,7 +190,7 @@ export function IssueForm({
         </Col>
       </Row>
 
-      <Row gutter={16}>
+      <Row gutter={[16, 18]}>
         <Col xs={24}>
           <Form.Item name="labels" label="Labels">
             <Select mode="multiple" placeholder="Select labels to tag" allowClear>

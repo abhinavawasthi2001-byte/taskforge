@@ -85,6 +85,18 @@ export function IssueTable({
       render: (points: number | null) => (points !== null ? points : '-'),
     },
     {
+      title: 'Sprint',
+      dataIndex: 'sprintId',
+      key: 'sprint',
+      width: 100,
+      render: (sprintId: string | null) => {
+        if (sprintId === '607f1f77bcf86cd799439011') return 'Sprint 1';
+        if (sprintId === '607f1f77bcf86cd799439012') return 'Sprint 2';
+        if (sprintId === '607f1f77bcf86cd799439013') return 'Sprint 3';
+        return '-';
+      },
+    },
+    {
       title: 'Assignee',
       dataIndex: 'assigneeId',
       key: 'assignee',

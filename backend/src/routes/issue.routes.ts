@@ -3,6 +3,7 @@ import multer from 'multer';
 
 import * as issueController from '@/controllers/issue.controller';
 import { authenticate } from '@/middlewares/authenticate.middleware';
+import { requireProjectPermission } from '@/middlewares/projectAccess.middleware';
 import {
   requireIssueAccess,
   requireIssuePermission,
@@ -45,7 +46,7 @@ router.post(
   '/',
   validateBody(createIssueSchema),
   requireProjectAccessForCreate,
-  requireIssuePermission('issue:create'),
+  requireProjectPermission('issue:create'),
   asyncHandler(issueController.createIssue),
 );
 

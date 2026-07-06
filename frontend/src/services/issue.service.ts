@@ -241,10 +241,8 @@ export const issueApi = {
     return data.data!.items;
   },
 
-  // ── Relationships ────────────────────────────────────────────────────────
-
-  async listRelations(issueId: string): Promise<any[]> {
-    const { data } = await httpClient.get<ApiSuccessResponse<{ items: any[] }>>(
+  async listRelations(issueId: string): Promise<unknown[]> {
+    const { data } = await httpClient.get<ApiSuccessResponse<{ items: unknown[] }>>(
       `/issues/${issueId}/relations`,
     );
     return data.data!.items;

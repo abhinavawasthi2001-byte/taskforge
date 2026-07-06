@@ -31,7 +31,7 @@ export interface Issue {
   fixVersion: string | null;
   severity: string | null;
   reproducibility: string | null;
-  customFields: Record<string, any>;
+  customFields: Record<string, unknown>;
   isArchived: boolean;
   activeTimerStartedAt: string | null;
   activeTimerUserId: string | null;
@@ -141,7 +141,7 @@ export interface IssueActivity {
     avatarUrl: string | null;
   } | null;
   action: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   createdAt: string;
 }
 
@@ -156,8 +156,8 @@ export interface IssueHistory {
     avatarUrl: string | null;
   } | null;
   field: string;
-  oldValue: any;
-  newValue: any;
+  oldValue: unknown;
+  newValue: unknown;
   oldValueLabel: string | null;
   newValueLabel: string | null;
   createdAt: string;

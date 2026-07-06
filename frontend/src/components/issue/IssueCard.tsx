@@ -35,6 +35,13 @@ export function IssueCard({ issue, statuses = [], priorities = [], labels = [], 
   const assigneeMember = members.find((m) => m.user.id === issue.assigneeId);
   const assigneeUser = assigneeMember?.user || null;
 
+  const getSprintName = (sprintId?: string | null) => {
+    if (sprintId === '607f1f77bcf86cd799439011') return 'Sprint 1';
+    if (sprintId === '607f1f77bcf86cd799439012') return 'Sprint 2';
+    if (sprintId === '607f1f77bcf86cd799439013') return 'Sprint 3';
+    return null;
+  };
+
   return (
     <Card
       hoverable
@@ -94,6 +101,12 @@ export function IssueCard({ issue, statuses = [], priorities = [], labels = [], 
           </Flex>
 
           <Flex align="center" gap={12}>
+            {getSprintName(issue.sprintId) && (
+              <Tag color="blue" style={{ margin: 0, borderRadius: 4, fontSize: 10 }}>
+                {getSprintName(issue.sprintId)}
+              </Tag>
+            )}
+
             {issue.storyPoints !== null && (
               <Tooltip title="Story Points">
                 <Tag color="purple" style={{ margin: 0, borderRadius: 12, fontSize: 11 }}>

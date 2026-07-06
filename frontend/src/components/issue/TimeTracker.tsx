@@ -166,43 +166,53 @@ export function TimeTracker({ issue, currentUserId, editable = true }: TimeTrack
     <div>
       <CardStyle>
         {/* Stopwatch block */}
-        <Flex justify="space-between" align="center" style={{ marginBottom: 12 }}>
-          <Space>
-            <Clock size={16} style={{ color: 'var(--tf-text-secondary, #8c8c8c)' }} />
-            <Typography.Text strong>Time Tracker</Typography.Text>
-          </Space>
-          <Tag color="blue" style={{ fontSize: 13, padding: '2px 8px', margin: 0 }}>
-            Spent: {formatTimeSpent(totalLoggedSeconds)}
-          </Tag>
+        <Flex vertical gap={4} style={{ marginBottom: 12 }}>
+          <Flex align="center" justify="space-between" wrap="wrap" gap={4}>
+            <Space size={6}>
+              <Clock size={14} style={{ color: 'var(--tf-text-secondary, #8c8c8c)' }} />
+              <Typography.Text strong style={{ fontSize: 13 }}>Time Tracker</Typography.Text>
+            </Space>
+            <Tag color="blue" style={{ fontSize: 11, padding: '0 6px', margin: 0, borderRadius: 4 }}>
+              Spent: {formatTimeSpent(totalLoggedSeconds)}
+            </Tag>
+          </Flex>
         </Flex>
 
         {isTimerRunning ? (
-          <Flex vertical align="center" gap={12} style={{ padding: '12px 0' }}>
-            <Typography.Text style={{ fontSize: 28, fontFamily: 'monospace', fontWeight: 600 }}>
+          <Flex vertical align="center" gap={8} style={{ padding: '8px 0' }}>
+            <Typography.Text style={{ fontSize: 24, fontFamily: 'monospace', fontWeight: 600 }}>
               {formatTimer(elapsedSeconds)}
             </Typography.Text>
-            <Space>
-              <Button type="default" icon={<Pause size={14} />} onClick={handlePause} disabled={!editable}>
+            <Space size={6}>
+              <Button type="default" size="small" icon={<Pause size={12} />} onClick={handlePause} disabled={!editable}>
                 Pause
               </Button>
-              <Button type="primary" danger icon={<Square size={14} />} onClick={handleStop} disabled={!editable}>
+              <Button type="primary" size="small" danger icon={<Square size={12} />} onClick={handleStop} disabled={!editable}>
                 Stop & Log
               </Button>
             </Space>
           </Flex>
         ) : (
-          <Flex justify="space-between" align="center" style={{ padding: '8px 0' }}>
+          <Flex vertical gap={6} style={{ padding: '4px 0', width: '100%' }}>
             {issue.activeTimerStartedAt ? (
-              <Typography.Text type="secondary" italic style={{ fontSize: 12 }}>
+              <Typography.Text type="secondary" italic style={{ fontSize: 11, textAlign: 'center', display: 'block' }}>
                 Timer running for another member
               </Typography.Text>
             ) : (
-              <Button type="default" icon={<Play size={14} />} onClick={handleStart} disabled={!editable}>
+              <Button type="default" size="small" block icon={<Play size={12} />} onClick={handleStart} disabled={!editable}>
                 Start Stopwatch
               </Button>
             )}
-            <Button type="link" icon={<Plus size={14} />} onClick={() => setManualModalOpen(true)} disabled={!editable}>
-              Log manually
+            <Button
+              type="link"
+              size="small"
+              block
+              icon={<Plus size={12} />}
+              onClick={() => setManualModalOpen(true)}
+              disabled={!editable}
+              style={{ fontSize: 12, height: 'auto', padding: '2px 0' }}
+            >
+              Log Hours Manually
             </Button>
           </Flex>
         )}
