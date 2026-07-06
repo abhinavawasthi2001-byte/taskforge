@@ -21,6 +21,7 @@ import routes from '@/routes/index.routes';
 // actually executes a real import of it.
 import '@/types/workspace.types';
 import '@/types/project.types';
+import '@/types/issue.types';
 
 /**
  * Builds and configures the Express application. Kept separate from

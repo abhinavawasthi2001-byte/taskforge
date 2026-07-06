@@ -38,6 +38,15 @@ export const PROJECT_PERMISSIONS = [
   'workflow:manage',
   'board:manage',
   'sprint:manage',
+  // Issue permissions
+  'issue:create',
+  'issue:edit',
+  'issue:delete',
+  'issue:assign',
+  'issue:comment',
+  'issue:upload',
+  'issue:log-time',
+  'issue:watchers',
 ] as const;
 
 export type ProjectPermission = (typeof PROJECT_PERMISSIONS)[number];
@@ -52,11 +61,47 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'workflow:manage',
     'board:manage',
     'sprint:manage',
+    'issue:create',
+    'issue:edit',
+    'issue:delete',
+    'issue:assign',
+    'issue:comment',
+    'issue:upload',
+    'issue:log-time',
+    'issue:watchers',
   ],
-  developer: ['project:view', 'project:edit', 'board:manage'],
-  qa: ['project:view', 'board:manage'],
-  reporter: ['project:view'],
-  guest: ['project:view'],
+  developer: [
+    'project:view',
+    'project:edit',
+    'board:manage',
+    'issue:create',
+    'issue:edit',
+    'issue:assign',
+    'issue:comment',
+    'issue:upload',
+    'issue:log-time',
+    'issue:watchers',
+  ],
+  qa: [
+    'project:view',
+    'board:manage',
+    'issue:create',
+    'issue:edit',
+    'issue:assign',
+    'issue:comment',
+    'issue:upload',
+    'issue:log-time',
+    'issue:watchers',
+  ],
+  reporter: [
+    'project:view',
+    'issue:create',
+    'issue:comment',
+    'issue:upload',
+  ],
+  guest: [
+    'project:view',
+  ],
 };
 
 /**

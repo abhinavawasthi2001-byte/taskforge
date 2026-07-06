@@ -35,3 +35,4 @@ export { Sparkline, type SparklineProps } from '@/components/ui/Sparkline';
 export { BrandMark } from '@/components/ui/BrandMark';
 export { messageHelper } from '@/components/ui/messageHelper';
 export { notificationHelper } from '@/components/ui/notificationHelper';
+export { RichTextEditor } from '@/components/ui/RichTextEditor';

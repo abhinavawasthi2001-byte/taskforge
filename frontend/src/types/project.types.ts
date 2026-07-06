@@ -36,7 +36,19 @@ export type ProjectMemberStatus = (typeof PROJECT_MEMBER_STATUSES)[number];
 export const STATUS_CATEGORIES = ['todo', 'in_progress', 'done', 'blocked'] as const;
 export type StatusCategory = (typeof STATUS_CATEGORIES)[number];
 
-export const ISSUE_TYPES = ['task', 'bug', 'story', 'epic', 'subtask'] as const;
+export const ISSUE_TYPES = [
+  'task',
+  'bug',
+  'story',
+  'epic',
+  'subtask',
+  'spike',
+  'improvement',
+  'research',
+  'hotfix',
+  'feature_request',
+  'support',
+] as const;
 export type IssueType = (typeof ISSUE_TYPES)[number];
 
 export type ProjectListFilter =

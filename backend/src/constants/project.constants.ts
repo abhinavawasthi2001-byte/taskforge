@@ -27,7 +27,19 @@ export type StatusCategory = (typeof STATUS_CATEGORIES)[number];
  * configurable per project; the type list itself is a constant until a
  * later phase (if ever) promotes it to a real per-project resource.
  */
-export const ISSUE_TYPES = ['task', 'bug', 'story', 'epic', 'subtask'] as const;
+export const ISSUE_TYPES = [
+  'task',
+  'bug',
+  'story',
+  'epic',
+  'subtask',
+  'spike',
+  'improvement',
+  'research',
+  'hotfix',
+  'feature_request',
+  'support',
+] as const;
 export type IssueType = (typeof ISSUE_TYPES)[number];
 
 export const DEFAULT_PROJECT_COLOR = '#4f46e5';

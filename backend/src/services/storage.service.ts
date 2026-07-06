@@ -22,6 +22,8 @@ interface StorageDriver {
   deleteProjectIcon(storageKey: string): Promise<void>;
   saveProjectCover(buffer: Buffer, mimeType: string): Promise<StoredFile>;
   deleteProjectCover(storageKey: string): Promise<void>;
+  saveAttachment(buffer: Buffer, originalName: string, mimeType: string): Promise<StoredFile>;
+  deleteAttachment(storageKey: string): Promise<void>;
 }
 
 const EXTENSION_BY_MIME: Record<string, string> = {
@@ -55,6 +57,17 @@ async function deleteFromFolder(folder: string, storageKey: string): Promise<voi
   await fs.rm(filePath, { force: true });
 }
 
+async function saveAttachmentToFolder(buffer: Buffer, originalName: string): Promise<StoredFile> {
+  const extension = path.extname(originalName) || '.bin';
+  const filename = `${crypto.randomUUID()}${extension}`;
+  const directory = path.resolve(env.uploadDir, 'attachments');
+
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, filename), buffer);
+
+  return { url: `/uploads/attachments/${filename}`, storageKey: filename };
+}
+
 const localDriver: StorageDriver = {
   saveAvatar: (buffer, mimeType) => saveToFolder('avatars', buffer, mimeType),
   deleteAvatar: (storageKey) => deleteFromFolder('avatars', storageKey),
@@ -66,6 +79,8 @@ const localDriver: StorageDriver = {
   deleteProjectIcon: (storageKey) => deleteFromFolder('project-icons', storageKey),
   saveProjectCover: (buffer, mimeType) => saveToFolder('project-covers', buffer, mimeType),
   deleteProjectCover: (storageKey) => deleteFromFolder('project-covers', storageKey),
+  saveAttachment: (buffer, originalName, _mimeType) => saveAttachmentToFolder(buffer, originalName),
+  deleteAttachment: (storageKey) => deleteFromFolder('attachments', storageKey),
 };
 
 /**
@@ -93,6 +108,8 @@ const cloudinaryDriver: StorageDriver = {
   deleteProjectIcon: notConfigured,
   saveProjectCover: notConfigured,
   deleteProjectCover: notConfigured,
+  saveAttachment: notConfigured,
+  deleteAttachment: notConfigured,
 };
 
 export const storageService: StorageDriver =

@@ -1,7 +1,10 @@
+import { createServer } from 'node:http';
+
 import { createApp } from '@/app';
 import { env } from '@/config/env.config';
 import { connectDatabase } from '@/database/connectDatabase';
 import { seedProjectTemplates } from '@/seeds/projectTemplate.seed';
+import { initSocketServer } from '@/socket/socketServer';
 import { logger } from '@/utils/logger.util';
 
 async function bootstrap(): Promise<void> {
@@ -9,8 +12,11 @@ async function bootstrap(): Promise<void> {
   await seedProjectTemplates();
 
   const app = createApp();
+  const server = createServer(app);
 
-  app.listen(env.port, () => {
+  initSocketServer(server, env.clientOrigin);
+
+  server.listen(env.port, () => {
     logger.info(`Server listening on port ${env.port} [${env.nodeEnv}]`);
   });
 }
