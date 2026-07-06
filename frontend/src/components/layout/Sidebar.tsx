@@ -47,7 +47,7 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
   const issuesHref = workspaceId ? `/workspaces/${workspaceId}/issues` : ROUTES.ISSUES;
   const boardsHref = (workspaceId && projectId)
-    ? `/workspaces/${workspaceId}/projects/${projectId}/issues`
+    ? `/workspaces/${workspaceId}/projects/${projectId}/boards`
     : (workspaceId ? `/workspaces/${workspaceId}/issues` : ROUTES.BOARDS);
 
   return [
