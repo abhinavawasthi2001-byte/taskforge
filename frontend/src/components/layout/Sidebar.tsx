@@ -20,6 +20,9 @@ import {
   User,
   Users,
   Zap,
+  Inbox,
+  Activity,
+  Megaphone,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -45,6 +48,7 @@ const NAV_ICON_SIZE = 16;
  */
 function buildPrimaryNavItems(workspaceId: string | null, projectId: string | null): SidebarMenuItem[] {
   const dashboardHref = workspaceId ? `/workspaces/${workspaceId}` : ROUTES.DASHBOARD;
+  const inboxHref = workspaceId ? `/workspaces/${workspaceId}/inbox` : ROUTES.DASHBOARD;
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
   const issuesHref = workspaceId ? `/workspaces/${workspaceId}/issues` : ROUTES.ISSUES;
   const boardsHref = (workspaceId && projectId)
@@ -53,6 +57,8 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
   const sprintsHref = (workspaceId && projectId)
     ? `/workspaces/${workspaceId}/projects/${projectId}/sprints`
     : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.SPRINTS);
+  const announcementsHref = workspaceId ? `/workspaces/${workspaceId}/announcements` : ROUTES.DASHBOARD;
+  const activityHref = workspaceId ? `/workspaces/${workspaceId}/activity` : ROUTES.DASHBOARD;
   const documentsHref = (workspaceId && projectId)
     ? `/workspaces/${workspaceId}/projects/${projectId}/notes`
     : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.DOCUMENTS);
@@ -63,6 +69,11 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       key: dashboardHref,
       icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
       label: <Link href={dashboardHref}>Dashboard</Link>,
+    },
+    {
+      key: inboxHref,
+      icon: <Inbox size={NAV_ICON_SIZE} />,
+      label: <Link href={inboxHref}>Inbox</Link>,
     },
     {
       key: issuesHref,
@@ -83,6 +94,16 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       key: sprintsHref,
       icon: <Zap size={NAV_ICON_SIZE} />,
       label: <Link href={sprintsHref}>Sprints</Link>,
+    },
+    {
+      key: announcementsHref,
+      icon: <Megaphone size={NAV_ICON_SIZE} />,
+      label: <Link href={announcementsHref}>Announcements</Link>,
+    },
+    {
+      key: activityHref,
+      icon: <Activity size={NAV_ICON_SIZE} />,
+      label: <Link href={activityHref}>Activity Center</Link>,
     },
     {
       key: ROUTES.REPORTS,
@@ -107,48 +128,48 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
   ];
 }
 
-const SETTINGS_NAV_ITEMS: SidebarMenuItem[] = [
-  {
-    key: ROUTES.PROFILE,
-    icon: <User size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.PROFILE}>My Profile</Link>,
-  },
-  {
-    key: ROUTES.SESSIONS,
-    icon: <MonitorSmartphone size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.SESSIONS}>Active Devices</Link>,
-  },
-  {
-    key: ROUTES.SETTINGS,
-    icon: <Settings size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.SETTINGS}>Settings</Link>,
-  },
-  {
-    key: ROUTES.INTEGRATIONS,
-    icon: <Plug size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.INTEGRATIONS}>Integrations</Link>,
-  },
-  {
-    key: ROUTES.CUSTOM_FIELDS,
-    icon: <SlidersHorizontal size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.CUSTOM_FIELDS}>Custom Fields</Link>,
-  },
-  {
-    key: ROUTES.WORKFLOWS,
-    icon: <GitBranch size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.WORKFLOWS}>Workflows</Link>,
-  },
-  {
-    key: ROUTES.NOTIFICATIONS,
-    icon: <Bell size={NAV_ICON_SIZE} />,
-    label: (
-      <Flex align="center" justify="space-between">
-        <Link href={ROUTES.NOTIFICATIONS}>Notifications</Link>
-        <Badge count={3} size="small" />
-      </Flex>
-    ),
-  },
-];
+function buildSettingsNavItems(workspaceId: string | null): SidebarMenuItem[] {
+  const settingsHref = workspaceId ? `/workspaces/${workspaceId}/settings` : ROUTES.SETTINGS;
+  const notificationSettingsHref = workspaceId ? `/workspaces/${workspaceId}/notification-settings` : ROUTES.NOTIFICATIONS;
+
+  return [
+    {
+      key: ROUTES.PROFILE,
+      icon: <User size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.PROFILE}>My Profile</Link>,
+    },
+    {
+      key: ROUTES.SESSIONS,
+      icon: <MonitorSmartphone size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.SESSIONS}>Active Devices</Link>,
+    },
+    {
+      key: settingsHref,
+      icon: <Settings size={NAV_ICON_SIZE} />,
+      label: <Link href={settingsHref}>Settings</Link>,
+    },
+    {
+      key: ROUTES.INTEGRATIONS,
+      icon: <Plug size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.INTEGRATIONS}>Integrations</Link>,
+    },
+    {
+      key: ROUTES.CUSTOM_FIELDS,
+      icon: <SlidersHorizontal size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.CUSTOM_FIELDS}>Custom Fields</Link>,
+    },
+    {
+      key: ROUTES.WORKFLOWS,
+      icon: <GitBranch size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.WORKFLOWS}>Workflows</Link>,
+    },
+    {
+      key: notificationSettingsHref,
+      icon: <Bell size={NAV_ICON_SIZE} />,
+      label: <Link href={notificationSettingsHref}>Notification Settings</Link>,
+    },
+  ];
+}
 
 function SectionLabel({ children, collapsed }: { children: string; collapsed: boolean }) {
   if (collapsed) {
@@ -185,6 +206,7 @@ export function Sidebar() {
   const { currentWorkspace } = useWorkspaceContext();
   const { currentProject } = useProjectContext();
   const primaryNavItems = buildPrimaryNavItems(currentWorkspace?.id ?? null, currentProject?.id ?? null);
+  const settingsNavItems = buildSettingsNavItems(currentWorkspace?.id ?? null);
 
   return (
     <Layout.Sider
@@ -233,7 +255,7 @@ export function Sidebar() {
             mode="inline"
             inlineCollapsed={collapsed}
             selectedKeys={[pathname]}
-            items={SETTINGS_NAV_ITEMS}
+            items={settingsNavItems}
             style={{ border: 'none', background: 'transparent' }}
           />
         </div>

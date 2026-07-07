@@ -11,7 +11,9 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 
 import { UserDropdown } from '@/components/auth/UserDropdown';
 import { Badge } from '@/components/ui/Badge';
@@ -20,6 +22,10 @@ import { Input } from '@/components/ui/Input';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { useSidebar } from '@/contexts/SidebarContext';
 import { useThemeMode, type ThemeMode } from '@/theme';
+import { useWorkspaceContext } from '@/contexts/WorkspaceContext';
+import { notificationApi } from '@/services/notification.service';
+import { socketService } from '@/services/socket.service';
+import type { Notification } from '@/types/notification.types';
 
 const THEME_MODES: ThemeMode[] = ['light', 'dark', 'system'];
 
@@ -47,23 +53,12 @@ const NEW_MENU_ITEMS: MenuProps['items'] = [
   { key: 'sprint', label: 'New Sprint' },
 ];
 
-const NOTIFICATIONS_MENU_ITEMS: MenuProps['items'] = [
-  { key: 'header', label: <Typography.Text strong>Notifications</Typography.Text>, disabled: true },
-  { type: 'divider' },
-  { key: 'n1', label: 'Neha Sharma commented on BUG-245' },
-  { key: 'n2', label: 'Sprint 24 is 68% complete' },
-  { key: 'n3', label: 'Landing page redesign is due in 3 days' },
-];
-
-/**
- * Global app bar: sidebar toggle, search, notifications, theme switcher,
- * quick-create, and the profile menu. Rendered to the right of the
- * full-height sidebar. Purely presentational aside from the
- * sidebar-collapse and theme-mode state it reads from context.
- */
 export function Navbar() {
   const { toggleCollapsed } = useSidebar();
   const { mode, setMode } = useThemeMode();
+  const { currentWorkspace } = useWorkspaceContext();
+  const workspaceId = currentWorkspace?.id;
+  const queryClient = useQueryClient();
 
   const themeMenuItems: MenuProps['items'] = THEME_MODES.map((themeMode) => ({
     key: themeMode,
@@ -71,9 +66,60 @@ export function Navbar() {
     label: THEME_LABEL[themeMode],
   }));
 
+  // Fetch unread notifications
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['workspace-notifications-unread', workspaceId],
+    queryFn: () => notificationApi.list(workspaceId || '', false),
+    enabled: !!workspaceId,
+  });
+
+  useEffect(() => {
+    if (!workspaceId) return;
+
+    const handleNewNotification = (notif: Notification) => {
+      queryClient.invalidateQueries({ queryKey: ['workspace-notifications-unread', workspaceId] });
+      messageHelper.info(`New alert: ${notif.title}`);
+    };
+
+    socketService.on('notification:new', handleNewNotification);
+    return () => {
+      socketService.off('notification:new', handleNewNotification);
+    };
+  }, [workspaceId, queryClient]);
+
   const handleNewMenuClick: MenuProps['onClick'] = ({ key }) => {
     messageHelper.info(`"${key}" isn't available yet — coming in a later phase.`);
   };
+
+  const dropdownItems: MenuProps['items'] = [
+    { key: 'header', label: <Typography.Text strong>Unread Notifications</Typography.Text>, disabled: true },
+    { type: 'divider' },
+    ...(notifications.length === 0
+      ? [{ key: 'empty', label: 'All caught up! 🎉', disabled: true }]
+      : notifications.slice(0, 5).map((n) => ({
+          key: n.id || n._id || '',
+          label: (
+            <div style={{ padding: '4px 0', maxWidth: 220 }}>
+              <div style={{ fontWeight: 600, fontSize: 13 }}>{n.title}</div>
+              <div style={{ fontSize: 11, color: 'var(--tf-color-text-secondary)', whiteSpace: 'normal' }}>
+                {n.message}
+              </div>
+            </div>
+          ),
+        }))),
+    { type: 'divider' },
+    {
+      key: 'footer',
+      label: (
+        <Link
+          href={`/workspaces/${workspaceId}/notifications`}
+          style={{ display: 'block', textAlign: 'center', fontWeight: 600, color: '#6366f1' }}
+        >
+          View all notifications
+        </Link>
+      ),
+    },
+  ];
 
   return (
     <Layout.Header
@@ -109,12 +155,12 @@ export function Navbar() {
 
         <Flex align="center" gap={8}>
           <Dropdown
-            menu={{ items: NOTIFICATIONS_MENU_ITEMS }}
+            menu={{ items: dropdownItems }}
             trigger={['click']}
             placement="bottomRight"
           >
             <Button type="text" aria-label="Notifications">
-              <Badge count={3} size="small">
+              <Badge count={notifications.length} size="small">
                 <Bell size={18} />
               </Badge>
             </Button>

@@ -11,6 +11,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { WorkspaceContext } from '@/contexts/WorkspaceContext';
 import { workspaceApi } from '@/services/workspace.service';
+import { socketService } from '@/services/socket.service';
 import type { WorkspacePermission } from '@/types/workspace.types';
 
 interface WorkspaceProviderProps {
@@ -72,6 +73,15 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
     window.localStorage.setItem(CURRENT_WORKSPACE_STORAGE_KEY, currentWorkspace.id);
     setCurrentWorkspaceIdState(currentWorkspace.id);
   }, [hydrated, currentWorkspace, currentWorkspaceId]);
+
+  useEffect(() => {
+    if (currentWorkspace?.id) {
+      socketService.joinWorkspace(currentWorkspace.id);
+      return () => {
+        socketService.leaveWorkspace(currentWorkspace.id);
+      };
+    }
+  }, [currentWorkspace?.id]);
 
   const switchWorkspace = useCallback((workspaceId: string) => {
     window.localStorage.setItem(CURRENT_WORKSPACE_STORAGE_KEY, workspaceId);

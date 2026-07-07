@@ -10,6 +10,7 @@ import releaseRoutes from '@/routes/release.routes';
 import searchRoutes from '@/routes/search.routes';
 import sprintRoutes from '@/routes/sprint.routes';
 import workspaceRoutes from '@/routes/workspace.routes';
+import notificationRoutes from '@/routes/notification.routes';
 
 /**
  * Mounts every feature router under its own path segment.
@@ -28,5 +29,6 @@ router.use('/boards', boardRoutes);
 router.use('/sprints', sprintRoutes);
 router.use('/releases', releaseRoutes);
 router.use('/search', searchRoutes);
+router.use('/notifications', notificationRoutes);
 
 export default router;

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { List, Button, Space, Typography, Popconfirm, Divider, Flex, Tooltip, Tag } from 'antd';
+import { List, Button, Space, Typography, Popconfirm, Divider, Flex, Tooltip, Tag, Badge } from 'antd';
 import { Pin, CornerDownRight, Trash2, Edit, Reply, MessageSquare, ThumbsUp, Heart, Smile, CheckCircle } from 'lucide-react';
 
 import { issueApi } from '@/services/issue.service';
@@ -11,6 +11,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { messageHelper } from '@/components/ui/messageHelper';
 import type { IssueComment } from '@/types/issue.types';
+import { socketService } from '@/services/socket.service';
 
 interface CommentThreadProps {
   issueId: string;
@@ -34,6 +35,7 @@ export function CommentThread({
   const [replyHtml, setReplyHtml] = useState('');
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editHtml, setEditHtml] = useState('');
+  const [typingUsers, setTypingUsers] = useState<{ userId: string; username: string }[]>([]);
 
   // Mutations
   const createMutation = useMutation({
@@ -66,6 +68,46 @@ export function CommentThread({
       messageHelper.success('Comment removed');
     },
   });
+
+  useEffect(() => {
+    socketService.joinIssue(issueId);
+
+    const handleTypingStatus = (data: { issueId: string; userId: string; username: string; isTyping: boolean }) => {
+      if (data.issueId !== issueId) return;
+      if (data.userId === currentUserId) return;
+
+      setTypingUsers((prev) => {
+        if (data.isTyping) {
+          if (prev.some((u) => u.userId === data.userId)) return prev;
+          return [...prev, { userId: data.userId, username: data.username }];
+        } else {
+          return prev.filter((u) => u.userId !== data.userId);
+        }
+      });
+    };
+
+    socketService.on('typing:status', handleTypingStatus);
+
+    return () => {
+      socketService.leaveIssue(issueId);
+      socketService.off('typing:status', handleTypingStatus);
+    };
+  }, [issueId, currentUserId]);
+
+  useEffect(() => {
+    if (!newCommentHtml || newCommentHtml === '<p></p>') {
+      socketService.emitTypingStop(issueId, currentUserUsername);
+      return;
+    }
+
+    socketService.emitTypingStart(issueId, currentUserUsername);
+
+    const timeout = setTimeout(() => {
+      socketService.emitTypingStop(issueId, currentUserUsername);
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [newCommentHtml, issueId, currentUserUsername]);
 
   if (isLoading) {
     return <Typography.Text type="secondary">Loading comments…</Typography.Text>;
@@ -237,6 +279,15 @@ export function CommentThread({
           </Typography.Text>
         )}
       </div>
+
+      {typingUsers.length > 0 && (
+        <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Badge status="processing" />
+          <span style={{ fontSize: 12, color: 'var(--tf-color-text-secondary)', fontStyle: 'italic' }}>
+            {typingUsers.map((u) => `@${u.username}`).join(', ')} is typing...
+          </span>
+        </div>
+      )}
 
       <Divider style={{ margin: '24px 0 16px 0' }} />
 

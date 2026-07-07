@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { AuthContext } from '@/contexts/AuthContext';
 import { authApi } from '@/services/auth.service';
+import { socketService } from '@/services/socket.service';
+import { getAccessToken } from '@/services/api/accessTokenStore';
 import type { AuthUser, Permission } from '@/types/auth.types';
 import type { LoginFormValues } from '@/validators/auth.schemas';
 
@@ -38,6 +40,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      const token = getAccessToken();
+      if (token) {
+        socketService.connect(token);
+      }
+    } else {
+      socketService.disconnect();
+    }
+  }, [user]);
 
   const login = useCallback(async (values: LoginFormValues) => {
     const loggedInUser = await authApi.login(values);
