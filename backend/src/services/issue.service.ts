@@ -20,6 +20,8 @@ import { issueHistoryRepository } from '@/repositories/issueHistory.repository';
 import { activityService } from '@/services/activity.service';
 import { historyService } from '@/services/history.service';
 import { attachmentService } from '@/services/attachment.service';
+import { automationService } from '@/services/automation.service';
+import { webhookService } from '@/services/webhook.service';
 import { ApiError } from '@/utils/ApiError.util';
 
 export const issueService = {
@@ -84,6 +86,10 @@ export const issueService = {
       'issue.created',
       { key: issue.key, title: issue.title },
     );
+
+    // Trigger automation & webhooks
+    automationService.triggerAutomation(project.workspaceId.toString(), 'issue_created', issue).catch(() => {});
+    webhookService.dispatchWebhook(project.workspaceId.toString(), 'issue.created', issue).catch(() => {});
 
     return issue;
   },
@@ -160,6 +166,12 @@ export const issueService = {
     await activityService.logActivity(id, issue.workspaceId, issue.projectId, actorUserId, 'issue.updated', {
       fields: Object.keys(update),
     });
+
+    // Trigger automation & webhooks
+    if (update.statusId) {
+      automationService.triggerAutomation(issue.workspaceId.toString(), 'status_changed', updatedIssue).catch(() => {});
+    }
+    webhookService.dispatchWebhook(issue.workspaceId.toString(), 'issue.updated', updatedIssue).catch(() => {});
 
     return updatedIssue;
   },

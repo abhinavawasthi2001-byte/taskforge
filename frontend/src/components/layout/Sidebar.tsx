@@ -24,6 +24,11 @@ import {
   Activity,
   Megaphone,
   TrendingUp,
+  Cpu,
+  Sliders,
+  Key,
+  Globe,
+  GitPullRequest,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -66,6 +71,11 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
     ? `/workspaces/${workspaceId}/projects/${projectId}/notes`
     : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.DOCUMENTS);
   const usersHref = workspaceId ? `/workspaces/${workspaceId}/members` : ROUTES.USERS;
+  const customFieldsHref = workspaceId ? `/workspaces/${workspaceId}/custom-fields` : ROUTES.DASHBOARD;
+  const workflowsHref = workspaceId ? `/workspaces/${workspaceId}/workflows` : ROUTES.DASHBOARD;
+  const automationHref = workspaceId ? `/workspaces/${workspaceId}/automation` : ROUTES.DASHBOARD;
+  const webhooksHref = workspaceId ? `/workspaces/${workspaceId}/webhooks` : ROUTES.DASHBOARD;
+  const apiTokensHref = workspaceId ? `/workspaces/${workspaceId}/api-tokens` : ROUTES.DASHBOARD;
 
   return [
     {
@@ -132,6 +142,31 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       key: usersHref,
       icon: <Users size={NAV_ICON_SIZE} />,
       label: <Link href={usersHref}>Users</Link>,
+    },
+    {
+      key: customFieldsHref,
+      icon: <Sliders size={NAV_ICON_SIZE} />,
+      label: <Link href={customFieldsHref}>Custom Fields</Link>,
+    },
+    {
+      key: workflowsHref,
+      icon: <GitPullRequest size={NAV_ICON_SIZE} />,
+      label: <Link href={workflowsHref}>Workflows</Link>,
+    },
+    {
+      key: automationHref,
+      icon: <Cpu size={NAV_ICON_SIZE} />,
+      label: <Link href={automationHref}>Automation</Link>,
+    },
+    {
+      key: webhooksHref,
+      icon: <Globe size={NAV_ICON_SIZE} />,
+      label: <Link href={webhooksHref}>Webhooks</Link>,
+    },
+    {
+      key: apiTokensHref,
+      icon: <Key size={NAV_ICON_SIZE} />,
+      label: <Link href={apiTokensHref}>API Keys (PAT)</Link>,
     },
   ];
 }

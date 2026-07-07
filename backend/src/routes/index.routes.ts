@@ -12,6 +12,7 @@ import sprintRoutes from '@/routes/sprint.routes';
 import workspaceRoutes from '@/routes/workspace.routes';
 import notificationRoutes from '@/routes/notification.routes';
 import analyticsRoutes from '@/routes/analytics.routes';
+import automationRoutes from '@/routes/automation.routes';
 
 /**
  * Mounts every feature router under its own path segment.
@@ -32,5 +33,6 @@ router.use('/releases', releaseRoutes);
 router.use('/search', searchRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/analytics', analyticsRoutes);
+router.use('/automation', automationRoutes);
 
 export default router;
