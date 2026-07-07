@@ -23,6 +23,7 @@ import {
   Inbox,
   Activity,
   Megaphone,
+  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -59,6 +60,8 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
     : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.SPRINTS);
   const announcementsHref = workspaceId ? `/workspaces/${workspaceId}/announcements` : ROUTES.DASHBOARD;
   const activityHref = workspaceId ? `/workspaces/${workspaceId}/activity` : ROUTES.DASHBOARD;
+  const reportsHref = workspaceId ? `/workspaces/${workspaceId}/reports` : ROUTES.REPORTS;
+  const analyticsHref = workspaceId ? `/workspaces/${workspaceId}/analytics` : ROUTES.DASHBOARD;
   const documentsHref = (workspaceId && projectId)
     ? `/workspaces/${workspaceId}/projects/${projectId}/notes`
     : (workspaceId ? `/workspaces/${workspaceId}/projects` : ROUTES.DOCUMENTS);
@@ -106,9 +109,14 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={activityHref}>Activity Center</Link>,
     },
     {
-      key: ROUTES.REPORTS,
+      key: analyticsHref,
+      icon: <TrendingUp size={NAV_ICON_SIZE} />,
+      label: <Link href={analyticsHref}>BI Analytics</Link>,
+    },
+    {
+      key: reportsHref,
       icon: <ChartColumn size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.REPORTS}>Reports</Link>,
+      label: <Link href={reportsHref}>Reports</Link>,
     },
     {
       key: ROUTES.CALENDAR,

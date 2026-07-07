@@ -1,7 +1,11 @@
 
+import { Types } from 'mongoose';
+
 import { sprintRepository } from '@/repositories/sprint.repository';
 import { sprintIssueRepository } from '@/repositories/sprintIssue.repository';
 import { IssueModel } from '@/models/issue.model';
+import { SprintModel } from '@/models/sprint.model';
+import { analyticsSnapshotRepository } from '@/repositories/analyticsSnapshot.repository';
 import { ApiError } from '@/utils/ApiError.util';
 
 export const analyticsService = {
@@ -143,5 +147,123 @@ export const analyticsService = {
       sprintName: sprint.name,
       dataPoints,
     };
+  },
+
+  /**
+   * Calculates velocity metrics for project sprints.
+   */
+  async getProjectVelocity(projectId: string | Types.ObjectId, workspaceId: string): Promise<any> {
+    const cacheKey = `velocity:${projectId}`;
+    const cached = await analyticsSnapshotRepository.getSnapshot(workspaceId, cacheKey);
+    if (cached) return cached.data;
+
+    const sprints = await SprintModel.find({ projectId }).sort({ startDate: 1 }).exec();
+
+    const velocityData = await Promise.all(
+      sprints.map(async (s) => {
+        const completedIssues = await IssueModel.find({
+          sprintId: s._id,
+        }).populate('statusId').exec();
+
+        const committedPoints = completedIssues.reduce((sum, issue) => sum + (issue.storyPoints || 0), 0);
+        const completedPoints = completedIssues.reduce((sum, issue) => {
+          const isDone = (issue.statusId as any)?.category === 'done' || (issue.statusId as any)?.name === 'Done';
+          return isDone ? sum + (issue.storyPoints || 0) : sum;
+        }, 0);
+
+        return {
+          sprintName: s.name,
+          committed: committedPoints,
+          completed: completedPoints,
+        };
+      }),
+    );
+
+    await analyticsSnapshotRepository.setSnapshot(workspaceId, projectId, cacheKey, velocityData, 300);
+    return velocityData;
+  },
+
+  /**
+   * Aggregates workspace dashboard statistics.
+   */
+  async getWorkspaceSummary(workspaceId: string | Types.ObjectId): Promise<any> {
+    const cacheKey = `workspace_summary:${workspaceId}`;
+    const cached = await analyticsSnapshotRepository.getSnapshot(workspaceId, cacheKey);
+    if (cached) return cached.data;
+
+    const issues = await IssueModel.find({ workspaceId }).populate('statusId priorityId').exec();
+
+    const summary = {
+      total: issues.length,
+      open: 0,
+      inProgress: 0,
+      completed: 0,
+      highPriority: 0,
+      mediumPriority: 0,
+      lowPriority: 0,
+      statusDistribution: {} as Record<string, number>,
+      priorityDistribution: {} as Record<string, number>,
+    };
+
+    issues.forEach((issue) => {
+      const status = (issue.statusId as any)?.name || 'Unknown';
+      const category = (issue.statusId as any)?.category || 'todo';
+      const priority = (issue.priorityId as any)?.name || 'Medium';
+
+      if (category === 'done') summary.completed++;
+      else if (category === 'inprogress') summary.inProgress++;
+      else summary.open++;
+
+      summary.statusDistribution[status] = (summary.statusDistribution[status] || 0) + 1;
+      summary.priorityDistribution[priority] = (summary.priorityDistribution[priority] || 0) + 1;
+    });
+
+    await analyticsSnapshotRepository.setSnapshot(workspaceId, null, cacheKey, summary, 180);
+    return summary;
+  },
+
+  /**
+   * Workload calculations list per member.
+   */
+  async getWorkspaceWorkload(workspaceId: string | Types.ObjectId): Promise<any> {
+    const cacheKey = `workload:${workspaceId}`;
+    const cached = await analyticsSnapshotRepository.getSnapshot(workspaceId, cacheKey);
+    if (cached) return cached.data;
+
+    const workload = await IssueModel.aggregate([
+      { $match: { workspaceId: new Types.ObjectId(workspaceId) } },
+      {
+        $group: {
+          _id: '$assigneeId',
+          totalIssues: { $sum: 1 },
+          totalPoints: { $sum: '$storyPoints' },
+          estimatedHours: { $sum: '$estimatedHours' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'assignee',
+        },
+      },
+      { $unwind: { path: '$assignee', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          userId: '$_id',
+          username: '$assignee.username',
+          firstName: '$assignee.firstName',
+          lastName: '$assignee.lastName',
+          avatarUrl: '$assignee.avatarUrl',
+          totalIssues: 1,
+          totalPoints: 1,
+          estimatedHours: 1,
+        },
+      },
+    ]).exec();
+
+    await analyticsSnapshotRepository.setSnapshot(workspaceId, null, cacheKey, workload, 300);
+    return workload;
   },
 };
