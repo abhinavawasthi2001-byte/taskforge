@@ -26,9 +26,7 @@ import { createIssueSchema, type CreateIssueFormValues } from '@/validators/issu
 
 const ISSUE_TYPE_OPTIONS = ISSUE_TYPES.map((value) => ({
   value,
-  label: value
-    .replaceAll('_', ' ')
-    .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+  label: value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
 }));
 
 export default function CreateIssuePage() {
@@ -88,7 +86,10 @@ export default function CreateIssuePage() {
                         {...field}
                         allowClear
                         placeholder="Default status"
-                        options={statuses.map((status) => ({ value: status.id, label: status.name }))}
+                        options={statuses.map((status) => ({
+                          value: status.id,
+                          label: status.name,
+                        }))}
                       />
                     </FormItem>
                   )}
@@ -104,7 +105,10 @@ export default function CreateIssuePage() {
                         {...field}
                         allowClear
                         placeholder="None"
-                        options={priorities.map((priority) => ({ value: priority.id, label: priority.name }))}
+                        options={priorities.map((priority) => ({
+                          value: priority.id,
+                          label: priority.name,
+                        }))}
                       />
                     </FormItem>
                   )}
@@ -185,7 +189,9 @@ export default function CreateIssuePage() {
                         value={field.value ?? ''}
                         onBlur={field.onBlur}
                         onChange={(event) =>
-                          field.onChange(event.target.value ? Number(event.target.value) : undefined)
+                          field.onChange(
+                            event.target.value ? Number(event.target.value) : undefined,
+                          )
                         }
                         type="number"
                         min={0}
@@ -218,7 +224,12 @@ export default function CreateIssuePage() {
               </div>
             </Flex>
 
-            <Button type="primary" htmlType="submit" loading={isSubmitting} style={{ width: 'fit-content' }}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={isSubmitting}
+              style={{ width: 'fit-content' }}
+            >
               Create issue
             </Button>
           </Flex>

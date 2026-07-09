@@ -25,7 +25,10 @@ interface IssueSidebarFieldsProps {
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Flex vertical gap={4}>
-      <Typography.Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.3 }}>
+      <Typography.Text
+        type="secondary"
+        style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.3 }}
+      >
         {label}
       </Typography.Text>
       {children}
@@ -150,7 +153,9 @@ export function IssueSidebarFields({
               disabled={!canEdit}
               allowClear
               value={issue.severity ?? undefined}
-              onChange={(severity: string | undefined) => update({ severity: (severity as never) ?? null })}
+              onChange={(severity: string | undefined) =>
+                update({ severity: (severity as never) ?? null })
+              }
               options={ISSUE_SEVERITIES.map((value) => ({ value, label: value }))}
             />
           </FieldRow>

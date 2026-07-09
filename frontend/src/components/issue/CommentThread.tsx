@@ -75,7 +75,13 @@ function CommentComposer({
         autoFocus={autoFocus}
       />
       <Flex justify="flex-end">
-        <Button type="primary" size="small" loading={submitting} onClick={submit} disabled={!bodyText.trim()}>
+        <Button
+          type="primary"
+          size="small"
+          loading={submitting}
+          onClick={submit}
+          disabled={!bodyText.trim()}
+        >
           {parentCommentId ? 'Reply' : 'Comment'}
         </Button>
       </Flex>

@@ -133,10 +133,11 @@ export function IssueDetailHeader({
             content: 'This cannot be undone — comments, attachments, and history are all removed.',
             okText: 'Delete',
             okButtonProps: { danger: true },
-            onOk: () => runAction(async () => {
-              await issueApi.remove(issue.id);
-              onDeleted();
-            }, 'Issue deleted'),
+            onOk: () =>
+              runAction(async () => {
+                await issueApi.remove(issue.id);
+                onDeleted();
+              }, 'Issue deleted'),
           });
         },
       },

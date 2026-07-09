@@ -34,7 +34,10 @@ function ElapsedTimer({ startedAt }: { startedAt: string }) {
     const interval = setInterval(() => setTick((value) => value + 1), 1000);
     return () => clearInterval(interval);
   }, []);
-  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000));
+  const elapsedSeconds = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000),
+  );
   const mm = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
   const ss = String(elapsedSeconds % 60).padStart(2, '0');
   return (

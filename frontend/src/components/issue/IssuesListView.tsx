@@ -80,7 +80,6 @@ export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) 
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   };
 
   useEffect(load, [workspaceId, projectId, search, filter, sort]);

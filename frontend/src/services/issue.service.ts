@@ -74,10 +74,7 @@ export const issueApi = {
   async create(
     values: CreateIssueFormValues & { description?: RichTextDoc; descriptionText?: string },
   ): Promise<Issue> {
-    const { data } = await httpClient.post<ApiSuccessResponse<{ issue: Issue }>>(
-      '/issues',
-      values,
-    );
+    const { data } = await httpClient.post<ApiSuccessResponse<{ issue: Issue }>>('/issues', values);
     return data.data!.issue;
   },
 
@@ -106,7 +103,10 @@ export const issueApi = {
     await httpClient.post(`/issues/${id}/restore`);
   },
 
-  async duplicate(id: string, values: { title?: string; cloneToProjectId?: string }): Promise<Issue> {
+  async duplicate(
+    id: string,
+    values: { title?: string; cloneToProjectId?: string },
+  ): Promise<Issue> {
     const { data } = await httpClient.post<ApiSuccessResponse<{ issue: Issue }>>(
       `/issues/${id}/duplicate`,
       values,

@@ -30,5 +30,7 @@ export function UserAvatar({ user, size = 24, showTooltip = true }: UserAvatarPr
 
   if (!showTooltip) return avatar;
 
-  return <Tooltip title={user ? `${user.firstName} ${user.lastName}` : 'Unassigned'}>{avatar}</Tooltip>;
+  return (
+    <Tooltip title={user ? `${user.firstName} ${user.lastName}` : 'Unassigned'}>{avatar}</Tooltip>
+  );
 }

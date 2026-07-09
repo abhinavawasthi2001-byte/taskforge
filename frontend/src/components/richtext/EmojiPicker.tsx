@@ -12,9 +12,36 @@ import { Button } from '@/components/ui/Button';
  * dependency the rest of the stack can't use.
  */
 const COMMON_EMOJIS = [
-  '😀', '😂', '😊', '😍', '🤔', '😅', '😢', '😮', '😡', '🎉',
-  '👍', '👎', '👏', '🙏', '💪', '🔥', '✅', '❌', '⚠️', '🚀',
-  '💡', '👀', '❤️', '⭐', '🐛', '🚧', '📌', '🎯', '⏰', '💯',
+  '😀',
+  '😂',
+  '😊',
+  '😍',
+  '🤔',
+  '😅',
+  '😢',
+  '😮',
+  '😡',
+  '🎉',
+  '👍',
+  '👎',
+  '👏',
+  '🙏',
+  '💪',
+  '🔥',
+  '✅',
+  '❌',
+  '⚠️',
+  '🚀',
+  '💡',
+  '👀',
+  '❤️',
+  '⭐',
+  '🐛',
+  '🚧',
+  '📌',
+  '🎯',
+  '⏰',
+  '💯',
 ];
 
 interface EmojiPickerProps {
@@ -27,7 +54,9 @@ export function EmojiPicker({ onSelect }: EmojiPickerProps) {
       trigger="click"
       placement="topLeft"
       content={
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: 4, width: 260 }}>
+        <div
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: 4, width: 260 }}
+        >
           {COMMON_EMOJIS.map((emoji) => (
             <button
               key={emoji}

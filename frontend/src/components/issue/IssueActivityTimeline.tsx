@@ -27,7 +27,9 @@ export function IssueActivityTimeline({ issueId }: IssueActivityTimelineProps) {
           <UserAvatar user={activity.actor} size={28} />
           <Typography.Text style={{ fontSize: 13, flex: 1 }}>
             <Typography.Text strong>
-              {activity.actor ? `${activity.actor.firstName} ${activity.actor.lastName}` : 'Someone'}
+              {activity.actor
+                ? `${activity.actor.firstName} ${activity.actor.lastName}`
+                : 'Someone'}
             </Typography.Text>{' '}
             {describeIssueActivity(activity)}
           </Typography.Text>

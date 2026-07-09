@@ -57,6 +57,8 @@ export function useIssueRealtime(issueId: string | null) {
     connectSocket();
     const socket = getSocket();
     socket.emit('issue:join', issueId);
+    // Captured once for this effect run — read inside the cleanup below instead of `typingTimeouts.current` directly, since the ref's `.current` Map is mutated throughout the effect's lifetime.
+    const timeoutsMap = typingTimeouts.current;
 
     const handlers = ALL_EVENTS.map((event) => {
       const handler = () => {
@@ -107,8 +109,8 @@ export function useIssueRealtime(issueId: string | null) {
 
     return () => {
       clearInterval(presencePing);
-      typingTimeouts.current.forEach((timeout) => clearTimeout(timeout));
-      typingTimeouts.current.clear();
+      timeoutsMap.forEach((timeout) => clearTimeout(timeout));
+      timeoutsMap.clear();
       handlers.forEach(([event, handler]) => socket.off(event, handler));
       socket.off('issue:typing', onTyping);
       socket.off('presence:update', onPresence);

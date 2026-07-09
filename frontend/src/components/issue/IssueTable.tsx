@@ -128,7 +128,9 @@ export function IssueTable({
                 style={{
                   fontSize: 12.5,
                   color:
-                    new Date(dueDate) < new Date() ? 'var(--tf-color-danger)' : 'var(--tf-color-text-secondary)',
+                    new Date(dueDate) < new Date()
+                      ? 'var(--tf-color-danger)'
+                      : 'var(--tf-color-text-secondary)',
                 }}
               >
                 {new Date(dueDate).toLocaleDateString()}

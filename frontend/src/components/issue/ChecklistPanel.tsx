@@ -65,7 +65,11 @@ export function ChecklistPanel({ issueId }: ChecklistPanelProps) {
           </Flex>
 
           <Progress
-            percent={checklist.totalCount === 0 ? 0 : Math.round((checklist.doneCount / checklist.totalCount) * 100)}
+            percent={
+              checklist.totalCount === 0
+                ? 0
+                : Math.round((checklist.doneCount / checklist.totalCount) * 100)
+            }
             size="small"
             format={() => `${checklist.doneCount}/${checklist.totalCount}`}
           />

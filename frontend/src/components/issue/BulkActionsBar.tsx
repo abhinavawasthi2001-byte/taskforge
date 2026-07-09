@@ -23,10 +23,15 @@ export function BulkActionsBar({ selectedIds, statuses, priorities, onDone }: Bu
     return null;
   }
 
-  const run = async (action: () => Promise<{ succeeded: string[]; failed: unknown[] }>, verb: string) => {
+  const run = async (
+    action: () => Promise<{ succeeded: string[]; failed: unknown[] }>,
+    verb: string,
+  ) => {
     const result = await action();
     if (result.failed.length > 0) {
-      messageHelper.warning(`${verb}: ${result.succeeded.length} succeeded, ${result.failed.length} failed`);
+      messageHelper.warning(
+        `${verb}: ${result.succeeded.length} succeeded, ${result.failed.length} failed`,
+      );
     } else {
       messageHelper.success(`${verb} ${result.succeeded.length} issue(s)`);
     }
@@ -53,7 +58,9 @@ export function BulkActionsBar({ selectedIds, statuses, priorities, onDone }: Bu
         size="small"
         style={{ width: 140 }}
         options={statuses.map((status) => ({ value: status.id, label: status.name }))}
-        onChange={(statusId: string) => run(() => issueApi.bulkStatus(selectedIds, statusId), 'Updated status for')}
+        onChange={(statusId: string) =>
+          run(() => issueApi.bulkStatus(selectedIds, statusId), 'Updated status for')
+        }
       />
       <Select
         placeholder="Set priority"

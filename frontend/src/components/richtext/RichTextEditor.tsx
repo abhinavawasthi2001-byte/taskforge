@@ -118,7 +118,6 @@ export function RichTextEditor({
       editor.commands.setContent((value as JSONContent | null) ?? '');
       loadedIssueRef.current = value;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, value]);
 
   useEffect(() => {
@@ -177,7 +176,10 @@ export function RichTextEditor({
           </div>
         )}
       </div>
-      <div style={{ minHeight, padding: '10px 12px', cursor: 'text' }} onClick={() => editor.commands.focus()}>
+      <div
+        style={{ minHeight, padding: '10px 12px', cursor: 'text' }}
+        onClick={() => editor.commands.focus()}
+      >
         <EditorContent editor={editor} />
       </div>
 

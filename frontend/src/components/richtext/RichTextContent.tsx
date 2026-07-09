@@ -39,7 +39,10 @@ interface RichTextContentProps {
 }
 
 /** Renders a stored TipTap document as static HTML — used for comment bodies, the issue description view, etc. */
-export function RichTextContent({ doc, emptyText = 'No description provided.' }: RichTextContentProps) {
+export function RichTextContent({
+  doc,
+  emptyText = 'No description provided.',
+}: RichTextContentProps) {
   const html = useMemo(() => {
     if (!doc || Object.keys(doc).length === 0) return null;
     try {
@@ -51,12 +54,15 @@ export function RichTextContent({ doc, emptyText = 'No description provided.' }:
 
   if (!html) {
     return (
-      <div className="tf-richtext-content tf-richtext-empty" style={{ color: 'var(--tf-color-text-tertiary)' }}>
+      <div
+        className="tf-richtext-content tf-richtext-empty"
+        style={{ color: 'var(--tf-color-text-tertiary)' }}
+      >
         {emptyText}
       </div>
     );
   }
 
-  // eslint-disable-next-line react/no-danger -- HTML is generated deterministically from a TipTap JSON doc, never raw user HTML.
+  // HTML is generated deterministically from a TipTap JSON doc, never raw user HTML.
   return <div className="tf-richtext-content" dangerouslySetInnerHTML={{ __html: html }} />;
 }

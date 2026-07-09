@@ -34,7 +34,11 @@ import { useProjectTaxonomy } from '@/hooks/useProjectTaxonomy';
 import { issueApi } from '@/services/issue.service';
 
 export default function IssueDetailPage() {
-  const { id: workspaceId, projectId, issueId } = useParams<{
+  const {
+    id: workspaceId,
+    projectId,
+    issueId,
+  } = useParams<{
     id: string;
     projectId: string;
     issueId: string;
@@ -121,7 +125,9 @@ export default function IssueDetailPage() {
     {
       key: 'relations',
       label: 'Relations',
-      children: <RelationsPanel issueId={issueId} workspaceId={workspaceId} projectId={projectId} />,
+      children: (
+        <RelationsPanel issueId={issueId} workspaceId={workspaceId} projectId={projectId} />
+      ),
     },
     {
       key: 'activity',
@@ -159,7 +165,13 @@ export default function IssueDetailPage() {
 
             {typingUserIds.length > 0 && (
               <Flex style={{ marginTop: 8 }}>
-                <span style={{ fontSize: 12, color: 'var(--tf-color-text-tertiary)', fontStyle: 'italic' }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--tf-color-text-tertiary)',
+                    fontStyle: 'italic',
+                  }}
+                >
                   Someone is typing…
                 </span>
               </Flex>

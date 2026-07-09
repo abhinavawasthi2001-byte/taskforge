@@ -112,7 +112,8 @@ export function createMentionSuggestion(
           }
           if (props.event.key === 'ArrowUp') {
             selectedIndex =
-              (selectedIndex - 1 + Math.max(latestItems.length, 1)) % Math.max(latestItems.length, 1);
+              (selectedIndex - 1 + Math.max(latestItems.length, 1)) %
+              Math.max(latestItems.length, 1);
             component?.updateProps({ items: latestItems, command: latestCommand, selectedIndex });
             return true;
           }
