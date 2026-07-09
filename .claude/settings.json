@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(xargs cat)",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/issues/new\")",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/issues/[issueId]\")",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/issues\")",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/issues\")",
+      "Bash(npm run *)",
+      "Bash(npm uninstall *)",
+      "Bash(npx tsc *)",
+      "Bash(sed -i '' 's/z\\\\.coerce\\\\.number\\(\\)/z.number\\(\\)/g' src/validators/issue.schemas.ts)"
+    ],
+    "additionalDirectories": [
+      "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues"
+    ]
+  }
+}

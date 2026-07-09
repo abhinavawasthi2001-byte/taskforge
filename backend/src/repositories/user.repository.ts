@@ -36,6 +36,11 @@ export const userRepository = {
     return UserModel.findById(id).select('+passwordHash').exec();
   },
 
+  /** Batch lookup — added in Phase 5 so issue.service.ts can resolve a page of issues' assignee/reporter summaries in one query instead of N. */
+  findManyByIds(ids: Array<Types.ObjectId | string>): Promise<IUser[]> {
+    return UserModel.find({ _id: { $in: ids } }).exec();
+  },
+
   updateById(id: Types.ObjectId | string, update: UpdateQuery<IUser>): Promise<IUser | null> {
     return UserModel.findByIdAndUpdate(id, update, { new: true, runValidators: true }).exec();
   },

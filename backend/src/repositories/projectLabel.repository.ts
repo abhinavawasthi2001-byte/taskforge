@@ -35,6 +35,11 @@ export const projectLabelRepository = {
     }).exec();
   },
 
+  /** Wires up the `usageCount` placeholder Phase 4 left at 0 — called from `issue.service.ts` whenever an issue's `labelIds` gains or loses this label. */
+  async incrementUsageCount(id: Types.ObjectId | string, delta: number): Promise<void> {
+    await ProjectLabelModel.updateOne({ _id: id }, { $inc: { usageCount: delta } }).exec();
+  },
+
   async deleteById(id: Types.ObjectId | string): Promise<void> {
     await ProjectLabelModel.deleteOne({ _id: id }).exec();
   },

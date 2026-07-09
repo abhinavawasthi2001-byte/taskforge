@@ -48,6 +48,7 @@ const NAV_ICON_SIZE = 16;
  */
 function buildPrimaryNavItems(workspaceId: string | null): SidebarMenuItem[] {
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
+  const issuesHref = workspaceId ? ROUTES.workspaceIssues(workspaceId) : ROUTES.ISSUES;
 
   return [
     {
@@ -56,9 +57,9 @@ function buildPrimaryNavItems(workspaceId: string | null): SidebarMenuItem[] {
       label: <Link href={ROUTES.DASHBOARD}>Dashboard</Link>,
     },
     {
-      key: ROUTES.ISSUES,
+      key: issuesHref,
       icon: <ListTodo size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.ISSUES}>Issues</Link>,
+      label: <Link href={issuesHref}>Issues</Link>,
     },
     {
       key: projectsHref,

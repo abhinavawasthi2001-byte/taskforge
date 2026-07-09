@@ -16,6 +16,14 @@ export const PROJECT_PERMISSIONS = [
   'workflow:manage',
   'board:manage',
   'sprint:manage',
+  'issue:create',
+  'issue:edit',
+  'issue:delete',
+  'issue:assign',
+  'issue:comment',
+  'issue:upload',
+  'issue:log_time',
+  'issue:manage_watchers',
 ] as const;
 export type ProjectPermission = (typeof PROJECT_PERMISSIONS)[number];
 
@@ -33,10 +41,22 @@ export type ProjectLifecycleStatus = (typeof PROJECT_LIFECYCLE_STATUSES)[number]
 export const PROJECT_MEMBER_STATUSES = ['active', 'suspended'] as const;
 export type ProjectMemberStatus = (typeof PROJECT_MEMBER_STATUSES)[number];
 
-export const STATUS_CATEGORIES = ['todo', 'in_progress', 'done', 'blocked'] as const;
+export const STATUS_CATEGORIES = ['todo', 'in_progress', 'done', 'blocked', 'cancelled'] as const;
 export type StatusCategory = (typeof STATUS_CATEGORIES)[number];
 
-export const ISSUE_TYPES = ['task', 'bug', 'story', 'epic', 'subtask'] as const;
+export const ISSUE_TYPES = [
+  'task',
+  'bug',
+  'story',
+  'epic',
+  'subtask',
+  'spike',
+  'improvement',
+  'research',
+  'hotfix',
+  'feature_request',
+  'support',
+] as const;
 export type IssueType = (typeof ISSUE_TYPES)[number];
 
 export type ProjectListFilter =

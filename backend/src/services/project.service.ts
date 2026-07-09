@@ -11,6 +11,7 @@ import type {
 } from '@/interfaces/project.interface';
 import type { CursorPageDto } from '@/interfaces/workspace.interface';
 import type { IProject } from '@/models/project.model';
+import { issueRepository } from '@/repositories/issue.repository';
 import { projectActivityRepository } from '@/repositories/projectActivity.repository';
 import { projectLabelRepository } from '@/repositories/projectLabel.repository';
 import { projectMemberRepository } from '@/repositories/projectMember.repository';
@@ -487,9 +488,19 @@ export const projectService = {
     return { isPinned: updated?.isPinned ?? false };
   },
 
+  /** `totalIssues`/`completedIssues`/`openIssues`/`overdueIssues` were 0 placeholders until Phase 5's Issue model existed — now backed by `issueRepository.getStatsForProject`. */
   async getStatistics(projectId: string): Promise<ProjectStatisticsDto> {
-    const membersCount = await projectMemberRepository.countForProject(projectId);
-    return { membersCount, totalIssues: 0, completedIssues: 0, openIssues: 0, overdueIssues: 0 };
+    const [membersCount, issueStats] = await Promise.all([
+      projectMemberRepository.countForProject(projectId),
+      issueRepository.getStatsForProject(projectId),
+    ]);
+    return {
+      membersCount,
+      totalIssues: issueStats.total,
+      completedIssues: issueStats.completed,
+      openIssues: issueStats.open,
+      overdueIssues: issueStats.overdue,
+    };
   },
 
   async getRecentActivity(projectId: string, limit = 10) {
@@ -507,20 +518,21 @@ export const projectService = {
       throw new ApiError(404, 'Project not found');
     }
 
-    const [membersCount, activityRows, recentMembersPage] = await Promise.all([
+    const [membersCount, activityRows, recentMembersPage, issueStats] = await Promise.all([
       projectMemberRepository.countForProject(projectId),
       projectActivityRepository.listRecentForProject(projectId, 8),
       projectMemberRepository.listForProject(projectId, { limit: 5 }),
+      issueRepository.getStatsForProject(projectId),
     ]);
 
     return {
       project: toProjectDto(project, myRole, memberState),
       statistics: {
         membersCount,
-        totalIssues: 0,
-        completedIssues: 0,
-        openIssues: 0,
-        overdueIssues: 0,
+        totalIssues: issueStats.total,
+        completedIssues: issueStats.completed,
+        openIssues: issueStats.open,
+        overdueIssues: issueStats.overdue,
       },
       health: computeHealth(project),
       recentActivity: activityRows.map(toProjectActivityDto),

@@ -1,0 +1,164 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+import { Button } from '@/components/ui/Button';
+import { Loader } from '@/components/ui/Loader';
+import { messageHelper } from '@/components/ui/messageHelper';
+import { BulkActionsBar } from '@/components/issue/BulkActionsBar';
+import { IssueFilterBar } from '@/components/issue/IssueFilterBar';
+import { IssueListRows } from '@/components/issue/IssueListRows';
+import { IssueTable } from '@/components/issue/IssueTable';
+import { useProjectIssuesRealtime } from '@/hooks/useProjectIssuesRealtime';
+import { useProjectTaxonomy } from '@/hooks/useProjectTaxonomy';
+import { issueApi } from '@/services/issue.service';
+import type { IssueListFilter, IssueListItem, IssueSort, IssueViewMode } from '@/types/issue.types';
+import { getErrorMessage } from '@/utils/getErrorMessage.util';
+
+const PAGE_SIZE = 50;
+
+interface IssuesListViewProps {
+  workspaceId: string;
+  /** Omitted for the workspace-wide "Issues" nav page — scopes the list to one project otherwise. */
+  projectId?: string;
+}
+
+/**
+ * Shared by both the workspace-wide Issues page and a project's own
+ * Issues tab (see docs/phase-5-issues.md) — cursor-paginated "Load more"
+ * via local state + direct service calls, the same convention Phase 3's
+ * Workspaces List page established, rather than TanStack Query's
+ * `useInfiniteQuery`.
+ */
+export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) {
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<IssueListFilter>('all');
+  const [sort, setSort] = useState<IssueSort>('recent_created');
+  const [viewMode, setViewMode] = useState<IssueViewMode>('table');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [items, setItems] = useState<IssueListItem[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const { statusesById, prioritiesById, labelsById, statuses, priorities } = useProjectTaxonomy(
+    projectId ?? null,
+  );
+
+  useProjectIssuesRealtime(projectId ?? null);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setSearch(searchInput.trim()), 400);
+    return () => clearTimeout(timeout);
+  }, [searchInput]);
+
+  const load = () => {
+    let cancelled = false;
+    setIsLoading(true);
+    setSelectedIds([]);
+
+    issueApi
+      .list({
+        workspaceId,
+        projectId,
+        search: search || undefined,
+        filter: filter === 'all' ? undefined : filter,
+        sort,
+        limit: PAGE_SIZE,
+      })
+      .then((page) => {
+        if (cancelled) return;
+        setItems(page.items);
+        setCursor(page.nextCursor);
+      })
+      .catch((error) => messageHelper.error(getErrorMessage(error)))
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  };
+
+  useEffect(load, [workspaceId, projectId, search, filter, sort]);
+
+  const handleLoadMore = async () => {
+    if (!cursor) return;
+    setIsLoadingMore(true);
+    try {
+      const page = await issueApi.list({
+        workspaceId,
+        projectId,
+        search: search || undefined,
+        filter: filter === 'all' ? undefined : filter,
+        sort,
+        limit: PAGE_SIZE,
+        cursor,
+      });
+      setItems((previous) => [...previous, ...page.items]);
+      setCursor(page.nextCursor);
+    } catch (error) {
+      messageHelper.error(getErrorMessage(error));
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  return (
+    <div>
+      <IssueFilterBar
+        search={searchInput}
+        onSearchChange={setSearchInput}
+        filter={filter}
+        onFilterChange={setFilter}
+        sort={sort}
+        onSortChange={setSort}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
+
+      {projectId && (
+        <BulkActionsBar
+          selectedIds={selectedIds}
+          statuses={statuses}
+          priorities={priorities}
+          onDone={load}
+        />
+      )}
+
+      {isLoading ? (
+        <Loader />
+      ) : viewMode === 'table' ? (
+        <IssueTable
+          items={items}
+          workspaceId={workspaceId}
+          statusesById={statusesById}
+          prioritiesById={prioritiesById}
+          labelsById={labelsById}
+          selectedIds={projectId ? selectedIds : undefined}
+          onSelectedIdsChange={projectId ? setSelectedIds : undefined}
+        />
+      ) : (
+        <IssueListRows
+          items={items}
+          workspaceId={workspaceId}
+          statusesById={statusesById}
+          prioritiesById={prioritiesById}
+          labelsById={labelsById}
+          compact={viewMode === 'compact'}
+          selectedIds={projectId ? selectedIds : undefined}
+          onSelectedIdsChange={projectId ? setSelectedIds : undefined}
+        />
+      )}
+
+      {cursor && (
+        <Button style={{ marginTop: 16 }} loading={isLoadingMore} onClick={handleLoadMore}>
+          Load more
+        </Button>
+      )}
+    </div>
+  );
+}

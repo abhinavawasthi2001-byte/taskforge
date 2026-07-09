@@ -76,6 +76,15 @@ const PERMISSION_LABEL: Record<ProjectPermission, string> = {
   'workflow:manage': 'Manage workflows',
   'board:manage': 'Manage boards',
   'sprint:manage': 'Manage sprints',
+  // Filled in for real in Phase 5 — see docs/phase-5-issues.md.
+  'issue:create': 'Create issues',
+  'issue:edit': 'Edit issues',
+  'issue:delete': 'Delete issues',
+  'issue:assign': 'Assign issues',
+  'issue:comment': 'Comment on issues',
+  'issue:upload': 'Upload attachments',
+  'issue:log_time': 'Log time',
+  'issue:manage_watchers': 'Manage watchers',
 };
 
 function GeneralTab({ project, onUpdated }: { project: Project; onUpdated: (p: Project) => void }) {

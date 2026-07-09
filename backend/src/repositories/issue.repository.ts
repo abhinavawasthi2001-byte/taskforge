@@ -1,0 +1,206 @@
+import { Types, type PipelineStage, type UpdateQuery } from 'mongoose';
+
+import { IssueModel, type IIssue } from '@/models/issue.model';
+import {
+  buildCursorMatch,
+  paginateResults,
+  type CursorPaginationResult,
+} from '@/utils/cursorPagination.util';
+
+export type IssueSort =
+  'recent_created' | 'recent_updated' | 'due_date' | 'priority' | 'status' | 'story_points';
+
+/** Bounded window for every sort mode except the default — same trade-off Phase 4 documented for non-`recent_created` project sorts. */
+const BOUNDED_SORT_FETCH_LIMIT = 200;
+
+export interface ListIssuesFilter {
+  workspaceId: Types.ObjectId;
+  projectId?: Types.ObjectId;
+  assigneeId?: Types.ObjectId;
+  reporterId?: Types.ObjectId;
+  statusId?: Types.ObjectId;
+  priorityId?: Types.ObjectId;
+  labelId?: Types.ObjectId;
+  epicId?: Types.ObjectId;
+  sprintId?: Types.ObjectId;
+  parentIssueId?: Types.ObjectId | null;
+  type?: string;
+  isArchived?: boolean;
+  overdue?: boolean;
+  search?: string;
+}
+
+export interface IssueStats {
+  total: number;
+  open: number;
+  completed: number;
+  overdue: number;
+  blocked: number;
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildFilterQuery(filter: ListIssuesFilter): Record<string, unknown> {
+  const clauses: Record<string, unknown>[] = [
+    { workspaceId: filter.workspaceId },
+    { isArchived: filter.isArchived ?? false },
+  ];
+
+  if (filter.projectId) clauses.push({ projectId: filter.projectId });
+  if (filter.assigneeId) clauses.push({ assigneeId: filter.assigneeId });
+  if (filter.reporterId) clauses.push({ reporterId: filter.reporterId });
+  if (filter.statusId) clauses.push({ statusId: filter.statusId });
+  if (filter.priorityId) clauses.push({ priorityId: filter.priorityId });
+  if (filter.labelId) clauses.push({ labelIds: filter.labelId });
+  if (filter.epicId) clauses.push({ epicId: filter.epicId });
+  if (filter.sprintId) clauses.push({ sprintId: filter.sprintId });
+  if (filter.parentIssueId !== undefined) clauses.push({ parentIssueId: filter.parentIssueId });
+  if (filter.type) clauses.push({ type: filter.type });
+  if (filter.overdue) {
+    clauses.push({ dueDate: { $lt: new Date() }, completedAt: null });
+  }
+  if (filter.search) {
+    const regex = new RegExp(escapeRegex(filter.search.trim()), 'i');
+    clauses.push({ $or: [{ key: regex }, { title: regex }, { descriptionText: regex }] });
+  }
+
+  return clauses.length === 1 ? clauses[0] : { $and: clauses };
+}
+
+function spreadCursorMatch(
+  query: Record<string, unknown>,
+  cursor: string | undefined,
+): Record<string, unknown> {
+  const cursorMatch = buildCursorMatch(cursor);
+  if (Object.keys(cursorMatch).length === 0) return {};
+  if ('$and' in query) return { $and: [...(query.$and as unknown[]), cursorMatch] };
+  return cursorMatch;
+}
+
+export const issueRepository = {
+  create(data: Partial<IIssue>): Promise<IIssue> {
+    return IssueModel.create(data);
+  },
+
+  findById(id: Types.ObjectId | string): Promise<IIssue | null> {
+    return IssueModel.findById(id).exec();
+  },
+
+  findByProjectAndKey(projectId: Types.ObjectId | string, key: string): Promise<IIssue | null> {
+    return IssueModel.findOne({ projectId, key: key.toUpperCase() }).exec();
+  },
+
+  async list(
+    filter: ListIssuesFilter,
+    cursor: string | undefined,
+    limit: number,
+    sort: IssueSort,
+  ): Promise<CursorPaginationResult<IIssue>> {
+    const query = buildFilterQuery(filter);
+
+    if (sort === 'recent_created') {
+      const rows = await IssueModel.find({ ...query, ...spreadCursorMatch(query, cursor) })
+        .sort({ _id: -1 })
+        .limit(limit + 1)
+        .exec();
+      return paginateResults(rows, limit);
+    }
+
+    if (sort === 'priority' || sort === 'status') {
+      const lookupFrom = sort === 'priority' ? 'projectpriorities' : 'projectstatuses';
+      const localField = sort === 'priority' ? 'priorityId' : 'statusId';
+      const pipeline: PipelineStage[] = [
+        { $match: query },
+        { $lookup: { from: lookupFrom, localField, foreignField: '_id', as: '_sort' } },
+        { $unwind: { path: '$_sort', preserveNullAndEmptyArrays: true } },
+        { $sort: { '_sort.order': -1, _id: -1 } },
+        { $limit: BOUNDED_SORT_FETCH_LIMIT },
+      ];
+      const rows = await IssueModel.aggregate<IIssue>(pipeline).exec();
+      return { items: rows.slice(0, limit), nextCursor: null };
+    }
+
+    const sortSpec: Record<string, 1 | -1> =
+      sort === 'recent_updated'
+        ? { updatedAt: -1 }
+        : sort === 'due_date'
+          ? { dueDate: 1 }
+          : { storyPoints: -1 };
+    const rows = await IssueModel.find(query).sort(sortSpec).limit(BOUNDED_SORT_FETCH_LIMIT).exec();
+    return { items: rows.slice(0, limit), nextCursor: null };
+  },
+
+  updateById(id: Types.ObjectId | string, update: UpdateQuery<IIssue>): Promise<IIssue | null> {
+    return IssueModel.findByIdAndUpdate(id, update, { new: true, runValidators: true }).exec();
+  },
+
+  incrementCounters(
+    id: Types.ObjectId | string,
+    deltas: Partial<
+      Record<'commentCount' | 'attachmentCount' | 'watcherCount' | 'subtaskCount', number>
+    >,
+  ): Promise<IIssue | null> {
+    return IssueModel.findByIdAndUpdate(id, { $inc: deltas }, { new: true }).exec();
+  },
+
+  async deleteById(id: Types.ObjectId | string): Promise<void> {
+    await IssueModel.deleteOne({ _id: id }).exec();
+  },
+
+  listSubtasks(parentIssueId: Types.ObjectId | string): Promise<IIssue[]> {
+    return IssueModel.find({ parentIssueId, isArchived: false }).sort({ _id: 1 }).exec();
+  },
+
+  listEpicChildren(epicId: Types.ObjectId | string): Promise<IIssue[]> {
+    return IssueModel.find({ epicId, isArchived: false }).sort({ _id: 1 }).exec();
+  },
+
+  countForProject(projectId: Types.ObjectId | string): Promise<number> {
+    return IssueModel.countDocuments({ projectId, isArchived: false }).exec();
+  },
+
+  /** Joins `ProjectStatus` to bucket by category (`done`/`blocked`) — the Issue itself only stores `statusId`, not the category. */
+  async getStatsForProject(projectId: Types.ObjectId | string): Promise<IssueStats> {
+    const projectObjectId = new Types.ObjectId(projectId);
+
+    const [[categoryCounts], total, overdue] = await Promise.all([
+      IssueModel.aggregate<{ done: number; blocked: number }>([
+        { $match: { projectId: projectObjectId, isArchived: false } },
+        {
+          $lookup: {
+            from: 'projectstatuses',
+            localField: 'statusId',
+            foreignField: '_id',
+            as: 'status',
+          },
+        },
+        { $unwind: { path: '$status', preserveNullAndEmptyArrays: true } },
+        {
+          $group: {
+            _id: null,
+            done: { $sum: { $cond: [{ $eq: ['$status.category', 'done'] }, 1, 0] } },
+            blocked: { $sum: { $cond: [{ $eq: ['$status.category', 'blocked'] }, 1, 0] } },
+          },
+        },
+      ]).exec(),
+      IssueModel.countDocuments({ projectId, isArchived: false }).exec(),
+      IssueModel.countDocuments({
+        projectId,
+        isArchived: false,
+        completedAt: null,
+        dueDate: { $lt: new Date() },
+      }).exec(),
+    ]);
+
+    const completed = categoryCounts?.done ?? 0;
+    return {
+      total,
+      completed,
+      open: total - completed,
+      overdue,
+      blocked: categoryCounts?.blocked ?? 0,
+    };
+  },
+};

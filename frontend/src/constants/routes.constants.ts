@@ -48,4 +48,19 @@ export const ROUTES = {
     `/workspaces/${workspaceId}/projects/${projectId}/members`,
   projectSettings: (workspaceId: string, projectId: string) =>
     `/workspaces/${workspaceId}/projects/${projectId}/settings`,
+  /**
+   * Issues (Phase 5) come in two scopes: every issue across a workspace
+   * (the primary nav's "Issues" link — "My Issues" style, matching how
+   * `ROUTES.ISSUES` used to be a flat placeholder) and every issue within
+   * one selected project (the project's own "Issues" tab, one level
+   * below `projectDashboard` in the Workspace → Projects → Selected
+   * Project hierarchy).
+   */
+  workspaceIssues: (workspaceId: string) => `/workspaces/${workspaceId}/issues`,
+  projectIssues: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/issues`,
+  issueCreate: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/issues/new`,
+  issueDetail: (workspaceId: string, projectId: string, issueId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/issues/${issueId}`,
 } as const;

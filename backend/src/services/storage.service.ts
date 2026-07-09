@@ -22,6 +22,8 @@ interface StorageDriver {
   deleteProjectIcon(storageKey: string): Promise<void>;
   saveProjectCover(buffer: Buffer, mimeType: string): Promise<StoredFile>;
   deleteProjectCover(storageKey: string): Promise<void>;
+  saveIssueAttachment(buffer: Buffer, originalFileName: string): Promise<StoredFile>;
+  deleteIssueAttachment(storageKey: string): Promise<void>;
 }
 
 const EXTENSION_BY_MIME: Record<string, string> = {
@@ -55,6 +57,27 @@ async function deleteFromFolder(folder: string, storageKey: string): Promise<voi
   await fs.rm(filePath, { force: true });
 }
 
+/**
+ * Issue attachments (Phase 5) accept far more file types than the
+ * image-only avatar/logo/icon uploads above (docs, zips, videos — see
+ * `ISSUE_ATTACHMENT_MIME_TYPES`), so the extension is taken from the
+ * ORIGINAL filename rather than a small mime→extension lookup table —
+ * that table would need one entry per allowed mime type otherwise.
+ */
+async function saveIssueAttachmentToFolder(
+  buffer: Buffer,
+  originalFileName: string,
+): Promise<StoredFile> {
+  const extension = path.extname(originalFileName) || '';
+  const filename = `${crypto.randomUUID()}${extension}`;
+  const directory = path.resolve(env.uploadDir, 'issue-attachments');
+
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, filename), buffer);
+
+  return { url: `/uploads/issue-attachments/${filename}`, storageKey: filename };
+}
+
 const localDriver: StorageDriver = {
   saveAvatar: (buffer, mimeType) => saveToFolder('avatars', buffer, mimeType),
   deleteAvatar: (storageKey) => deleteFromFolder('avatars', storageKey),
@@ -66,6 +89,9 @@ const localDriver: StorageDriver = {
   deleteProjectIcon: (storageKey) => deleteFromFolder('project-icons', storageKey),
   saveProjectCover: (buffer, mimeType) => saveToFolder('project-covers', buffer, mimeType),
   deleteProjectCover: (storageKey) => deleteFromFolder('project-covers', storageKey),
+  saveIssueAttachment: (buffer, originalFileName) =>
+    saveIssueAttachmentToFolder(buffer, originalFileName),
+  deleteIssueAttachment: (storageKey) => deleteFromFolder('issue-attachments', storageKey),
 };
 
 /**
@@ -93,6 +119,8 @@ const cloudinaryDriver: StorageDriver = {
   deleteProjectIcon: notConfigured,
   saveProjectCover: notConfigured,
   deleteProjectCover: notConfigured,
+  saveIssueAttachment: notConfigured,
+  deleteIssueAttachment: notConfigured,
 };
 
 export const storageService: StorageDriver =

@@ -15,19 +15,37 @@ export type ProjectLifecycleStatus = (typeof PROJECT_LIFECYCLE_STATUSES)[number]
 export const PROJECT_MEMBER_STATUSES = ['active', 'suspended'] as const;
 export type ProjectMemberStatus = (typeof PROJECT_MEMBER_STATUSES)[number];
 
-/** Category a custom `ProjectStatus` belongs to — drives board column grouping once Boards (a later phase) exist. */
-export const STATUS_CATEGORIES = ['todo', 'in_progress', 'done', 'blocked'] as const;
+/**
+ * Category a custom `ProjectStatus` belongs to — drives board column
+ * grouping once Boards (Phase 6) exist. `cancelled` was added in Phase 5
+ * alongside the "Cancelled" default status — it's a distinct terminal
+ * state from `done` (an issue that was closed without being completed),
+ * which Phase 6's board columns will want to tell apart from `done`.
+ */
+export const STATUS_CATEGORIES = ['todo', 'in_progress', 'done', 'blocked', 'cancelled'] as const;
 export type StatusCategory = (typeof STATUS_CATEGORIES)[number];
 
 /**
- * Fixed system issue types — NOT a custom per-project model. The spec's
- * database model list has no dedicated "IssueType" model and the
- * endpoint list has no issue-type CRUD (unlike Labels/Statuses/
- * Priorities, which get full CRUD), so only `defaultIssueType` is
- * configurable per project; the type list itself is a constant until a
- * later phase (if ever) promotes it to a real per-project resource.
+ * Fixed system issue types — NOT a custom per-project model, matching
+ * the Phase 5 spec's own DB-model list (no "IssueType" model) and
+ * endpoint list (no issue-type CRUD, unlike Labels/Statuses/Priorities).
+ * Extended in Phase 5 from the original 5-type placeholder to the full
+ * 11 types the Issue Management spec requires — additive, so every
+ * `defaultIssueType`/`Issue.type` value written under Phase 4 remains valid.
  */
-export const ISSUE_TYPES = ['task', 'bug', 'story', 'epic', 'subtask'] as const;
+export const ISSUE_TYPES = [
+  'task',
+  'bug',
+  'story',
+  'epic',
+  'subtask',
+  'spike',
+  'improvement',
+  'research',
+  'hotfix',
+  'feature_request',
+  'support',
+] as const;
 export type IssueType = (typeof ISSUE_TYPES)[number];
 
 export const DEFAULT_PROJECT_COLOR = '#4f46e5';
@@ -35,16 +53,28 @@ export const DEFAULT_LABEL_COLOR = '#6b7280';
 export const DEFAULT_STATUS_COLOR = '#94a3b8';
 export const DEFAULT_PRIORITY_COLOR = '#94a3b8';
 
-/** Seed order for `ProjectPriority` rows created when no template supplies its own. */
+/**
+ * Seed order for `ProjectPriority` rows created when no template supplies
+ * its own. `Urgent` was added in Phase 5 to match the Issue Management
+ * spec's priority list (Lowest→Critical existed since Phase 4) — appended
+ * at the end so existing projects' priority ordering is unaffected.
+ */
 export const DEFAULT_PRIORITIES: ReadonlyArray<{ name: string; color: string; order: number }> = [
   { name: 'Lowest', color: '#94a3b8', order: 0 },
   { name: 'Low', color: '#60a5fa', order: 1 },
   { name: 'Medium', color: '#fbbf24', order: 2 },
   { name: 'High', color: '#fb923c', order: 3 },
   { name: 'Critical', color: '#f87171', order: 4 },
+  { name: 'Urgent', color: '#dc2626', order: 5 },
 ];
 
-/** Seed order for `ProjectStatus` rows created when no template supplies its own. */
+/**
+ * Seed order for `ProjectStatus` rows created when no template supplies
+ * its own. Phase 4 only needed a minimal 4-status workflow (no Issues
+ * existed yet); Phase 5 extends it to the full 8-status workflow the
+ * Issue Management spec lists — existing projects' `ProjectStatus` rows
+ * are untouched, this only changes what's seeded for NEW projects.
+ */
 export const DEFAULT_STATUSES: ReadonlyArray<{
   name: string;
   color: string;
@@ -53,6 +83,10 @@ export const DEFAULT_STATUSES: ReadonlyArray<{
 }> = [
   { name: 'Todo', color: '#94a3b8', category: 'todo', order: 0 },
   { name: 'In Progress', color: '#60a5fa', category: 'in_progress', order: 1 },
-  { name: 'Blocked', color: '#f87171', category: 'blocked', order: 2 },
-  { name: 'Done', color: '#4ade80', category: 'done', order: 3 },
+  { name: 'In Review', color: '#a78bfa', category: 'in_progress', order: 2 },
+  { name: 'QA', color: '#38bdf8', category: 'in_progress', order: 3 },
+  { name: 'Blocked', color: '#f87171', category: 'blocked', order: 4 },
+  { name: 'Done', color: '#4ade80', category: 'done', order: 5 },
+  { name: 'Closed', color: '#22c55e', category: 'done', order: 6 },
+  { name: 'Cancelled', color: '#64748b', category: 'cancelled', order: 7 },
 ];

@@ -28,6 +28,14 @@ export const DEFAULT_PROJECT_ROLE: ProjectRole = 'developer';
  * defining them now means those phases only need to add routes, not
  * redesign the permission model. Same pattern as Phase 3's
  * `project:*`/`issue:*` placeholders in `WORKSPACE_PERMISSIONS`.
+ *
+ * The `issue:*` permissions were filled in for real in Phase 5 — Issue
+ * Management doesn't get a fourth independent role system; it's gated by
+ * these same `ProjectMember.role` permissions (see
+ * `docs/phase-5-issues.md`). `issue:delete` is intentionally narrower
+ * than `issue:edit` (only manager+ can hard-delete; any editor can
+ * update fields) — matches the rank gap between `manager` and
+ * `developer`/`qa` below.
  */
 export const PROJECT_PERMISSIONS = [
   'project:view',
@@ -38,6 +46,14 @@ export const PROJECT_PERMISSIONS = [
   'workflow:manage',
   'board:manage',
   'sprint:manage',
+  'issue:create',
+  'issue:edit',
+  'issue:delete',
+  'issue:assign',
+  'issue:comment',
+  'issue:upload',
+  'issue:log_time',
+  'issue:manage_watchers',
 ] as const;
 
 export type ProjectPermission = (typeof PROJECT_PERMISSIONS)[number];
@@ -52,11 +68,46 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'workflow:manage',
     'board:manage',
     'sprint:manage',
+    'issue:create',
+    'issue:edit',
+    'issue:delete',
+    'issue:assign',
+    'issue:comment',
+    'issue:upload',
+    'issue:log_time',
+    'issue:manage_watchers',
   ],
-  developer: ['project:view', 'project:edit', 'board:manage'],
-  qa: ['project:view', 'board:manage'],
-  reporter: ['project:view'],
-  guest: ['project:view'],
+  developer: [
+    'project:view',
+    'project:edit',
+    'board:manage',
+    'issue:create',
+    'issue:edit',
+    'issue:assign',
+    'issue:comment',
+    'issue:upload',
+    'issue:log_time',
+    'issue:manage_watchers',
+  ],
+  qa: [
+    'project:view',
+    'board:manage',
+    'issue:create',
+    'issue:edit',
+    'issue:assign',
+    'issue:comment',
+    'issue:upload',
+    'issue:log_time',
+    'issue:manage_watchers',
+  ],
+  reporter: [
+    'project:view',
+    'issue:create',
+    'issue:comment',
+    'issue:upload',
+    'issue:manage_watchers',
+  ],
+  guest: ['project:view', 'issue:comment'],
 };
 
 /**

@@ -137,4 +137,66 @@ export const emailService = {
       ),
     });
   },
+
+  /** Best-effort, same pattern as `sendAddedToProjectEmail` — fired from `issue.service.ts` whenever `assigneeId` changes on create/update/bulk-assign. */
+  async sendIssueAssignedEmail(
+    to: string,
+    actorName: string,
+    issueKey: string,
+    issueTitle: string,
+    workspaceId: string,
+    projectId: string,
+    issueId: string,
+  ): Promise<void> {
+    const url = `${env.clientOrigin}/workspaces/${workspaceId}/projects/${projectId}/issues/${issueId}`;
+    await sendEmail({
+      to,
+      subject: `${actorName} assigned you ${issueKey} on TaskForge`,
+      html: actionEmailHtml(
+        `You were assigned ${issueKey}`,
+        `${actorName} assigned you <strong>${issueKey} — ${issueTitle}</strong>.`,
+        url,
+        'View Issue',
+      ),
+    });
+  },
+
+  /** Fired from `issueComment.service.ts` for every `mentionedUserIds` entry on a new comment. */
+  async sendMentionedInCommentEmail(
+    to: string,
+    actorName: string,
+    issueKey: string,
+    workspaceId: string,
+    projectId: string,
+    issueId: string,
+  ): Promise<void> {
+    const url = `${env.clientOrigin}/workspaces/${workspaceId}/projects/${projectId}/issues/${issueId}`;
+    await sendEmail({
+      to,
+      subject: `${actorName} mentioned you on ${issueKey}`,
+      html: actionEmailHtml(
+        `You were mentioned on ${issueKey}`,
+        `${actorName} mentioned you in a comment on <strong>${issueKey}</strong>.`,
+        url,
+        'View Comment',
+      ),
+    });
+  },
+
+  /** "Notify Watchers" from the spec's Watchers section — fired for every watcher (minus the actor) on a new comment or a status change. */
+  async sendWatcherNotificationEmail(
+    to: string,
+    issueKey: string,
+    summary: string,
+    workspaceId: string,
+    projectId: string,
+    issueId: string,
+  ): Promise<void> {
+    const url = `${env.clientOrigin}/workspaces/${workspaceId}/projects/${projectId}/issues/${issueId}`;
+    await sendEmail({
+      to,
+      subject: `${issueKey}: ${summary}`,
+      html: actionEmailHtml(issueKey, summary, url, 'View Issue'),
+    });
+  },
 };
