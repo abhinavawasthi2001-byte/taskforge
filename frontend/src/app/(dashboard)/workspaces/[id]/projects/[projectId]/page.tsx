@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Col, Row, Typography } from 'antd';
-import { Settings, UserPlus } from 'lucide-react';
+import { ListTodo, Settings, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -103,6 +103,9 @@ export default function ProjectDashboardPage() {
               onToggle={handleTogglePin}
               loading={isTogglingPin}
             />
+            <Link href={ROUTES.projectIssues(workspaceId, projectId)}>
+              <Button icon={<ListTodo size={14} />}>Issues</Button>
+            </Link>
             {canInvite && (
               <Button icon={<UserPlus size={14} />} onClick={() => setInviteOpen(true)}>
                 Add member

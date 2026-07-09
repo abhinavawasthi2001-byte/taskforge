@@ -12,7 +12,13 @@
       "Bash(npx tsc *)",
       "Bash(sed -i '' 's/z\\\\.coerce\\\\.number\\(\\)/z.number\\(\\)/g' src/validators/issue.schemas.ts)",
       "Bash(curl -s -X POST http://localhost:5000/api/auth/register -H 'Content-Type: application/json' -d '{\"email\":\"__TRACKED_VAR__\",\"password\":\"Password123!\",\"confirmPassword\":\"Password123!\",\"firstName\":\"Smoke\",\"lastName\":\"Tester\",\"username\":\"smoketester___CMDSUB_OUTPUT_____TRACKED_VAR__\",\"acceptTerms\":true}')",
-      "Bash(curl -s -o /private/tmp/claude-502/-Users-codeclouds-abhinav-Desktop-ai-projects-TaskForge/75c81a1c-4d9d-40b9-876c-b5baa2bad327/scratchpad/resp1.html -w 'workspace-issues: %{http_code}\\\\n' http://localhost:3000/workspaces/__CMDSUB_OUTPUT__/issues)"
+      "Bash(curl -s -o /private/tmp/claude-502/-Users-codeclouds-abhinav-Desktop-ai-projects-TaskForge/75c81a1c-4d9d-40b9-876c-b5baa2bad327/scratchpad/resp1.html -w 'workspace-issues: %{http_code}\\\\n' http://localhost:3000/workspaces/__CMDSUB_OUTPUT__/issues)",
+      "Bash(grep -i \"error\" /tmp/tf-backend-phase5-2.log | tail -20)",
+      "Read(//private/tmp/**)",
+      "Bash(pkill -f \"ts-node -r tsconfig-paths/register src/server.ts\")",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(mv .env.smoke-backup2 .env)",
+      "Bash(rm -f .env.bak)"
     ],
     "additionalDirectories": [
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues"
