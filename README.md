@@ -24,6 +24,9 @@ TaskForge/
   invitation/invite-link flows, permission design, and the full workspace folder structure.
 - [Phase 4 — Projects](./docs/phase-4-projects.md) — project role/permission model,
   visibility-tiered access, templates, and the full project folder structure.
+- [Phase 5 — Issues](./docs/phase-5-issues.md) — issue lifecycle, rich-text editor, real-time
+  layer, comments/attachments/checklists/time-tracking/relations, and the full issue folder
+  structure.
 
 ## Quick start
 
@@ -60,5 +63,17 @@ archive/restore, duplicate, favorite/pin), 9 seeded creation templates, visibili
 explicit project membership), a third independent role/permission system scoped to each project,
 member management (no invitation step — members must already belong to the workspace), a project
 dashboard (statistics, health, activity, upcoming deadlines), and per-project labels/statuses/
-priorities. See [docs/phase-4-projects.md](./docs/phase-4-projects.md). Phase 5 begins on top of
-this foundation.
+priorities. See [docs/phase-4-projects.md](./docs/phase-4-projects.md).
+
+**Phase 5 — complete.** Issue management, the core of TaskForge: full issue CRUD (11 types,
+create/edit/archive/restore/delete/duplicate/clone/move/convert-type/merge), a TipTap rich-text
+editor (shared by descriptions and comments — bold/italic/lists/tables/images/links/@mentions/
+emoji/checklists/code blocks/Markdown import-export), nested comment threads with reactions/pin/
+resolve, drag-and-drop attachments with version history, checklists, time tracking (manual entries
++ start/pause/stop timers), typed issue relations (blocks/duplicates/depends-on/relates-to) plus
+parent/child hierarchy for subtasks and epics, watchers/followers, a full activity feed and a
+separate field-level audit history, saved-view filters ("My Issues", "Overdue", "Blocked", ...),
+table/list/compact views, bulk actions, keyboard shortcuts, and a Socket.IO real-time layer (live
+comments/status changes/presence/typing indicators). See
+[docs/phase-5-issues.md](./docs/phase-5-issues.md). Phase 6 (Boards, Kanban & Drag-and-Drop)
+begins on top of this foundation.

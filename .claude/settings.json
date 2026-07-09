@@ -18,7 +18,16 @@
       "Bash(pkill -f \"ts-node -r tsconfig-paths/register src/server.ts\")",
       "Bash(pkill -f \"next dev\")",
       "Bash(mv .env.smoke-backup2 .env)",
-      "Bash(rm -f .env.bak)"
+      "Bash(rm -f .env.bak)",
+      "Bash(kill 32424)",
+      "Bash(rm -rf .next)",
+      "Bash(nohup npm run dev)",
+      "Bash(disown)",
+      "Read(//tmp/**)",
+      "Bash(curl -s -o /tmp/issue-detail-check.html -w \"issue-detail-page: %{http_code}\\\\n\" \"http://localhost:3000/workspaces/6a4b5ff7be152878ba30005e/issues\")",
+      "Bash(npm view *)",
+      "Bash(curl -s -o /tmp/issue-detail-check2.html -w \"workspace-issues: %{http_code}\\\\n\" \"http://localhost:3000/workspaces/6a4b5ff7be152878ba30005e/issues\")",
+      "Bash(tail -n 10 /tmp/tf-frontend-restart2.log *)"
     ],
     "additionalDirectories": [
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues"

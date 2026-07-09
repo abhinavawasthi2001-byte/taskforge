@@ -21,6 +21,8 @@ Deeper architectural writeups exist in `../docs/`:
   permission design, page consolidation decisions.
 - `../docs/phase-4-projects.md` — project role/permission model, visibility-tiered access,
   templates, page consolidation decisions.
+- `../docs/phase-5-issues.md` — issue lifecycle, rich-text editor, real-time layer, view/page
+  consolidation decisions.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -58,8 +60,9 @@ dotted static sub-property (`Typography.Title`, `Layout.Content`, `Input.Passwor
 resolves to `undefined` when rendered from a Server Component in this Next.js/antd version — but
 works fine from a Client Component. This was confirmed by isolating it with a throwaway debug route
 during the Bootstrap→Ant Design migration. **Every file under `components/ui/`, `components/auth/`,
-`components/dashboard/`, `components/layout/`, `components/workspace/`, `components/project/`, and
-`layouts/` is marked `'use client'`** as the systematic fix. If you add a new component that imports antd, keep it a Client Component — don't try
+`components/dashboard/`, `components/layout/`, `components/workspace/`, `components/project/`,
+`components/issue/`, `components/richtext/`, and `layouts/` is marked `'use client'`** as the
+systematic fix. If you add a new component that imports antd, keep it a Client Component — don't try
 to make it a Server Component "for performance," it will break at build time with an opaque
 "Element type is invalid" error.
 
@@ -103,8 +106,10 @@ users, so neither guard is appropriate for them.
 **Dashboard data is currently mocked**: `services/dashboard.service.ts` returns static mock data
 shaped exactly like `types/dashboard.types.ts` (`DashboardSummary`), consumed via TanStack Query in
 `hooks/useDashboardSummary.ts`. It's structured to swap for a real `httpClient.get(...)` call later
-with zero changes to any dashboard component — the Issues/Projects/Sprints backend domain doesn't
-exist yet.
+with zero changes to any dashboard component — the Issues domain exists now (Phase 5) but this
+top-level `/dashboard` widget hasn't been wired to it yet; the per-project dashboard
+(`workspaces/[id]/projects/[projectId]/page.tsx`) already shows real issue counts via
+`ProjectStatisticsDto`.
 
 **Sidebar/Navbar state**: `contexts/SidebarContext.ts` + `SidebarProvider.tsx` hold the collapsed
 (260px/80px) state shared between the Navbar's hamburger toggle and the Sidebar's own collapse
@@ -137,6 +142,31 @@ Sidebar's `ProjectSwitcher` renders directly below `WorkspaceSwitcher` and, unli
 without an explicit `ProjectMember` row; `ProjectRoleBadge` renders that as a plain "Viewer" tag.
 See `../docs/phase-4-projects.md` for the full visibility-tiered access model and why project roles
 are a third, independent system from both `UserRole` and `WorkspaceRole`.
+
+**Issues (Phase 5)**: no context/provider of its own — an issue isn't "active app-wide" the way a
+workspace/project is, it's scoped to whatever page/tab is open. `hooks/useProjectTaxonomy.ts`
+combines Phase 4's `useProjectStatuses`/`useProjectPriorities`/`useProjectLabels` into id-keyed
+`Map`s, since `IssueListItemDto`/`IssueDto` deliberately carry `statusId`/`priorityId`/`labelIds`
+as raw ids, not embedded names/colors (the frontend already has that project's taxonomy loaded for
+filters/forms — no reason for the backend to re-embed it on every issue). Mutations follow the
+same "simple async function" convention as everywhere else in this app — `issueApi.xxx()` called
+directly from the component, then a `refetch()`/`queryClient.invalidateQueries()`, NOT a
+`useMutation` layer. `components/richtext/RichTextEditor.tsx` (editable) and `RichTextContent.tsx`
+(read-only, via `generateHTML` — no live editor instance needed just to display a comment) share
+one TipTap extension set so authored content renders identically wherever it's shown; both are
+used for `Issue.description` AND `IssueComment.body`. Real-time
+(`services/socket/socketClient.ts` — one shared `socket.io-client` instance, `auth` as a function
+so the CURRENT access token is read on every reconnect) is consumed via `hooks/useIssueRealtime.ts`
+(one issue's detail page — also exposes typing/presence state) and
+`hooks/useProjectIssuesRealtime.ts` (list-level cache invalidation only). Cursor-paginated Issues
+lists (`components/issue/IssuesListView.tsx`, shared by both the workspace-wide and project-scoped
+Issues pages) use the same local-state + direct-service-call "Load more" pattern as the Workspaces
+List page — not `useInfiniteQuery`. **Gotcha**: `z.coerce.number()` (zod v4) breaks
+`zodResolver`'s `Resolver<T>` generic unification with `useForm<T>` under this repo's
+`@hookform/resolvers` version — keep numeric react-hook-form fields as plain `z.number()` and
+convert the DOM input's string value to `Number(...)` explicitly inside the `Controller`'s
+`onChange`, not via schema coercion. See `../docs/phase-5-issues.md` for the full reconciliation of
+what's in the spec's literal endpoint/page lists vs. what was added or consolidated.
 
 ## Where to look
 
@@ -178,3 +208,11 @@ are a third, independent system from both `UserRole` and `WorkspaceRole`.
 | Project-scoped role/permission enums                                 | `src/types/project.types.ts`                                                                                                                        |
 | Project components (cards, switcher, badges, uploads, add-member)    | `src/components/project/*.tsx` (barrel: `index.ts`)                                                                                                 |
 | Project pages (list/create/dashboard/members/settings)               | `src/app/(dashboard)/workspaces/[id]/projects/**/page.tsx`                                                                                          |
+| All `/api/issues` calls                                              | `src/services/issue.service.ts`                                                                                                                      |
+| Issue TanStack Query hooks                                           | `src/hooks/useIssue{,s,Stats,Comments,Attachments,Watchers,Checklists,TimeLogs,Activity,Relations,Subtasks}.ts`, `useProjectTaxonomy.ts`             |
+| Issue-scoped/project-list real-time hooks + socket client            | `src/hooks/useIssueRealtime.ts`, `useProjectIssuesRealtime.ts`, `src/services/socket/socketClient.ts`                                               |
+| Rich-text editor (editable) / renderer (read-only)                   | `src/components/richtext/RichTextEditor.tsx`, `RichTextContent.tsx`                                                                                  |
+| Issue components (table/rows/badges/comments/checklist/time/attachments/watchers/relations) | `src/components/issue/*.tsx` (barrel: `index.ts`)                                                                                |
+| Issue types + shared enums                                           | `src/types/issue.types.ts`                                                                                                                          |
+| Issue pages (workspace-wide list, project list, create, detail)      | `src/app/(dashboard)/workspaces/[id]/issues/page.tsx`, `.../projects/[projectId]/issues/**/page.tsx`                                                 |
+| Ctrl/Cmd+K global search + per-issue keyboard shortcuts               | `src/components/issue/GlobalIssueSearchModal.tsx` (mounted in `layouts/DashboardLayout.tsx`), `src/hooks/useIssueKeyboardShortcuts.ts`               |

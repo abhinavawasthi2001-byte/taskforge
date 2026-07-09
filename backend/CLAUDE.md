@@ -16,6 +16,8 @@ Deeper architectural writeups already exist in `../docs/`:
   permission design, cursor pagination trade-offs.
 - `../docs/phase-4-projects.md` — project role/permission model, visibility-tiered access,
   templates, page consolidations.
+- `../docs/phase-5-issues.md` — issue lifecycle, rich-text storage, real-time layer,
+  activity-vs-history split, endpoint reconciliations.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -91,10 +93,14 @@ Mongo-operator-key stripper — not `express-mongo-sanitize`, which mutates `req
 property under Express 5) → static `/uploads` → rate-limited `/api` routes.
 
 **Avatar storage**: `services/storage.service.ts` defines a `StorageDriver` interface (`saveAvatar`,
-`deleteAvatar`, plus Phase 3's `save/deleteWorkspaceLogo`/`save/deleteWorkspaceCover` and Phase 4's
-`save/deleteProjectIcon`/`save/deleteProjectCover`) with a `local` implementation (writes to
-`UPLOAD_DIR/<folder>`, served statically) and a `cloudinary` stub gated by `STORAGE_DRIVER` env var.
-Swapping to Cloudinary means implementing that one interface — no caller changes.
+`deleteAvatar`, plus Phase 3's `save/deleteWorkspaceLogo`/`save/deleteWorkspaceCover`, Phase 4's
+`save/deleteProjectIcon`/`save/deleteProjectCover`, and Phase 5's `save/deleteIssueAttachment`)
+with a `local` implementation (writes to `UPLOAD_DIR/<folder>`, served statically) and a
+`cloudinary` stub gated by `STORAGE_DRIVER` env var. Swapping to Cloudinary means implementing that
+one interface — no caller changes. Issue attachments accept far more mime types than the
+image-only avatar/logo/icon uploads (`middlewares/upload.middleware.ts#issueAttachmentUpload`), so
+their extension is taken from the original filename rather than the small mime→extension table the
+image uploads use.
 
 **Workspaces (Phase 3)**: every Project/Issue/Sprint (future phases) belongs to a `Workspace`; a
 user can belong to many. `WorkspaceMember.role` is a _separate_ role system from the global
@@ -132,6 +138,27 @@ a workspace member (`projectMember.service.ts#add`, 422 otherwise). `ProjectTemp
 boot (`seeds/projectTemplate.seed.ts`, idempotent upsert by `key`) from
 `constants/projectTemplates.constants.ts` — that constants file is the actual source of truth for
 what a new project is pre-populated with.
+
+**Issues (Phase 5)**: the heart of the app — no fourth role system; `issue:*` permissions were
+filled into Phase 4's `PROJECT_ROLE_PERMISSIONS` for real (`constants/projectRoles.constants.ts`).
+`Issue.statusId`/`priorityId`/`labelIds` are FKs into the OWNING project's Phase 4
+`ProjectStatus`/`ProjectPriority`/`ProjectLabel` collections, not a new enum or model — see
+`../docs/phase-5-issues.md` for why. Issue routes are flat (`/api/issues`, not nested under
+`/projects/:id`), so `middlewares/issueAccess.middleware.ts` re-resolves the same visibility-tiered
+access rule `projectAccess.middleware.ts` uses, starting from the ISSUE instead of a project id
+already in the URL (`requireIssueAccess` loads the issue → its project → applies Phase 4's rule).
+Sub-resources whose PATCH/DELETE routes are flat too (comments, checklists, attachments) get their
+own `require*Access` variant that walks issue → project the same way. Human-readable keys
+("WEB-125") come from `models/counter.model.ts`, a generic atomic sequence collection — NOT a
+counter field on `Project` — incremented via `repositories/counter.repository.ts#next`; moving an
+issue to another project re-mints its key under the destination's own counter. `IssueActivity`
+(human sentences) and `IssueHistory` (field-level old/new diffs, resolved to display strings AT
+WRITE TIME) are two separate logs written from the same `issue.service.ts#update` call — don't
+conflate them. Real-time (`socket/socketManager.ts`) is one Socket.IO server sharing the HTTP
+port (`server.ts` wraps Express in a plain `http.Server` specifically for this); every room join is
+re-verified against the same access rule as the REST middleware, so a socket can't leak a private
+project/issue. Bulk endpoints (`/api/issues/bulk/*`) are flat and re-check permission PER ISSUE
+inside `services/issueBulk.service.ts`, since one bulk call can span several projects.
 
 ## Where to look
 
@@ -179,3 +206,12 @@ what a new project is pre-populated with.
 | Project member add/role/status/removal/ownership-transfer logic    | `src/services/projectMember.service.ts`                                                |
 | Project templates (seed source of truth)                           | `src/constants/projectTemplates.constants.ts`, `src/seeds/projectTemplate.seed.ts`     |
 | Label/status/priority CRUD                                         | `src/services/project{Label,Status,Priority}.service.ts`                               |
+| Issue routes (full endpoint list)                                  | `src/routes/issue.routes.ts`                                                           |
+| Issue visibility-tiered access + comment/checklist/attachment sub-resource guards | `src/middlewares/issueAccess.middleware.ts`                     |
+| Issue CRUD/archive/duplicate/move/convert/merge logic (the core state machine)     | `src/services/issue.service.ts`                                 |
+| Issue key generation (atomic, per-project)                         | `src/models/counter.model.ts`, `src/repositories/counter.repository.ts`                |
+| Comments/attachments/watchers/checklists/time-tracking/relations logic            | `src/services/issue{Comment,Attachment,Watcher,Checklist,TimeLog,Relation}.service.ts` |
+| Bulk actions (per-issue permission re-check)                        | `src/services/issueBulk.service.ts`                                                     |
+| Human activity feed vs field-level audit history                   | `src/services/issueActivity.service.ts`, `src/models/{issueActivity,issueHistory}.model.ts` |
+| Real-time server (JWT handshake, rooms, presence/typing)            | `src/socket/socketManager.ts`                                                          |
+| Issue DTOs / mapper                                                 | `src/interfaces/issue.interface.ts`, `src/utils/issueMapper.util.ts`                   |
