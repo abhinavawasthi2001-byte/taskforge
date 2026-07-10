@@ -5,6 +5,7 @@ import { THEME_TOKENS } from '@/theme/tokens.constants';
 
 const sharedTokens: ThemeConfig['token'] = {
   colorPrimary: THEME_TOKENS.colorPrimary,
+  colorError: THEME_TOKENS.colorDanger,
   borderRadius: THEME_TOKENS.borderRadius,
   fontFamily: THEME_TOKENS.fontFamily,
   // Zeroes the resting/active box-shadow ring Ant Design draws under Buttons

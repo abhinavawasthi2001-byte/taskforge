@@ -29,7 +29,7 @@
 
   /* Radius */
   --tf-radius-control: 8px;
-  --tf-radius-card: 16px;
+  --tf-radius-card: 8px;
   --tf-radius-pill: 999px;
 
   /* Typography */
@@ -43,7 +43,7 @@
   --tf-color-success-soft: #ecfdf3;
   --tf-color-warning: #d97706;
   --tf-color-warning-soft: #fff7ed;
-  --tf-color-danger: #dc2626;
+  --tf-color-danger: #E64E4E;
   --tf-color-danger-soft: #fef2f2;
   --tf-color-info: #2563eb;
   --tf-color-info-soft: #eff6ff;
@@ -55,7 +55,7 @@
   --tf-chart-2: #2563eb;
   --tf-chart-3: #d97706;
   --tf-chart-4: #16a34a;
-  --tf-chart-5: #dc2626;
+  --tf-chart-5: #E64E4E;
 
   /* Surfaces */
   --tf-color-bg-page: #f7f8fa;

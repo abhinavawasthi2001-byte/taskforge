@@ -65,7 +65,7 @@ export const DEFAULT_PRIORITIES: ReadonlyArray<{ name: string; color: string; or
   { name: 'Medium', color: '#fbbf24', order: 2 },
   { name: 'High', color: '#fb923c', order: 3 },
   { name: 'Critical', color: '#f87171', order: 4 },
-  { name: 'Urgent', color: '#dc2626', order: 5 },
+  { name: 'Urgent', color: '#E64E4E', order: 5 },
 ];
 
 /**

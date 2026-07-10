@@ -19,7 +19,7 @@ import type { IssueType } from '@/types/project.types';
 
 const TYPE_META: Record<IssueType, { label: string; icon: LucideIcon; color: string }> = {
   task: { label: 'Task', icon: CheckSquare, color: '#4f46e5' },
-  bug: { label: 'Bug', icon: Bug, color: '#dc2626' },
+  bug: { label: 'Bug', icon: Bug, color: '#E64E4E' },
   story: { label: 'Story', icon: Flag, color: '#16a34a' },
   epic: { label: 'Epic', icon: Flag, color: '#9333ea' },
   subtask: { label: 'Sub Task', icon: ListTree, color: '#0891b2' },
