@@ -77,6 +77,8 @@ const PERMISSION_LABEL: Record<ProjectPermission, string> = {
   'settings:manage': 'Manage settings',
   'workflow:manage': 'Manage workflows',
   'board:manage': 'Manage boards',
+  // Filled in for real in Phase 6 — see docs/phase-6-boards.md.
+  'board:move_issue': 'Move issues on boards',
   'sprint:manage': 'Manage sprints',
   // Filled in for real in Phase 5 — see docs/phase-5-issues.md.
   'issue:create': 'Create issues',

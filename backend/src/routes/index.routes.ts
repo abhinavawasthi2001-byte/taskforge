@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import authRoutes from '@/routes/auth.routes';
+import boardRoutes from '@/routes/board.routes';
 import healthRoutes from '@/routes/health.routes';
 import issueRoutes from '@/routes/issue.routes';
 import projectRoutes from '@/routes/project.routes';
@@ -20,5 +21,6 @@ router.use('/workspaces', workspaceRoutes);
 router.use('/projects', projectRoutes);
 router.use('/project-templates', projectTemplateRoutes);
 router.use('/issues', issueRoutes);
+router.use('/boards', boardRoutes);
 
 export default router;

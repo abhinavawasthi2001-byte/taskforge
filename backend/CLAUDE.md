@@ -18,6 +18,8 @@ Deeper architectural writeups already exist in `../docs/`:
   templates, page consolidations.
 - `../docs/phase-5-issues.md` — issue lifecycle, rich-text storage, real-time layer,
   activity-vs-history split, endpoint reconciliations.
+- `../docs/phase-6-boards.md` — Kanban board/column/backlog model, LexoRank drag-and-drop
+  ordering, board permissions, statistics definitions.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -160,6 +162,26 @@ re-verified against the same access rule as the REST middleware, so a socket can
 project/issue. Bulk endpoints (`/api/issues/bulk/*`) are flat and re-check permission PER ISSUE
 inside `services/issueBulk.service.ts`, since one bulk call can span several projects.
 
+**Boards (Phase 6)**: still no fourth role system — Board access piggybacks entirely on Phase 4's
+`ProjectMember.role`/visibility, with a board's own `visibility` (`project`/`private`) only ever
+NARROWING that (a `private` board 404s for anyone but its owner, checked in
+`middlewares/boardAccess.middleware.ts`). `board:manage` (a Phase 4 placeholder) is now enforced for
+real; a new, deliberately narrower `board:move_issue` permission gates dragging cards (granted down
+to `reporter`) so triaging a board is a lower bar than restructuring it. Creating a board
+auto-provisions one `BoardColumn` per the project's EXISTING `ProjectStatus` rows (ordered by
+`ProjectStatus.order`) — there's no separate hardcoded "default columns" list; dragging a card into
+a column sets `Issue.statusId` to that column's `statusIds[0]`. `BoardIssuePosition` (one row per
+board+issue) unifies column placement AND backlog ordering: `columnId: null` means backlog, and an
+issue with NO row at all is ALSO backlog, so a brand-new board never needs backfilling. `rank` is a
+LexoRank-style fractional-indexing string (`utils/lexorank.util.ts`) — reordering one card only ever
+rewrites its own row, unlike an integer `order` field. `PATCH /:id/move-issue` is the ONE
+implementation backing three routes (`move-issue`, `reorder-issues`, `backlog/move` all call
+`board.service.ts#moveIssues`) since same-column reorder, cross-column move, and backlog↔column move
+are the same operation. Real-time reuses Issues' `project:${id}` room directly — there is no
+dedicated board room. See `../docs/phase-6-boards.md` for the full reasoning (including the
+necessary, minimal touch to Phase 5's `issue.service.ts#remove` to cascade-delete a deleted issue's
+board positions too).
+
 ## Where to look
 
 | Concern                                                            | File(s)                                                                                |
@@ -215,3 +237,8 @@ inside `services/issueBulk.service.ts`, since one bulk call can span several pro
 | Human activity feed vs field-level audit history                   | `src/services/issueActivity.service.ts`, `src/models/{issueActivity,issueHistory}.model.ts` |
 | Real-time server (JWT handshake, rooms, presence/typing)            | `src/socket/socketManager.ts`                                                          |
 | Issue DTOs / mapper                                                 | `src/interfaces/issue.interface.ts`, `src/utils/issueMapper.util.ts`                   |
+| Board routes (full endpoint list)                                  | `src/routes/board.routes.ts`                                                           |
+| Board/column/filter access guards                                  | `src/middlewares/boardAccess.middleware.ts`                                            |
+| Board CRUD/archive/duplicate/favorite/pin/dashboard/column/drag logic | `src/services/board.service.ts`                                                      |
+| LexoRank fractional-indexing rank strings (card ordering)          | `src/utils/lexorank.util.ts`                                                           |
+| Board DTOs / mapper                                                | `src/interfaces/board.interface.ts`, `src/utils/boardMapper.util.ts`                   |

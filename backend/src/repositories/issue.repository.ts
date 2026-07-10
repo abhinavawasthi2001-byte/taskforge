@@ -92,6 +92,37 @@ export const issueRepository = {
     return IssueModel.findOne({ projectId, key: key.toUpperCase() }).exec();
   },
 
+  /** Added in Phase 6 — a Kanban column/card fetch resolves cards from `BoardIssuePosition` rows (which only carry `issueId`), then bulk-loads the actual Issue docs in one query. */
+  findManyByIds(ids: (Types.ObjectId | string)[]): Promise<IIssue[]> {
+    if (ids.length === 0) return Promise.resolve([]);
+    return IssueModel.find({ _id: { $in: ids } }).exec();
+  },
+
+  /**
+   * Added in Phase 6 for the Backlog page — every non-archived project
+   * issue NOT already excluded (issues already placed in a board column,
+   * or already given an explicit backlog rank once before — see
+   * `board.service.ts#listBacklog`). Bounded (no cursor), same trade-off
+   * this file already makes for the `priority`/`status` sort modes above.
+   */
+  listBacklogCandidates(
+    projectId: Types.ObjectId | string,
+    excludeIds: string[],
+    search: string | undefined,
+    limit: number,
+  ): Promise<IIssue[]> {
+    const query: Record<string, unknown> = {
+      projectId,
+      isArchived: false,
+      _id: { $nin: excludeIds },
+    };
+    if (search) {
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
+      query.$or = [{ key: regex }, { title: regex }];
+    }
+    return IssueModel.find(query).sort({ _id: -1 }).limit(limit).exec();
+  },
+
   async list(
     filter: ListIssuesFilter,
     cursor: string | undefined,

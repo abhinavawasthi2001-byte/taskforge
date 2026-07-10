@@ -15,6 +15,7 @@ export const PROJECT_PERMISSIONS = [
   'settings:manage',
   'workflow:manage',
   'board:manage',
+  'board:move_issue',
   'sprint:manage',
   'issue:create',
   'issue:edit',

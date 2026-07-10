@@ -23,6 +23,8 @@ Deeper architectural writeups exist in `../docs/`:
   templates, page consolidation decisions.
 - `../docs/phase-5-issues.md` — issue lifecycle, rich-text editor, real-time layer, view/page
   consolidation decisions.
+- `../docs/phase-6-boards.md` — Kanban board model, `dnd-kit` drag-and-drop architecture, LexoRank
+  ordering, swimlane/filter/statistics scope decisions.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -168,6 +170,25 @@ convert the DOM input's string value to `Number(...)` explicitly inside the `Con
 `onChange`, not via schema coercion. See `../docs/phase-5-issues.md` for the full reconciliation of
 what's in the spec's literal endpoint/page lists vs. what was added or consolidated.
 
+**Boards (Phase 6)**: `components/board/KanbanBoard.tsx` runs ONE `@dnd-kit` `DndContext` for both
+column drag and card drag, distinguished via each draggable's `data.type` (`'column'` vs `'card'`)
+— not two separate contexts. A column's card list is registered as its own `useDroppable` zone
+(`dropzone-${columnId}`) independent of the column's own `useSortable` registration
+(`column-${columnId}`), which is what lets a card be dropped onto an otherwise-empty column (a
+`SortableContext` with zero items has no drop target on its own). `onDragOver` live-reorders local
+component state for a smooth cross-column preview; `onDragEnd` persists via
+`PATCH /:id/move-issue` and just calls the passed-in `onSettled` (a `refetch()`) on success OR
+failure, matching this app's "mutate, then refetch" convention rather than hand-rolled optimistic
+cache patching. Swimlane grouping (`components/board/SwimlaneBoardView.tsx`) and card density are
+plain `useState` — like Issues' table/list/compact toggle, neither is persisted server-side (see
+`types/board.types.ts`'s doc comment) — and swimlane view is deliberately READ-ONLY (no
+`DndContext`), since a swimlane-reshuffled visual order would drift from a column's real rank order.
+`IssueQuickViewDrawer` (Phase 5) is reused as-is for the card-click preview on every board page —
+no new preview component was built. See `../docs/phase-6-boards.md` for the full drag-and-drop
+architecture and the reasoning behind every other Board scope decision (columns mapping to
+`ProjectStatus`, `BoardIssuePosition` unifying column+backlog ordering, WIP limits warning instead
+of blocking, Calendar/Timeline staying explicit placeholders).
+
 ## Where to look
 
 | Concern                                                              | File(s)                                                                                                                                             |
@@ -216,3 +237,9 @@ what's in the spec's literal endpoint/page lists vs. what was added or consolida
 | Issue types + shared enums                                           | `src/types/issue.types.ts`                                                                                                                          |
 | Issue pages (workspace-wide list, project list, create, detail)      | `src/app/(dashboard)/workspaces/[id]/issues/page.tsx`, `.../projects/[projectId]/issues/**/page.tsx`                                                 |
 | Ctrl/Cmd+K global search + per-issue keyboard shortcuts               | `src/components/issue/GlobalIssueSearchModal.tsx` (mounted in `layouts/DashboardLayout.tsx`), `src/hooks/useIssueKeyboardShortcuts.ts`               |
+| All `/api/boards` calls                                              | `src/services/board.service.ts`                                                                                                                      |
+| Board TanStack Query hooks + real-time                               | `src/hooks/useBoard{,Dashboard,Backlog,Filters,Activity,Realtime}.ts`                                                                                 |
+| Kanban drag-and-drop (DndContext, column/card sortables)             | `src/components/board/KanbanBoard.tsx`, `BoardColumnComponent.tsx`, `BoardCardComponent.tsx`                                                          |
+| Board components (header/toolbar/filters/statistics/forms)          | `src/components/board/*.tsx` (barrel: `index.ts`)                                                                                                     |
+| Board types + swimlane/density enums                                 | `src/types/board.types.ts`                                                                                                                            |
+| Board pages (list/kanban/backlog/dashboard/settings/activity)        | `src/app/(dashboard)/workspaces/[id]/projects/[projectId]/boards/**/page.tsx`                                                                         |

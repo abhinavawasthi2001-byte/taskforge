@@ -36,6 +36,15 @@ export const DEFAULT_PROJECT_ROLE: ProjectRole = 'developer';
  * than `issue:edit` (only manager+ can hard-delete; any editor can
  * update fields) — matches the rank gap between `manager` and
  * `developer`/`qa` below.
+ *
+ * `board:manage` was filled in for real in Phase 6 (create/edit/archive/
+ * delete a board, manage its columns, manage shared saved filters) —
+ * Boards don't get a fourth independent role system either. `board:move_issue`
+ * is a NEW, deliberately narrower permission added in Phase 6: dragging a
+ * card between columns is a much lower bar than restructuring the board
+ * itself, so it's granted down to `reporter` (everyone who can create/
+ * comment on issues can also triage them on the board) while `board:manage`
+ * stays at qa/developer/manager/owner — see docs/phase-6-boards.md.
  */
 export const PROJECT_PERMISSIONS = [
   'project:view',
@@ -45,6 +54,7 @@ export const PROJECT_PERMISSIONS = [
   'settings:manage',
   'workflow:manage',
   'board:manage',
+  'board:move_issue',
   'sprint:manage',
   'issue:create',
   'issue:edit',
@@ -67,6 +77,7 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'settings:manage',
     'workflow:manage',
     'board:manage',
+    'board:move_issue',
     'sprint:manage',
     'issue:create',
     'issue:edit',
@@ -81,6 +92,7 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'project:view',
     'project:edit',
     'board:manage',
+    'board:move_issue',
     'issue:create',
     'issue:edit',
     'issue:assign',
@@ -92,6 +104,7 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
   qa: [
     'project:view',
     'board:manage',
+    'board:move_issue',
     'issue:create',
     'issue:edit',
     'issue:assign',
@@ -102,6 +115,7 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
   ],
   reporter: [
     'project:view',
+    'board:move_issue',
     'issue:create',
     'issue:comment',
     'issue:upload',

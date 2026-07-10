@@ -37,7 +37,24 @@
       "Bash(cat \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/.nvmrc\")",
       "Bash(cat ~/.nvm/alias/default)",
       "Bash(ls ~/.nvm/versions/node/)",
-      "Bash(curl -s http://localhost:5000/api/health)"
+      "Bash(curl -s http://localhost:5000/api/health)",
+      "Bash(ls src/models/index.ts)",
+      "Bash(grep -rn \"models/issue.model\\\\|models/project.model\" src/app.ts src/server.ts)",
+      "Bash(lsof -i :5000 -sTCP:LISTEN)",
+      "Bash(curl -s -m 5 -w \"\\\\nHTTP_STATUS:%{http_code}\\\\n\" http://localhost:5000/api/boards)",
+      "Bash(cat src/hooks/useIssue.ts)",
+      "Bash(cat src/hooks/useIssueStats.ts)",
+      "Bash(cat src/components/project/StatusBadge.tsx)",
+      "Bash(cat src/components/project/PriorityBadge.tsx)",
+      "Bash(cat src/components/project/LabelBadge.tsx)",
+      "Bash(cat src/components/issue/UserAvatar.tsx)",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/boards/[boardId]/backlog\")",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/boards/[boardId]/dashboard\")",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/boards/[boardId]/settings\")",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/boards/[boardId]/activity\")",
+      "Bash(grep -rn \"BOARDS\\\\|Board\" src/components/layout/Sidebar.tsx)",
+      "Bash(grep -rln \"ROUTES.BOARDS\\\\|ROUTES\\\\.projectIssues\" src/components/layout/*.tsx)",
+      "Bash(echo \"EXIT CODE: $?\")"
     ],
     "additionalDirectories": [
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues"

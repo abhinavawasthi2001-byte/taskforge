@@ -63,4 +63,17 @@ export const ROUTES = {
     `/workspaces/${workspaceId}/projects/${projectId}/issues/new`,
   issueDetail: (workspaceId: string, projectId: string, issueId: string) =>
     `/workspaces/${workspaceId}/projects/${projectId}/issues/${issueId}`,
+  /** Boards (Phase 6) are project-scoped, one level below `projectDashboard` — same hierarchy shape as Issues. */
+  projectBoards: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards`,
+  projectBoard: (workspaceId: string, projectId: string, boardId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}`,
+  projectBoardBacklog: (workspaceId: string, projectId: string, boardId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/backlog`,
+  projectBoardDashboard: (workspaceId: string, projectId: string, boardId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/dashboard`,
+  projectBoardSettings: (workspaceId: string, projectId: string, boardId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/settings`,
+  projectBoardActivity: (workspaceId: string, projectId: string, boardId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/activity`,
 } as const;

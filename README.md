@@ -27,6 +27,9 @@ TaskForge/
 - [Phase 5 — Issues](./docs/phase-5-issues.md) — issue lifecycle, rich-text editor, real-time
   layer, comments/attachments/checklists/time-tracking/relations, and the full issue folder
   structure.
+- [Phase 6 — Boards](./docs/phase-6-boards.md) — Kanban boards/columns/backlog, `dnd-kit`
+  drag-and-drop architecture, LexoRank card ordering, swimlanes/filters/statistics, and the full
+  board folder structure.
 
 ## Quick start
 
@@ -75,5 +78,16 @@ parent/child hierarchy for subtasks and epics, watchers/followers, a full activi
 separate field-level audit history, saved-view filters ("My Issues", "Overdue", "Blocked", ...),
 table/list/compact views, bulk actions, keyboard shortcuts, and a Socket.IO real-time layer (live
 comments/status changes/presence/typing indicators). See
-[docs/phase-5-issues.md](./docs/phase-5-issues.md). Phase 6 (Boards, Kanban & Drag-and-Drop)
+[docs/phase-5-issues.md](./docs/phase-5-issues.md).
+
+**Phase 6 — complete.** Kanban boards, backlog & drag-and-drop: board CRUD (create/edit/archive/
+restore/delete/duplicate/favorite/pin) across four types (Kanban/Scrum-placeholder/Personal/Team),
+columns auto-provisioned from a project's own statuses with WIP limits and status mapping, a
+`dnd-kit`-powered board supporting column drag, card drag (within and across columns), multi-select
+drag, keyboard accessibility, and optimistic live reordering, LexoRank fractional-indexing card
+ranks for O(1) reordering at scale, a dedicated Backlog page with search and bulk "move to board,"
+read-only swimlane grouping (assignee/priority/epic/type/label), saved board filters, a board
+statistics dashboard (active/completed/blocked counts, cycle/lead time, recent activity), and a
+Socket.IO real-time layer reusing Issues' project room. See
+[docs/phase-6-boards.md](./docs/phase-6-boards.md). Phase 7 (Sprints, Agile Planning & Releases)
 begins on top of this foundation.

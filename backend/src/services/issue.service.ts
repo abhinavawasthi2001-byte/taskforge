@@ -11,6 +11,7 @@ import type {
 import type { IIssue } from '@/models/issue.model';
 import type { IIssueHistoryChange } from '@/models/issueHistory.model';
 import type { IUser } from '@/models/user.model';
+import { boardIssuePositionRepository } from '@/repositories/boardIssuePosition.repository';
 import { counterRepository } from '@/repositories/counter.repository';
 import { issueActivityRepository } from '@/repositories/issueActivity.repository';
 import { issueAttachmentRepository } from '@/repositories/issueAttachment.repository';
@@ -611,6 +612,8 @@ export const issueService = {
    * every child collection here is cascade-deleted — there's no surviving
    * "issue page" an orphaned activity/history/comment row could ever be
    * displayed on once the issue itself is gone. See docs/phase-5-issues.md.
+   * `boardIssuePositionRepository.deleteAllForIssue` was added in Phase 6 —
+   * a deleted issue must not leave a dangling card on any board.
    */
   async remove(issueId: string): Promise<void> {
     const issue = await issueRepository.findById(issueId);
@@ -641,6 +644,7 @@ export const issueService = {
       issueTimeLogRepository.deleteAllForIssue(issueId),
       issueActivityRepository.deleteAllForIssue(issueId),
       issueHistoryRepository.deleteAllForIssue(issueId),
+      boardIssuePositionRepository.deleteAllForIssue(issueId),
     ]);
     await issueRepository.deleteById(issueId);
 

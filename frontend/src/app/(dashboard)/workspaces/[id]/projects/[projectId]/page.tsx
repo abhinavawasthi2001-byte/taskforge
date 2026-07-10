@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Col, Row, Typography } from 'antd';
-import { ListTodo, Settings, UserPlus } from 'lucide-react';
+import { Kanban, ListTodo, Settings, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -105,6 +105,9 @@ export default function ProjectDashboardPage() {
             />
             <Link href={ROUTES.projectIssues(workspaceId, projectId)}>
               <Button icon={<ListTodo size={14} />}>Issues</Button>
+            </Link>
+            <Link href={ROUTES.projectBoards(workspaceId, projectId)}>
+              <Button icon={<Kanban size={14} />}>Boards</Button>
             </Link>
             {canInvite && (
               <Button icon={<UserPlus size={14} />} onClick={() => setInviteOpen(true)}>
