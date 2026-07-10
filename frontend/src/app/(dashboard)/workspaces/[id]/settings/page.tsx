@@ -13,6 +13,7 @@ import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import { Button } from '@/components/ui/Button';
 import { FormItem } from '@/components/ui/FormItem';
 import { Input } from '@/components/ui/Input';
+import { ListRowsSkeleton } from '@/components/ui/ListRowsSkeleton';
 import { Loader } from '@/components/ui/Loader';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -245,7 +246,7 @@ function AuditLogTab({ workspaceId }: { workspaceId: string }) {
   return (
     <DashboardCard title="Audit log" bodyStyle={{ maxHeight: 480, overflowY: 'auto' }}>
       {isLoading ? (
-        <Loader description="Loading activity…" />
+        <ListRowsSkeleton rows={5} avatarSize={32} lines={1} />
       ) : (
         <ActivityTimeline activity={activity ?? []} />
       )}

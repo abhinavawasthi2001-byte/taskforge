@@ -12,7 +12,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import { Button } from '@/components/ui/Button';
 import { FormItem } from '@/components/ui/FormItem';
+import { ChipsSkeleton } from '@/components/ui/ChipsSkeleton';
 import { Input } from '@/components/ui/Input';
+import { ListRowsSkeleton } from '@/components/ui/ListRowsSkeleton';
 import { Loader } from '@/components/ui/Loader';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -402,7 +404,7 @@ function LabelsTab({ projectId, canManage }: { projectId: string; canManage: boo
         )}
 
         {isLoading ? (
-          <Loader description="Loading labels…" />
+          <ChipsSkeleton />
         ) : labels && labels.length > 0 ? (
           <Flex gap={8} wrap="wrap">
             {labels.map((label) => (
@@ -505,7 +507,7 @@ function StatusesTab({ projectId, canManage }: { projectId: string; canManage: b
         )}
 
         {isLoading ? (
-          <Loader description="Loading statuses…" />
+          <ChipsSkeleton />
         ) : statuses && statuses.length > 0 ? (
           <Flex gap={8} wrap="wrap">
             {statuses.map((status) => (
@@ -601,7 +603,7 @@ function PrioritiesTab({ projectId, canManage }: { projectId: string; canManage:
         )}
 
         {isLoading ? (
-          <Loader description="Loading priorities…" />
+          <ChipsSkeleton />
         ) : priorities && priorities.length > 0 ? (
           <Flex gap={8} wrap="wrap">
             {priorities.map((priority) => (
@@ -645,7 +647,7 @@ function AuditLogTab({ projectId }: { projectId: string }) {
   return (
     <DashboardCard title="Audit log" bodyStyle={{ maxHeight: 480, overflowY: 'auto' }}>
       {isLoading ? (
-        <Loader description="Loading activity…" />
+        <ListRowsSkeleton rows={5} avatarSize={32} lines={1} />
       ) : (
         <ProjectActivityTimeline activity={activity ?? []} />
       )}

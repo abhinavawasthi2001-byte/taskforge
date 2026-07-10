@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
-import { Loader } from '@/components/ui/Loader';
 import { messageHelper } from '@/components/ui/messageHelper';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { BulkActionsBar } from '@/components/issue/BulkActionsBar';
 import { IssueFilterBar } from '@/components/issue/IssueFilterBar';
 import { IssueListRows } from '@/components/issue/IssueListRows';
@@ -131,7 +131,22 @@ export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) 
       )}
 
       {isLoading ? (
-        <Loader />
+        viewMode === 'table' ? (
+          <TableSkeleton
+            columnWidths={[36, 100, 40, 260, 130, 110, 180, 60, 100, 110]}
+            rows={7}
+            rowHeight={54}
+          />
+        ) : viewMode === 'compact' ? (
+          <TableSkeleton
+            columnWidths={[14, 60, 280, 20]}
+            rows={8}
+            rowHeight={36}
+            bordered={false}
+          />
+        ) : (
+          <TableSkeleton columnWidths={[16, 70, 320, 90, 80, 24]} rows={6} rowHeight={48} bordered={false} />
+        )
       ) : viewMode === 'table' ? (
         <IssueTable
           items={items}

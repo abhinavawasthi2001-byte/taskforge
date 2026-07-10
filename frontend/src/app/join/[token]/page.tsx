@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Flex } from 'antd';
+import { Flex, Skeleton } from 'antd';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -9,7 +9,6 @@ import { useEffect, useState } from 'react';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { Button } from '@/components/ui/Button';
-import { Spinner } from '@/components/ui/Spinner';
 import { ROUTES } from '@/constants/routes.constants';
 import { useWorkspaceContext } from '@/contexts/WorkspaceContext';
 import { workspaceApi } from '@/services/workspace.service';
@@ -50,8 +49,9 @@ function JoinContent() {
   if (state === 'joining') {
     return (
       <AuthLayout title="Joining workspace" subtitle="This will just take a moment">
-        <Flex justify="center" style={{ padding: '24px 0' }}>
-          <Spinner size="large" />
+        <Flex vertical gap={10} style={{ padding: '24px 0' }}>
+          <Skeleton.Button active block style={{ height: 40 }} />
+          <Skeleton.Button active block style={{ height: 40, width: '70%' }} />
         </Flex>
       </AuthLayout>
     );

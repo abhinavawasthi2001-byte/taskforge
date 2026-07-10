@@ -3,8 +3,8 @@
 import { Flex } from 'antd';
 import { LayoutList, Rows3, Table2 } from 'lucide-react';
 
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Segmented } from '@/components/ui/Segmented';
 import { Select } from '@/components/ui/Select';
 import { ISSUE_LIST_FILTERS, ISSUE_SORTS, ISSUE_VIEW_MODES } from '@/types/issue.types';
 import type { IssueListFilter, IssueSort, IssueViewMode } from '@/types/issue.types';
@@ -82,17 +82,11 @@ export function IssueFilterBar({
         style={{ width: 160 }}
         options={ISSUE_SORTS.map((value) => ({ value, label: `Sort: ${SORT_LABELS[value]}` }))}
       />
-      <Flex gap={2}>
-        {ISSUE_VIEW_MODES.map((mode) => (
-          <Button
-            key={mode}
-            type={viewMode === mode ? 'primary' : 'default'}
-            size="small"
-            icon={VIEW_ICONS[mode]}
-            onClick={() => onViewModeChange(mode)}
-          />
-        ))}
-      </Flex>
+      <Segmented
+        value={viewMode}
+        onChange={(value) => onViewModeChange(value as IssueViewMode)}
+        options={ISSUE_VIEW_MODES.map((mode) => ({ value: mode, icon: VIEW_ICONS[mode] }))}
+      />
       <div style={{ flex: 1 }} />
       {extra}
     </Flex>

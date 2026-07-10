@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
-import { Loader } from '@/components/ui/Loader';
+import { CardGridSkeleton } from '@/components/ui/CardGridSkeleton';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
@@ -164,7 +164,7 @@ export default function ProjectsListPage() {
         </Flex>
 
         {isLoading ? (
-          <Loader description="Loading projects…" />
+          <CardGridSkeleton />
         ) : items.length === 0 ? (
           <EmptyState description="No projects found" />
         ) : (

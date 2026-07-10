@@ -1,6 +1,6 @@
 'use client';
 
-import { Flex, Typography } from 'antd';
+import { Flex, Skeleton, Typography } from 'antd';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -8,7 +8,6 @@ import { Suspense, useEffect, useState } from 'react';
 
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Button } from '@/components/ui/Button';
-import { Spinner } from '@/components/ui/Spinner';
 import { ROUTES } from '@/constants/routes.constants';
 import { authApi } from '@/services/auth.service';
 import { getErrorMessage } from '@/utils/getErrorMessage.util';
@@ -41,8 +40,9 @@ function VerifyEmailContent() {
   if (state === 'verifying') {
     return (
       <AuthLayout title="Verifying your email" subtitle="This will just take a moment">
-        <Flex vertical align="center" gap={16} style={{ padding: '24px 0' }}>
-          <Spinner size="large" />
+        <Flex vertical gap={10} style={{ padding: '24px 0' }}>
+          <Skeleton.Button active block style={{ height: 40 }} />
+          <Skeleton.Button active block style={{ height: 40, width: '70%' }} />
         </Flex>
       </AuthLayout>
     );

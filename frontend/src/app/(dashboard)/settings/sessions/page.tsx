@@ -8,7 +8,7 @@ import { SessionCard } from '@/components/auth/SessionCard';
 import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Loader } from '@/components/ui/Loader';
+import { ListRowsSkeleton } from '@/components/ui/ListRowsSkeleton';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Popconfirm } from '@/components/ui/Popconfirm';
@@ -66,7 +66,7 @@ export default function SessionsPage() {
 
       <DashboardCard>
         {isLoading ? (
-          <Loader description="Loading sessions…" />
+          <ListRowsSkeleton rows={4} avatarSize={40} lines={2} trailing />
         ) : !sessions || sessions.length === 0 ? (
           <EmptyState description="No active sessions" />
         ) : (
