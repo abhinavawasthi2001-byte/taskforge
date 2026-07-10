@@ -21,6 +21,14 @@ export const componentOverrides: ThemeConfig['components'] = {
     borderRadius: THEME_TOKENS.borderRadius,
     controlHeight: 38,
   },
+  DatePicker: {
+    borderRadius: THEME_TOKENS.borderRadius,
+    controlHeight: 38,
+  },
+  InputNumber: {
+    borderRadius: THEME_TOKENS.borderRadius,
+    controlHeight: 38,
+  },
   Card: {
     borderRadiusLG: THEME_TOKENS.cardBorderRadius,
   },

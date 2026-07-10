@@ -1,9 +1,12 @@
 'use client';
 
 import { Flex, Typography } from 'antd';
+import { Eye } from 'lucide-react';
 import Link from 'next/link';
 
+import { Button } from '@/components/ui/Button';
 import { DataTable } from '@/components/ui/DataTable';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { LabelBadge, PriorityBadge, StatusBadge } from '@/components/project';
 import { IssueTypeBadge } from '@/components/issue/IssueTypeBadge';
 import { UserAvatar } from '@/components/issue/UserAvatar';
@@ -21,6 +24,8 @@ interface IssueTableProps {
   labelsById: Map<string, ProjectLabel>;
   selectedIds?: string[];
   onSelectedIdsChange?: (ids: string[]) => void;
+  /** Opens the fast-preview drawer instead of navigating — the row's key/title links still go to the full page. */
+  onPreview?: (issueId: string, projectId: string) => void;
 }
 
 /**
@@ -38,6 +43,7 @@ export function IssueTable({
   labelsById,
   selectedIds,
   onSelectedIdsChange,
+  onPreview,
 }: IssueTableProps) {
   return (
     <DataTable<IssueListItem>
@@ -54,6 +60,25 @@ export function IssueTable({
           : undefined
       }
       columns={[
+        ...(onPreview
+          ? [
+              {
+                title: '',
+                dataIndex: 'preview',
+                width: 36,
+                render: (_value: unknown, issue: IssueListItem) => (
+                  <Tooltip title="Quick preview">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<Eye size={14} />}
+                      onClick={() => onPreview(issue.id, issue.projectId)}
+                    />
+                  </Tooltip>
+                ),
+              },
+            ]
+          : []),
         {
           title: 'Key',
           dataIndex: 'key',

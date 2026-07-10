@@ -111,18 +111,6 @@ export default function IssueDetailPage() {
       children: <AttachmentPanel issueId={issueId} />,
     },
     {
-      key: 'time',
-      label: 'Time Tracking',
-      children: (
-        <TimeTrackingPanel
-          issueId={issueId}
-          originalEstimateMinutes={issue.originalEstimateMinutes}
-          remainingEstimateMinutes={issue.remainingEstimateMinutes}
-          loggedMinutes={issue.loggedMinutes}
-        />
-      ),
-    },
-    {
       key: 'relations',
       label: 'Relations',
       children: (
@@ -192,6 +180,15 @@ export default function IssueDetailPage() {
                 labels={labels}
                 canEdit={canEdit}
                 onChanged={() => refetch()}
+              />
+            </DashboardCard>
+            <DashboardCard title="Time Tracking">
+              <TimeTrackingPanel
+                issueId={issueId}
+                originalEstimateMinutes={issue.originalEstimateMinutes}
+                remainingEstimateMinutes={issue.remainingEstimateMinutes}
+                loggedMinutes={issue.loggedMinutes}
+                onLogged={() => refetch()}
               />
             </DashboardCard>
             <DashboardCard title="Watchers">

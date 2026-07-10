@@ -9,17 +9,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { Popconfirm } from '@/components/ui/Popconfirm';
 import { UserAvatar } from '@/components/issue/UserAvatar';
-import { env } from '@/constants/env.constants';
 import { useIssueAttachments } from '@/hooks/useIssueAttachments';
 import { issueApi } from '@/services/issue.service';
 import { formatRelativeTime } from '@/utils/formatRelativeTime.util';
+import { resolveFileUrl } from '@/utils/resolveFileUrl.util';
 
 interface AttachmentPanelProps {
   issueId: string;
-}
-
-function resolveFileUrl(url: string): string {
-  return url.startsWith('http') ? url : `${env.backendOrigin}${url}`;
 }
 
 function isImage(mimeType: string): boolean {

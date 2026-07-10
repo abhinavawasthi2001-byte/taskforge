@@ -1,7 +1,6 @@
 'use client';
 
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
-import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
 import Mention from '@tiptap/extension-mention';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -9,6 +8,7 @@ import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table
 import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
 import Underline from '@tiptap/extension-underline';
+import type { EditorView } from '@tiptap/pm/view';
 import { EditorContent, useEditor, type JSONContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { common, createLowlight } from 'lowlight';
@@ -21,6 +21,7 @@ import { messageHelper } from '@/components/ui/messageHelper';
 import { Modal } from '@/components/ui/Modal';
 import { TextArea } from '@/components/ui/TextArea';
 import { createMentionSuggestion } from '@/components/richtext/mentionSuggestion';
+import { ResizableImage } from '@/components/richtext/ResizableImage';
 import { RichTextToolbar } from '@/components/richtext/RichTextToolbar';
 import type { RichTextDoc, UserSummary } from '@/types/issue.types';
 
@@ -40,6 +41,25 @@ export interface RichTextEditorProps {
   onTypingChange?: (isTyping: boolean) => void;
   minHeight?: number;
   autoFocus?: boolean;
+  /**
+   * Pasting (or dropping) an image calls this to get a hosted URL — wire
+   * it to `issueApi.uploadAttachment` wherever an `issueId` already
+   * exists (comments, editing an existing issue's description). Omit it
+   * (e.g. the Create Issue page, before the issue exists yet) and pasted
+   * images embed as a base64 data URL directly in the doc instead —
+   * fine for the odd screenshot on a brand-new issue, not a general
+   * storage strategy (a real upload keeps the document itself small).
+   */
+  onUploadImage?: (file: File) => Promise<string>;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 }
 
 /**
@@ -60,12 +80,15 @@ export function RichTextEditor({
   onTypingChange,
   minHeight = 120,
   autoFocus,
+  onUploadImage,
 }: RichTextEditorProps) {
   const [markdownModalOpen, setMarkdownModalOpen] = useState(false);
   const [markdownDraft, setMarkdownDraft] = useState('');
   const mentionCandidatesRef = useRef(mentionCandidates);
   mentionCandidatesRef.current = mentionCandidates;
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onUploadImageRef = useRef(onUploadImage);
+  onUploadImageRef.current = onUploadImage;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -73,7 +96,7 @@ export function RichTextEditor({
       StarterKit.configure({ codeBlock: false, link: false, underline: false }),
       Underline,
       Link.configure({ openOnClick: false, autolink: true }),
-      Image,
+      ResizableImage,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Table.configure({ resizable: true }),
       TableRow,
@@ -86,7 +109,9 @@ export function RichTextEditor({
         HTMLAttributes: { class: 'tf-mention' },
         suggestion: createMentionSuggestion(() => mentionCandidatesRef.current),
       }),
-      Markdown.configure({ html: false, transformCopiedText: false }),
+      // `html: true` — the "Import Markdown" dialog otherwise treats embedded tags (`<p>...</p>`,
+      // common in content pasted from elsewhere) as literal text instead of parsing them.
+      Markdown.configure({ html: true, transformCopiedText: false }),
     ],
     content: (value as JSONContent | null) ?? '',
     autofocus: autoFocus ?? false,
@@ -107,8 +132,40 @@ export function RichTextEditor({
         }
         return false;
       },
+      // Clipboard paste — the spec's "paste image" ask. Drag-and-drop reuses the same insert
+      // path, matching the spec's "Drag Drop" attachment feature, for free.
+      handlePaste: (view, event) => {
+        const file = Array.from(event.clipboardData?.items ?? [])
+          .find((item) => item.type.startsWith('image/'))
+          ?.getAsFile();
+        if (!file) return false;
+        event.preventDefault();
+        void insertImageFile(view, file);
+        return true;
+      },
+      handleDrop: (view, event) => {
+        const file = Array.from(event.dataTransfer?.files ?? []).find((item) =>
+          item.type.startsWith('image/'),
+        );
+        if (!file) return false;
+        event.preventDefault();
+        void insertImageFile(view, file);
+        return true;
+      },
     },
   });
+
+  async function insertImageFile(view: EditorView, file: File): Promise<void> {
+    try {
+      const src = onUploadImageRef.current
+        ? await onUploadImageRef.current(file)
+        : await readFileAsDataUrl(file);
+      const { schema } = view.state;
+      view.dispatch(view.state.tr.replaceSelectionWith(schema.nodes.image.create({ src })));
+    } catch {
+      messageHelper.error('Could not insert image');
+    }
+  }
 
   // Reset editor content when a NEW document is loaded from outside (e.g. switching between issues) —
   // deliberately excludes `value` from deps otherwise so re-render loop from onUpdate->onChange->value doesn't fight the caret.

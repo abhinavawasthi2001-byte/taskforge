@@ -18,6 +18,7 @@ import { useIssueComments } from '@/hooks/useIssueComments';
 import { issueApi } from '@/services/issue.service';
 import type { IssueComment, RichTextDoc, UserSummary } from '@/types/issue.types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime.util';
+import { resolveFileUrl } from '@/utils/resolveFileUrl.util';
 
 interface CommentComposerProps {
   issueId: string;
@@ -71,6 +72,10 @@ function CommentComposer({
         placeholder={parentCommentId ? 'Write a reply…' : 'Add a comment… (@mention teammates)'}
         onSubmitShortcut={submit}
         onTypingChange={onTypingChange}
+        onUploadImage={async (file) => {
+          const attachment = await issueApi.uploadAttachment(issueId, file);
+          return resolveFileUrl(attachment.fileUrl);
+        }}
         minHeight={70}
         autoFocus={autoFocus}
       />

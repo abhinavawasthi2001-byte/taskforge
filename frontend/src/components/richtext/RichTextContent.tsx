@@ -1,7 +1,6 @@
 'use client';
 
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
-import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
 import Mention from '@tiptap/extension-mention';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
@@ -13,6 +12,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { common, createLowlight } from 'lowlight';
 import { useMemo } from 'react';
 
+import { ResizableImage } from '@/components/richtext/ResizableImage';
 import type { RichTextDoc } from '@/types/issue.types';
 
 const lowlight = createLowlight(common);
@@ -22,7 +22,7 @@ const READ_ONLY_EXTENSIONS = [
   StarterKit.configure({ codeBlock: false, link: false, underline: false }),
   Underline,
   Link.configure({ openOnClick: true, autolink: true }),
-  Image,
+  ResizableImage,
   Table,
   TableRow,
   TableHeader,

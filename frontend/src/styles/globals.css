@@ -44,6 +44,17 @@ body {
   color: var(--tf-color-text-tertiary);
   pointer-events: none;
 }
+.tf-richtext-content p,
+.tf-richtext-content h1,
+.tf-richtext-content h2,
+.tf-richtext-content h3,
+.tf-richtext-content ul,
+.tf-richtext-content ol {
+  margin: 0;
+}
+.tf-richtext-content > * + * {
+  margin-top: 0.5em;
+}
 .tf-richtext-content img {
   max-width: 100%;
   border-radius: 6px;

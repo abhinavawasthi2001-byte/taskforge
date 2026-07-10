@@ -1,9 +1,12 @@
 'use client';
 
 import { Checkbox, Flex, Typography } from 'antd';
+import { Eye } from 'lucide-react';
 import Link from 'next/link';
 
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { LabelBadge, PriorityBadge, StatusBadge } from '@/components/project';
 import { IssueTypeBadge } from '@/components/issue/IssueTypeBadge';
 import { UserAvatar } from '@/components/issue/UserAvatar';
@@ -22,6 +25,8 @@ interface IssueListRowsProps {
   compact?: boolean;
   selectedIds?: string[];
   onSelectedIdsChange?: (ids: string[]) => void;
+  /** Opens the fast-preview drawer instead of navigating — the row's title link still goes to the full page. */
+  onPreview?: (issueId: string, projectId: string) => void;
 }
 
 /** The spec's "List View" (default here) and "Compact View" (`compact`) — see `IssueTable` for "Table View". */
@@ -34,6 +39,7 @@ export function IssueListRows({
   compact,
   selectedIds,
   onSelectedIdsChange,
+  onPreview,
 }: IssueListRowsProps) {
   if (items.length === 0) {
     return <EmptyState description="No issues found" />;
@@ -97,6 +103,16 @@ export function IssueListRows({
               <Typography.Text type="secondary" style={{ fontSize: 12, width: 80, flexShrink: 0 }}>
                 {formatRelativeTime(issue.updatedAt)}
               </Typography.Text>
+            )}
+            {onPreview && (
+              <Tooltip title="Quick preview">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<Eye size={14} />}
+                  onClick={() => onPreview(issue.id, issue.projectId)}
+                />
+              </Tooltip>
             )}
           </Flex>
         );

@@ -8,6 +8,7 @@ export { IssueFilterBar } from '@/components/issue/IssueFilterBar';
 export { IssueHistoryTimeline } from '@/components/issue/IssueHistoryTimeline';
 export { IssueListRows } from '@/components/issue/IssueListRows';
 export { IssuePickerSelect } from '@/components/issue/IssuePickerSelect';
+export { IssueQuickViewDrawer } from '@/components/issue/IssueQuickViewDrawer';
 export { IssueSidebarFields } from '@/components/issue/IssueSidebarFields';
 export { IssueTable } from '@/components/issue/IssueTable';
 export { IssueTypeBadge } from '@/components/issue/IssueTypeBadge';

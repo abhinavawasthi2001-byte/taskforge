@@ -51,6 +51,7 @@ export function IssueDetailHeader({
   const [targetProjectId, setTargetProjectId] = useState<string | undefined>();
   const [convertType, setConvertType] = useState(issue.type);
   const [targetIssueId, setTargetIssueId] = useState<string | undefined>();
+  const [actionLoading, setActionLoading] = useState(false);
 
   const saveTitle = async () => {
     setEditingTitle(false);
@@ -62,13 +63,24 @@ export function IssueDetailHeader({
     }
   };
 
-  const runAction = async (action: () => Promise<unknown>, successMessage: string) => {
+  /** Modal `onOk` handlers pass `closeModalOnSuccess` so the modal only dismisses once the request actually succeeds — `confirmLoading` (below) covers the in-flight spinner on the OK button. */
+  const runAction = async (
+    action: () => Promise<unknown>,
+    successMessage: string,
+    options?: { closeModalOnSuccess?: boolean },
+  ) => {
+    setActionLoading(true);
     try {
       await action();
       messageHelper.success(successMessage);
       onChanged();
+      if (options?.closeModalOnSuccess) {
+        setActiveModal(null);
+      }
     } catch {
       messageHelper.error('Action failed');
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -173,10 +185,20 @@ export function IssueDetailHeader({
       {editingTitle && canEdit ? (
         <input
           autoFocus
+          // Select the existing text on focus — without this, the cursor lands at the end (default
+          // browser behavior for an autofocused input with a value) and typing just appends to the
+          // old title instead of replacing it.
+          onFocus={(event) => event.target.select()}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           onBlur={saveTitle}
-          onKeyDown={(event) => event.key === 'Enter' && saveTitle()}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') saveTitle();
+            if (event.key === 'Escape') {
+              setTitle(issue.title);
+              setEditingTitle(false);
+            }
+          }}
           style={{
             fontSize: 22,
             fontWeight: 600,
@@ -203,12 +225,17 @@ export function IssueDetailHeader({
         title="Move issue to another project"
         open={activeModal === 'move'}
         onCancel={() => setActiveModal(null)}
+        confirmLoading={actionLoading}
         onOk={() =>
           targetProjectId &&
-          runAction(async () => {
-            const moved = await issueApi.move(issue.id, targetProjectId);
-            router.push(ROUTES.issueDetail(workspaceId, moved.projectId, moved.id));
-          }, 'Issue moved')
+          runAction(
+            async () => {
+              const moved = await issueApi.move(issue.id, targetProjectId);
+              router.push(ROUTES.issueDetail(workspaceId, moved.projectId, moved.id));
+            },
+            'Issue moved',
+            { closeModalOnSuccess: true },
+          )
         }
         okButtonProps={{ disabled: !targetProjectId }}
       >
@@ -227,8 +254,13 @@ export function IssueDetailHeader({
         title="Convert issue type"
         open={activeModal === 'convert'}
         onCancel={() => setActiveModal(null)}
+        confirmLoading={actionLoading}
         onOk={() =>
-          runAction(() => issueApi.convertType(issue.id, convertType), 'Issue type converted')
+          runAction(
+            () => issueApi.convertType(issue.id, convertType),
+            'Issue type converted',
+            { closeModalOnSuccess: true },
+          )
         }
       >
         <Select
@@ -243,12 +275,17 @@ export function IssueDetailHeader({
         title="Merge into another issue"
         open={activeModal === 'merge'}
         onCancel={() => setActiveModal(null)}
+        confirmLoading={actionLoading}
         onOk={() =>
           targetIssueId &&
-          runAction(async () => {
-            await issueApi.merge(issue.id, targetIssueId);
-            router.push(ROUTES.issueDetail(workspaceId, issue.projectId, targetIssueId));
-          }, 'Issue merged')
+          runAction(
+            async () => {
+              await issueApi.merge(issue.id, targetIssueId);
+              router.push(ROUTES.issueDetail(workspaceId, issue.projectId, targetIssueId));
+            },
+            'Issue merged',
+            { closeModalOnSuccess: true },
+          )
         }
         okButtonProps={{ disabled: !targetIssueId }}
       >

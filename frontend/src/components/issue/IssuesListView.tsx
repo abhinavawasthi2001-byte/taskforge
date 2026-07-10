@@ -8,6 +8,7 @@ import { messageHelper } from '@/components/ui/messageHelper';
 import { BulkActionsBar } from '@/components/issue/BulkActionsBar';
 import { IssueFilterBar } from '@/components/issue/IssueFilterBar';
 import { IssueListRows } from '@/components/issue/IssueListRows';
+import { IssueQuickViewDrawer } from '@/components/issue/IssueQuickViewDrawer';
 import { IssueTable } from '@/components/issue/IssueTable';
 import { useProjectIssuesRealtime } from '@/hooks/useProjectIssuesRealtime';
 import { useProjectTaxonomy } from '@/hooks/useProjectTaxonomy';
@@ -41,6 +42,7 @@ export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) 
   const [cursor, setCursor] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [preview, setPreview] = useState<{ issueId: string; projectId: string } | null>(null);
 
   const { statusesById, prioritiesById, labelsById, statuses, priorities } = useProjectTaxonomy(
     projectId ?? null,
@@ -139,6 +141,7 @@ export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) 
           labelsById={labelsById}
           selectedIds={projectId ? selectedIds : undefined}
           onSelectedIdsChange={projectId ? setSelectedIds : undefined}
+          onPreview={(issueId, issueProjectId) => setPreview({ issueId, projectId: issueProjectId })}
         />
       ) : (
         <IssueListRows
@@ -150,6 +153,7 @@ export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) 
           compact={viewMode === 'compact'}
           selectedIds={projectId ? selectedIds : undefined}
           onSelectedIdsChange={projectId ? setSelectedIds : undefined}
+          onPreview={(issueId, issueProjectId) => setPreview({ issueId, projectId: issueProjectId })}
         />
       )}
 
@@ -158,6 +162,14 @@ export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) 
           Load more
         </Button>
       )}
+
+      <IssueQuickViewDrawer
+        issueId={preview?.issueId ?? null}
+        workspaceId={workspaceId}
+        projectId={preview?.projectId ?? ''}
+        onClose={() => setPreview(null)}
+        onChanged={load}
+      />
     </div>
   );
 }
