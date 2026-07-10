@@ -9,7 +9,7 @@
  */
 export const THEME_TOKENS = {
   colorPrimary: '#4f46e5',
-  borderRadius: 8,
+  borderRadius: 4,
   cardBorderRadius: 16,
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",

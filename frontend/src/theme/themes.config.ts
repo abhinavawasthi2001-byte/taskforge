@@ -7,6 +7,10 @@ const sharedTokens: ThemeConfig['token'] = {
   colorPrimary: THEME_TOKENS.colorPrimary,
   borderRadius: THEME_TOKENS.borderRadius,
   fontFamily: THEME_TOKENS.fontFamily,
+  // Zeroes the resting/active box-shadow ring Ant Design draws under Buttons
+  // and around focused Input/Select/DatePicker/InputNumber fields alike —
+  // both derive their shadow width from this one seed token.
+  controlOutlineWidth: 0,
 };
 
 export const lightTheme: ThemeConfig = {
