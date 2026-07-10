@@ -33,7 +33,7 @@ export const componentOverrides: ThemeConfig['components'] = {
     borderRadiusLG: THEME_TOKENS.cardBorderRadius,
   },
   Modal: {
-    borderRadiusLG: THEME_TOKENS.cardBorderRadius,
+    borderRadiusLG: THEME_TOKENS.modalBorderRadius,
   },
   Layout: {
     // Header/Sider/Content/Footer backgrounds are styled directly via our

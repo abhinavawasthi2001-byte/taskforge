@@ -12,6 +12,7 @@ export const THEME_TOKENS = {
   colorDanger: '#e64e4e',
   borderRadius: 4,
   cardBorderRadius: 16,
+  modalBorderRadius: 8,
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
 } as const;
