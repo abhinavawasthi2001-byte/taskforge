@@ -3,6 +3,7 @@
 import { Flex } from 'antd';
 import { useEffect, useState } from 'react';
 
+import { ColorPicker } from '@/components/ui/ColorPicker';
 import { FormItem } from '@/components/ui/FormItem';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -112,11 +113,10 @@ export function BoardFormModal({ open, board, loading, onSubmit, onCancel }: Boa
           </div>
         </Flex>
         <FormItem label="Color">
-          <input
-            type="color"
+          <ColorPicker
             value={values.color}
-            onChange={(event) => setValues((v) => ({ ...v, color: event.target.value }))}
-            style={{ width: 60, height: 32, border: 'none', background: 'none', cursor: 'pointer' }}
+            onChange={(color) => setValues((v) => ({ ...v, color: color.toHexString() }))}
+            showText
           />
         </FormItem>
       </Flex>

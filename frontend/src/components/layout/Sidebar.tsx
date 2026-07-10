@@ -32,6 +32,7 @@ import { ProjectSwitcher } from '@/components/project/ProjectSwitcher';
 import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher';
 import { env } from '@/constants/env.constants';
 import { ROUTES } from '@/constants/routes.constants';
+import { useProjectContext } from '@/contexts/ProjectContext';
 import { useSidebar } from '@/contexts/SidebarContext';
 import { useWorkspaceContext } from '@/contexts/WorkspaceContext';
 
@@ -40,15 +41,17 @@ type SidebarMenuItem = Required<MenuProps>['items'][number];
 const NAV_ICON_SIZE = 16;
 
 /**
- * "Projects" is the one primary nav item scoped to the active workspace
- * (Phase 4) — it needs `workspaceId` to build its link, so this is a
- * function instead of a static array like the other nav lists. Falls
- * back to the static placeholder route if no workspace is active yet
- * (first paint, before WorkspaceProvider resolves one).
+ * "Projects"/"Issues" are scoped to the active WORKSPACE (Phase 4/5);
+ * "Boards" (Phase 6) is scoped one level deeper, to the active PROJECT —
+ * there's no workspace-wide boards list, since a board only ever belongs
+ * to one project (see docs/phase-6-boards.md). Falls back to the static
+ * placeholder route whenever the relevant context isn't resolved yet.
  */
-function buildPrimaryNavItems(workspaceId: string | null): SidebarMenuItem[] {
+function buildPrimaryNavItems(workspaceId: string | null, projectId: string | null): SidebarMenuItem[] {
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
   const issuesHref = workspaceId ? ROUTES.workspaceIssues(workspaceId) : ROUTES.ISSUES;
+  const boardsHref =
+    workspaceId && projectId ? ROUTES.projectBoards(workspaceId, projectId) : ROUTES.BOARDS;
 
   return [
     {
@@ -67,9 +70,9 @@ function buildPrimaryNavItems(workspaceId: string | null): SidebarMenuItem[] {
       label: <Link href={projectsHref}>Projects</Link>,
     },
     {
-      key: ROUTES.BOARDS,
+      key: boardsHref,
       icon: <Kanban size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.BOARDS}>Boards</Link>,
+      label: <Link href={boardsHref}>Boards</Link>,
     },
     {
       key: ROUTES.SPRINTS,
@@ -175,7 +178,8 @@ export function Sidebar() {
   const pathname = usePathname();
   const { collapsed, toggleCollapsed } = useSidebar();
   const { currentWorkspace } = useWorkspaceContext();
-  const primaryNavItems = buildPrimaryNavItems(currentWorkspace?.id ?? null);
+  const { currentProject } = useProjectContext();
+  const primaryNavItems = buildPrimaryNavItems(currentWorkspace?.id ?? null, currentProject?.id ?? null);
 
   return (
     <Layout.Sider

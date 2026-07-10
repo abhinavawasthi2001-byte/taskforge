@@ -13,6 +13,7 @@ export {
 } from '@/components/ui/Checkbox';
 export { Radio, RadioGroup, type RadioProps, type RadioGroupProps } from '@/components/ui/Radio';
 export { Switch, type SwitchProps } from '@/components/ui/Switch';
+export { ColorPicker, type ColorPickerProps } from '@/components/ui/ColorPicker';
 export { Modal, confirmModal, type ModalProps } from '@/components/ui/Modal';
 export { Drawer, type DrawerProps } from '@/components/ui/Drawer';
 export { Card, type CardProps } from '@/components/ui/Card';

@@ -3,6 +3,7 @@
 import { Checkbox, Flex, InputNumber } from 'antd';
 import { useEffect, useState } from 'react';
 
+import { ColorPicker } from '@/components/ui/ColorPicker';
 import { FormItem } from '@/components/ui/FormItem';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -105,11 +106,10 @@ export function ColumnFormModal({
           </div>
           <div style={{ flex: 1 }}>
             <FormItem label="Color">
-              <input
-                type="color"
+              <ColorPicker
                 value={values.color}
-                onChange={(event) => setValues((v) => ({ ...v, color: event.target.value }))}
-                style={{ width: 60, height: 32, border: 'none', background: 'none', cursor: 'pointer' }}
+                onChange={(color) => setValues((v) => ({ ...v, color: color.toHexString() }))}
+                showText
               />
             </FormItem>
           </div>
