@@ -99,6 +99,12 @@ body {
   align-items: flex-start;
   gap: 8px;
 }
+/* Subtler hover shadow for `hoverable` antd Cards (WorkspaceCard/ProjectCard) — antd's own
+   default is a heavier multi-layer shadow; `boxShadowCard` isn't a public/overridable component
+   token, so this overrides the rendered class directly instead. */
+.ant-card-hoverable:hover {
+  box-shadow: var(--tf-shadow-sm) !important;
+}
 .tf-mention {
   background: var(--tf-color-primary-soft);
   color: var(--tf-color-primary);

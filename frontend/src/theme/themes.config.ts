@@ -16,7 +16,11 @@ const sharedTokens: ThemeConfig['token'] = {
 
 export const lightTheme: ThemeConfig = {
   algorithm: theme.defaultAlgorithm,
-  token: sharedTokens,
+  // `colorBorder` is set here only, not in `sharedTokens` — it's a fixed
+  // hex, and baking the same light-gray value into dark mode too would
+  // make it nearly invisible against a dark background. Dark mode keeps
+  // Ant Design's own computed dark border instead.
+  token: { ...sharedTokens, colorBorder: THEME_TOKENS.colorBorder },
   components: componentOverrides,
 };
 
