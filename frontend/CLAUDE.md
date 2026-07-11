@@ -25,6 +25,8 @@ Deeper architectural writeups exist in `../docs/`:
   consolidation decisions.
 - `../docs/phase-6-boards.md` — Kanban board model, `dnd-kit` drag-and-drop architecture, LexoRank
   ordering, swimlane/filter/statistics scope decisions.
+- `../docs/phase-7-sprints.md` — sprint planning/dashboard model, burndown/burnup/velocity charts,
+  retrospective/standup UI, release/version management, page/route consolidation decisions.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -189,6 +191,25 @@ architecture and the reasoning behind every other Board scope decision (columns 
 `ProjectStatus`, `BoardIssuePosition` unifying column+backlog ordering, WIP limits warning instead
 of blocking, Calendar/Timeline staying explicit placeholders).
 
+**Sprints, Releases & Versions (Phase 7)**: Sprints are Board-scoped, not Project-scoped — there's
+no project-wide sprint list, only `boards/[boardId]/sprints/`, one level below Boards (mirroring
+Backlog/Dashboard). The Active Sprint Board (`[sprintId]/page.tsx`) reuses `KanbanBoard` AS-IS —
+it fetches the same `useBoard(boardId)` data and filters each column's cards down to
+`card.sprintId === sprintId` before rendering, so drag-and-drop is the exact same component/API
+calls Phase 6 built, just pre-filtered. Sprint Planning (`[sprintId]/planning/page.tsx`) reuses
+`BoardCard`/`BoardCardOverlay` verbatim for its Backlog/This-Sprint columns — no second card type —
+but moves issues via explicit Add/Remove buttons rather than a second `@dnd-kit` drag surface (a
+deliberate, documented scope decision; see `../docs/phase-7-sprints.md`). Burndown/Burnup/Velocity
+(`components/sprint/{Burndown,Burnup,Velocity}Chart.tsx`) are `recharts` line/bar charts styled with
+the same `--tf-color-*` CSS variables `ActivityOverviewChart` already established — no new charting
+library. Releases/Versions are Project-scoped, not Board-scoped: Release List/Details live under
+`projects/[projectId]/releases/`, while Versions are a new "Versions" tab inside the existing
+Project Settings page (`settings/page.tsx`) alongside Labels/Statuses/Priorities — not a page of
+their own, matching how those other per-project taxonomies are already surfaced. The Sidebar's
+"Sprints" nav item (previously a dead `/sprints` placeholder link) now falls back to the same
+Boards-list href Boards itself uses when no board is active; a new "Releases" nav item falls back
+to the Projects list. See `../docs/phase-7-sprints.md` for the full reasoning.
+
 ## Where to look
 
 | Concern                                                              | File(s)                                                                                                                                             |
@@ -243,3 +264,13 @@ of blocking, Calendar/Timeline staying explicit placeholders).
 | Board components (header/toolbar/filters/statistics/forms)          | `src/components/board/*.tsx` (barrel: `index.ts`)                                                                                                     |
 | Board types + swimlane/density enums                                 | `src/types/board.types.ts`                                                                                                                            |
 | Board pages (list/kanban/backlog/dashboard/settings/activity)        | `src/app/(dashboard)/workspaces/[id]/projects/[projectId]/boards/**/page.tsx`                                                                         |
+| All `/api/sprints` calls                                             | `src/services/sprint.service.ts`                                                                                                                     |
+| Sprint TanStack Query hooks + real-time                              | `src/hooks/useSprint{,s,Planning,Dashboard,Burndown,Burnup,Velocity,Goals,Retrospective,Standups,Activity,Realtime}.ts`                               |
+| Sprint components (header/forms/capacity/charts/goals/retro/standup) | `src/components/sprint/*.tsx` (barrel: `index.ts`)                                                                                                    |
+| Sprint types + burndown/burnup/velocity shapes                       | `src/types/sprint.types.ts`                                                                                                                           |
+| Sprint pages (list/board/planning/dashboard/retrospective/standup)   | `src/app/(dashboard)/workspaces/[id]/projects/[projectId]/boards/[boardId]/sprints/**/page.tsx`                                                       |
+| All `/api/releases` calls                                            | `src/services/release.service.ts`                                                                                                                    |
+| Release TanStack Query hooks                                         | `src/hooks/useRelease.ts`, `useReleases.ts`                                                                                                          |
+| Release components + types                                           | `src/components/release/*.tsx` (barrel: `index.ts`), `src/types/release.types.ts`                                                                     |
+| Release pages (list/details)                                         | `src/app/(dashboard)/workspaces/[id]/projects/[projectId]/releases/**/page.tsx`                                                                       |
+| Version CRUD (Project Settings' "Versions" tab)                      | `src/hooks/useProjectVersions.ts`, `src/services/project.service.ts` (`listVersions`/etc.), `settings/page.tsx`'s `VersionsTab`                       |

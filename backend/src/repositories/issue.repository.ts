@@ -192,6 +192,16 @@ export const issueRepository = {
     return IssueModel.countDocuments({ projectId, isArchived: false }).exec();
   },
 
+  /** `Version` has no hard FK to `Issue` (see `version.model.ts`) — its `issueCount` is a free-text match against the legacy `version`/`fixVersion` fields instead. */
+  countByVersionName(projectId: Types.ObjectId | string, name: string): Promise<number> {
+    const regex = new RegExp(`^${escapeRegex(name.trim())}$`, 'i');
+    return IssueModel.countDocuments({
+      projectId,
+      isArchived: false,
+      $or: [{ version: regex }, { fixVersion: regex }],
+    }).exec();
+  },
+
   /** Joins `ProjectStatus` to bucket by category (`done`/`blocked`) — the Issue itself only stores `statusId`, not the category. */
   async getStatsForProject(projectId: Types.ObjectId | string): Promise<IssueStats> {
     const projectObjectId = new Types.ObjectId(projectId);

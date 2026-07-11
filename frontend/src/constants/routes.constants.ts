@@ -76,4 +76,45 @@ export const ROUTES = {
     `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/settings`,
   projectBoardActivity: (workspaceId: string, projectId: string, boardId: string) =>
     `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/activity`,
+  /**
+   * Sprints (Phase 7) are scoped to a BOARD, one level below Boards — the
+   * backend's `Sprint.boardId` is required (Board → Backlog → Sprint), so
+   * unlike Releases/Versions there's no project-wide sprint list; you pick
+   * a board first (exactly like Backlog/Dashboard/Activity above), then
+   * see that board's own sprints.
+   */
+  projectBoardSprints: (workspaceId: string, projectId: string, boardId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/sprints`,
+  projectBoardSprint: (workspaceId: string, projectId: string, boardId: string, sprintId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/sprints/${sprintId}`,
+  projectBoardSprintPlanning: (
+    workspaceId: string,
+    projectId: string,
+    boardId: string,
+    sprintId: string,
+  ) => `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/sprints/${sprintId}/planning`,
+  projectBoardSprintDashboard: (
+    workspaceId: string,
+    projectId: string,
+    boardId: string,
+    sprintId: string,
+  ) => `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/sprints/${sprintId}/dashboard`,
+  projectBoardSprintRetrospective: (
+    workspaceId: string,
+    projectId: string,
+    boardId: string,
+    sprintId: string,
+  ) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/sprints/${sprintId}/retrospective`,
+  projectBoardSprintStandup: (
+    workspaceId: string,
+    projectId: string,
+    boardId: string,
+    sprintId: string,
+  ) => `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/sprints/${sprintId}/standup`,
+  /** Releases/Versions (Phase 7) are project-scoped, not board-scoped — a release ships work from across every board in the project. Versions live inside Project Settings instead of a page of their own (see `settings` page's "Versions" tab). */
+  projectReleases: (workspaceId: string, projectId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/releases`,
+  projectRelease: (workspaceId: string, projectId: string, releaseId: string) =>
+    `/workspaces/${workspaceId}/projects/${projectId}/releases/${releaseId}`,
 } as const;

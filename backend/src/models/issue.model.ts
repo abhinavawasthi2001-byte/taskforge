@@ -15,10 +15,14 @@ import { ISSUE_TYPES, type IssueType } from '@/constants/project.constants';
  * customizes its own workflow, exactly what those Phase 4 models exist
  * for. `epicId` and `parentIssueId` both point at other `Issue` documents
  * (an Epic is just an Issue with `type: 'epic'`, not a separate
- * collection — see docs/phase-5-issues.md). `sprintId` has no `ref`
- * enforcement yet: the `Sprint` collection doesn't exist until Phase 6
- * (Boards & Sprints), but the field is wired through now so Phase 6 can
- * populate it without an Issue schema migration.
+ * collection — see docs/phase-5-issues.md). `sprintId` is a fast
+ * "current sprint" pointer only (kept in sync by `sprint.service.ts`)
+ * — the authoritative, timestamped membership history (when an issue
+ * was added/removed, its story points at commit time) lives in the
+ * separate `SprintIssue` model Phase 7 introduces, exactly the same
+ * "denormalized current-state FK + separate history log" split Phase 6
+ * used for `Issue.statusId` vs `BoardIssuePosition`. See
+ * docs/phase-7-sprints.md.
  */
 export interface IIssue extends Document<Types.ObjectId> {
   workspaceId: Types.ObjectId;
@@ -79,7 +83,7 @@ const issueSchema = new Schema<IIssue>(
     priorityId: { type: Schema.Types.ObjectId, ref: 'ProjectPriority', default: null },
     assigneeId: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },
     reporterId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    sprintId: { type: Schema.Types.ObjectId, default: null, index: true },
+    sprintId: { type: Schema.Types.ObjectId, ref: 'Sprint', default: null, index: true },
     epicId: { type: Schema.Types.ObjectId, ref: 'Issue', default: null, index: true },
     parentIssueId: { type: Schema.Types.ObjectId, ref: 'Issue', default: null, index: true },
     labelIds: { type: [Schema.Types.ObjectId], ref: 'ProjectLabel', default: [] },

@@ -5,6 +5,7 @@ import * as memberController from '@/controllers/projectMember.controller';
 import * as priorityController from '@/controllers/projectPriority.controller';
 import * as projectController from '@/controllers/project.controller';
 import * as statusController from '@/controllers/projectStatus.controller';
+import * as versionController from '@/controllers/version.controller';
 import { authenticate } from '@/middlewares/authenticate.middleware';
 import {
   requireProjectAccess,
@@ -22,6 +23,7 @@ import {
   createProjectPrioritySchema,
   createProjectSchema,
   createProjectStatusSchema,
+  createVersionSchema,
   duplicateProjectSchema,
   listActivityQuerySchema,
   listProjectMembersQuerySchema,
@@ -32,6 +34,7 @@ import {
   updateProjectPrioritySchema,
   updateProjectSchema,
   updateProjectStatusSchema,
+  updateVersionSchema,
 } from '@/validators/project.validators';
 
 const router = Router();
@@ -255,6 +258,33 @@ router.delete(
   requireProjectAccess,
   requireProjectPermission('settings:manage'),
   asyncHandler(priorityController.deletePriority),
+);
+
+// ── Versions (Phase 7) ───────────────────────────────────────────────────
+// Structurally identical to Labels/Priorities above — a per-project "Fix
+// Version"/"Affected Version" taxonomy, gated by the same `settings:manage`
+// permission. See version.model.ts for why this is independent from
+// Release Management's own `sprint:manage`-gated endpoints.
+router.get('/:id/versions', requireProjectAccess, asyncHandler(versionController.listVersions));
+router.post(
+  '/:id/versions',
+  requireProjectAccess,
+  requireProjectPermission('settings:manage'),
+  validateBody(createVersionSchema),
+  asyncHandler(versionController.createVersion),
+);
+router.patch(
+  '/:id/versions/:versionId',
+  requireProjectAccess,
+  requireProjectPermission('settings:manage'),
+  validateBody(updateVersionSchema),
+  asyncHandler(versionController.updateVersion),
+);
+router.delete(
+  '/:id/versions/:versionId',
+  requireProjectAccess,
+  requireProjectPermission('settings:manage'),
+  asyncHandler(versionController.deleteVersion),
 );
 
 export default router;

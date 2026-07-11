@@ -13,7 +13,7 @@ interface BoardHeaderProps {
   board: Board;
   workspaceId: string;
   projectId: string;
-  active: 'board' | 'backlog' | 'dashboard' | 'settings' | 'activity';
+  active: 'board' | 'backlog' | 'sprints' | 'dashboard' | 'settings' | 'activity';
   canManage: boolean;
   onToggleFavorite: () => void;
   onTogglePin: () => void;
@@ -26,6 +26,7 @@ interface BoardHeaderProps {
 const NAV_ITEMS: Array<{ key: BoardHeaderProps['active']; label: string }> = [
   { key: 'board', label: 'Board' },
   { key: 'backlog', label: 'Backlog' },
+  { key: 'sprints', label: 'Sprints' },
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'activity', label: 'Activity' },
   { key: 'settings', label: 'Settings' },
@@ -37,6 +38,8 @@ function navHref(item: BoardHeaderProps['active'], workspaceId: string, projectI
       return ROUTES.projectBoard(workspaceId, projectId, boardId);
     case 'backlog':
       return ROUTES.projectBoardBacklog(workspaceId, projectId, boardId);
+    case 'sprints':
+      return ROUTES.projectBoardSprints(workspaceId, projectId, boardId);
     case 'dashboard':
       return ROUTES.projectBoardDashboard(workspaceId, projectId, boardId);
     case 'settings':

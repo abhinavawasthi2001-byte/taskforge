@@ -27,6 +27,7 @@ import { issueRepository } from '@/repositories/issue.repository';
 import { projectRepository } from '@/repositories/project.repository';
 import { projectStatusRepository } from '@/repositories/projectStatus.repository';
 import { userRepository } from '@/repositories/user.repository';
+import { sprintService } from '@/services/sprint.service';
 import { emitToProject } from '@/socket/socketManager';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
@@ -209,7 +210,15 @@ export const boardService = {
     emitToProject(board.projectId.toString(), 'board:restored', { boardId });
   },
 
-  /** Hard delete, cascading every child collection — same posture as `issue.service.ts#remove`. Issues themselves are untouched; only their placement ON THIS BOARD disappears. */
+  /**
+   * Hard delete, cascading every child collection — same posture as
+   * `issue.service.ts#remove`. Issues themselves are untouched; only their
+   * placement ON THIS BOARD disappears. `sprintService.deleteAllForBoard`
+   * was added in Phase 7 — a deleted (Scrum) board must not leave any of
+   * its sprints, or their goals/retrospective/standups/velocity history,
+   * behind; member issues fall back to the backlog exactly like a single
+   * sprint deletion does.
+   */
   async remove(boardId: string): Promise<void> {
     const board = await requireBoard(boardId);
     await Promise.all([
@@ -217,6 +226,7 @@ export const boardService = {
       boardIssuePositionRepository.deleteAllForBoard(boardId),
       boardFilterRepository.deleteAllForBoard(boardId),
       boardActivityRepository.deleteAllForBoard(boardId),
+      sprintService.deleteAllForBoard(boardId),
     ]);
     await boardRepository.deleteById(boardId);
     emitToProject(board.projectId.toString(), 'board:deleted', { boardId });

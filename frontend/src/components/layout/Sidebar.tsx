@@ -15,6 +15,7 @@ import {
   ListTodo,
   MonitorSmartphone,
   Plug,
+  Rocket,
   Settings,
   SlidersHorizontal,
   User,
@@ -44,14 +45,27 @@ const NAV_ICON_SIZE = 16;
  * "Projects"/"Issues" are scoped to the active WORKSPACE (Phase 4/5);
  * "Boards" (Phase 6) is scoped one level deeper, to the active PROJECT —
  * there's no workspace-wide boards list, since a board only ever belongs
- * to one project (see docs/phase-6-boards.md). Falls back to the static
- * placeholder route whenever the relevant context isn't resolved yet.
+ * to one project (see docs/phase-6-boards.md). Without an active project
+ * this falls back to the Projects list (pick one, then use its own
+ * "Boards" quick-link) rather than the static `/boards` placeholder route,
+ * which has no page behind it and was a dead end from anywhere outside
+ * an already-selected project.
+ *
+ * "Sprints" (Phase 7) is scoped a level deeper still, to a BOARD (a
+ * sprint always belongs to one board — see docs/phase-7-sprints.md), so
+ * with no active project there's nowhere more specific to land than the
+ * SAME Boards fallback: pick a board, then use its own "Sprints" tab.
+ * "Releases" is project-scoped like Boards (not board-scoped), so it
+ * reuses the Projects fallback directly.
  */
 function buildPrimaryNavItems(workspaceId: string | null, projectId: string | null): SidebarMenuItem[] {
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
   const issuesHref = workspaceId ? ROUTES.workspaceIssues(workspaceId) : ROUTES.ISSUES;
   const boardsHref =
-    workspaceId && projectId ? ROUTES.projectBoards(workspaceId, projectId) : ROUTES.BOARDS;
+    workspaceId && projectId ? ROUTES.projectBoards(workspaceId, projectId) : projectsHref;
+  const sprintsHref = boardsHref;
+  const releasesHref =
+    workspaceId && projectId ? ROUTES.projectReleases(workspaceId, projectId) : projectsHref;
 
   return [
     {
@@ -75,9 +89,14 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={boardsHref}>Boards</Link>,
     },
     {
-      key: ROUTES.SPRINTS,
+      key: sprintsHref,
       icon: <Zap size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.SPRINTS}>Sprints</Link>,
+      label: <Link href={sprintsHref}>Sprints</Link>,
+    },
+    {
+      key: releasesHref,
+      icon: <Rocket size={NAV_ICON_SIZE} />,
+      label: <Link href={releasesHref}>Releases</Link>,
     },
     {
       key: ROUTES.REPORTS,

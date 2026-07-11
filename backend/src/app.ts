@@ -23,6 +23,8 @@ import '@/types/workspace.types';
 import '@/types/project.types';
 import '@/types/issue.types';
 import '@/types/board.types';
+import '@/types/sprint.types';
+import '@/types/release.types';
 
 /**
  * Builds and configures the Express application. Kept separate from

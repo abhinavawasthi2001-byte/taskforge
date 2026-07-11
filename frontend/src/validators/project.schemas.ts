@@ -120,3 +120,22 @@ export const updateProjectPrioritySchema = z.object({
   order: z.coerce.number().int().min(0).optional(),
 });
 export type UpdateProjectPriorityFormValues = z.infer<typeof updateProjectPrioritySchema>;
+
+// ── Versions (Phase 7) ───────────────────────────────────────────────────
+
+export const createVersionSchema = z.object({
+  name: z.string().trim().min(1, 'Version name is required').max(50),
+  description: z.string().trim().max(500).optional(),
+  releaseDate: z.string().trim().optional(),
+});
+export type CreateVersionFormValues = z.infer<typeof createVersionSchema>;
+
+export const updateVersionSchema = z.object({
+  name: z.string().trim().min(1).max(50).optional(),
+  description: z.string().trim().max(500).optional(),
+  releaseId: z.string().trim().min(1).nullable().optional(),
+  isReleased: z.boolean().optional(),
+  releaseDate: z.string().trim().nullable().optional(),
+  order: z.coerce.number().int().min(0).optional(),
+});
+export type UpdateVersionFormValues = z.infer<typeof updateVersionSchema>;

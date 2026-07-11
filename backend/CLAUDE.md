@@ -20,6 +20,8 @@ Deeper architectural writeups already exist in `../docs/`:
   activity-vs-history split, endpoint reconciliations.
 - `../docs/phase-6-boards.md` — Kanban board/column/backlog model, LexoRank drag-and-drop
   ordering, board permissions, statistics definitions.
+- `../docs/phase-7-sprints.md` — sprint lifecycle, planning/backlog model, burndown/burnup/
+  velocity derivation, retrospective/standup design, release/version management.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -182,6 +184,31 @@ dedicated board room. See `../docs/phase-6-boards.md` for the full reasoning (in
 necessary, minimal touch to Phase 5's `issue.service.ts#remove` to cascade-delete a deleted issue's
 board positions too).
 
+**Sprints, Releases & Versions (Phase 7)**: still no fourth role system — `sprint:manage` (a
+Phase 4 placeholder) is now enforced for real and gates the full sprint lifecycle
+(create/edit/delete/archive/duplicate/start/complete/reopen/cancel) plus Release/Version
+management; a new, deliberately narrower `sprint:plan` gates only moving issues between the
+backlog and a sprint during planning (granted down to `reporter`, mirroring `board:move_issue`'s
+reasoning). A `Sprint.boardId` is REQUIRED (Board → Backlog → Sprint) — there is no project-wide
+sprint list, only a board's own sprints. `Issue.sprintId` is a fast "current sprint" pointer kept
+in sync by `sprint.service.ts`; the authoritative, timestamped membership history (when an issue
+joined/left, its story points AT THE MOMENT the sprint started) lives in the separate `SprintIssue`
+model — the same "denormalized current-state FK + separate history log" split Phase 6 used for
+`BoardIssuePosition`. `SprintVelocity` is written exactly ONCE, at sprint completion, as a stable
+historical snapshot (recomputing live would give a technically-live but factually wrong historical
+number once source issues change later). Burndown/burnup are reconstructed on read from
+`SprintIssue`'s commit-time snapshot plus `Issue.completedAt` — no separate day-by-day snapshot
+table exists. A DAILY STANDUP's "Auto Generated Summary" is a REAL, computed draft from the
+requesting user's own recent issue activity (`GET /:id/standups/suggest`), never a fabricated or
+LLM-generated summary — this app's established honest-data principle. `Release`/`ReleaseNote`/
+`ReleaseIssue` are project-scoped (not board-scoped — a release ships work across several
+boards/sprints); issues attach via the `ReleaseIssue` join, deliberately NOT by repurposing Phase
+5's free-text `Issue.fixVersion`. `Version` is structurally identical to Phase 4's `ProjectLabel`
+and is nested under `/api/projects/:id/versions` rather than getting its own top-level router. See
+`../docs/phase-7-sprints.md` for the full reasoning, including the necessary, minimal touches to
+Phase 5's `issue.service.ts#remove` (cascade-delete `SprintIssue`/`ReleaseIssue` rows) and Phase 6's
+`board.service.ts#remove` (cascade-delete a deleted board's sprints).
+
 ## Where to look
 
 | Concern                                                            | File(s)                                                                                |
@@ -242,3 +269,12 @@ board positions too).
 | Board CRUD/archive/duplicate/favorite/pin/dashboard/column/drag logic | `src/services/board.service.ts`                                                      |
 | LexoRank fractional-indexing rank strings (card ordering)          | `src/utils/lexorank.util.ts`                                                           |
 | Board DTOs / mapper                                                | `src/interfaces/board.interface.ts`, `src/utils/boardMapper.util.ts`                   |
+| Sprint routes (full endpoint list)                                 | `src/routes/sprint.routes.ts`                                                          |
+| Sprint/goal access guards                                          | `src/middlewares/sprintAccess.middleware.ts`                                           |
+| Sprint lifecycle/planning/dashboard/burndown/burnup/velocity/goals/retrospective/standup logic | `src/services/sprint.service.ts`                                     |
+| Sprint DTOs / mapper                                               | `src/interfaces/sprint.interface.ts`, `src/utils/sprintMapper.util.ts`                 |
+| Release routes (full endpoint list)                                | `src/routes/release.routes.ts`                                                         |
+| Release access guards                                              | `src/middlewares/releaseAccess.middleware.ts`                                          |
+| Release CRUD/notes/attached-issues logic                           | `src/services/release.service.ts`                                                      |
+| Release DTOs / mapper                                              | `src/interfaces/release.interface.ts`, `src/utils/releaseMapper.util.ts`               |
+| Version CRUD logic (nested under `/api/projects/:id/versions`)     | `src/services/version.service.ts`, `src/routes/project.routes.ts`                      |

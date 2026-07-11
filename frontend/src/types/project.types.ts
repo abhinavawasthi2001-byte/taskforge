@@ -17,6 +17,7 @@ export const PROJECT_PERMISSIONS = [
   'board:manage',
   'board:move_issue',
   'sprint:manage',
+  'sprint:plan',
   'issue:create',
   'issue:edit',
   'issue:delete',
@@ -162,6 +163,21 @@ export interface ProjectPriority {
   name: string;
   color: string;
   order: number;
+}
+
+/** Phase 7 — structurally identical to `ProjectLabel`/`ProjectPriority` above, a per-project "Fix Version"/"Affected Version" taxonomy. */
+export interface ProjectVersion {
+  id: string;
+  projectId: string;
+  name: string;
+  description: string;
+  releaseId: string | null;
+  isReleased: boolean;
+  releaseDate: string | null;
+  order: number;
+  issueCount: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ProjectActivity {

@@ -54,10 +54,21 @@
       "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/boards/[boardId]/activity\")",
       "Bash(grep -rn \"BOARDS\\\\|Board\" src/components/layout/Sidebar.tsx)",
       "Bash(grep -rln \"ROUTES.BOARDS\\\\|ROUTES\\\\.projectIssues\" src/components/layout/*.tsx)",
-      "Bash(echo \"EXIT CODE: $?\")"
+      "Bash(echo \"EXIT CODE: $?\")",
+      "Bash(bash -lc 'source ~/.nvm/nvm.sh 2>/dev/null; nvm list 2>&1 | head -20')",
+      "Bash(bash -lc 'source ~/.nvm/nvm.sh; nvm use 20 > /dev/null; node -v; npm run lint 2>&1 | tail -200')",
+      "Bash(bash -lc 'source ~/.nvm/nvm.sh; nvm use 20 > /dev/null; npm run lint 2>&1 | tail -100 && echo \"---TYPECHECK---\" && npm run typecheck 2>&1 | tail -100')",
+      "Bash(find '/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend' -iname *board* -path *types*)",
+      "Bash(find '/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend' -iname *board* -path *service*)",
+      "Bash(find '/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend' -iname *board* -path *hook*)",
+      "Bash(find '/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend' -iname *board* -path *component*)",
+      "Bash(find '/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend' -iname *kanban* -path *component*)",
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/projects/[projectId]/boards/[boardId]/sprints/[sprintId]/planning\" \\\\ *)",
+      "Bash(bash -lc 'source ~/.nvm/nvm.sh; nvm use 20 > /dev/null; echo \"--- typecheck ---\"; npm run typecheck 2>&1 | tail -60; echo \"--- build ---\"; npm run build 2>&1 | tail -60; echo \"--- lint ---\"; npm run lint 2>&1 | tail -60')"
     ],
     "additionalDirectories": [
-      "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues"
+      "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues",
+      "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/boards/[boardId]/sprints/[sprintId]"
     ]
   }
 }

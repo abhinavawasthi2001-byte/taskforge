@@ -21,6 +21,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Popconfirm } from '@/components/ui/Popconfirm';
 import { Select } from '@/components/ui/Select';
 import { Tabs } from '@/components/ui/Tabs';
+import { Tag } from '@/components/ui/Tag';
 import { TextArea } from '@/components/ui/TextArea';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LabelBadge } from '@/components/project/LabelBadge';
@@ -37,6 +38,7 @@ import { useProjectLabels } from '@/hooks/useProjectLabels';
 import { useProjectMembers } from '@/hooks/useProjectMembers';
 import { useProjectPriorities } from '@/hooks/useProjectPriorities';
 import { useProjectStatuses } from '@/hooks/useProjectStatuses';
+import { useProjectVersions } from '@/hooks/useProjectVersions';
 import { projectApi } from '@/services/project.service';
 import {
   ISSUE_TYPES,
@@ -79,7 +81,9 @@ const PERMISSION_LABEL: Record<ProjectPermission, string> = {
   'board:manage': 'Manage boards',
   // Filled in for real in Phase 6 — see docs/phase-6-boards.md.
   'board:move_issue': 'Move issues on boards',
-  'sprint:manage': 'Manage sprints',
+  // Filled in for real in Phase 7 — see docs/phase-7-sprints.md.
+  'sprint:manage': 'Manage sprints, releases & versions',
+  'sprint:plan': 'Move issues between backlog & sprint',
   // Filled in for real in Phase 5 — see docs/phase-5-issues.md.
   'issue:create': 'Create issues',
   'issue:edit': 'Edit issues',
@@ -636,6 +640,99 @@ function PrioritiesTab({ projectId, canManage }: { projectId: string; canManage:
   );
 }
 
+function VersionsTab({ projectId, canManage }: { projectId: string; canManage: boolean }) {
+  const queryClient = useQueryClient();
+  const { data: versions, isLoading } = useProjectVersions(projectId);
+  const [name, setName] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: ['project-versions', projectId] });
+
+  const handleCreate = async () => {
+    if (!name.trim()) {
+      return;
+    }
+    setIsCreating(true);
+    try {
+      await projectApi.createVersion(projectId, { name });
+      setName('');
+      invalidate();
+    } catch (error) {
+      messageHelper.error(getErrorMessage(error));
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleDelete = async (versionId: string) => {
+    setBusyId(versionId);
+    try {
+      await projectApi.deleteVersion(projectId, versionId);
+      invalidate();
+    } catch (error) {
+      messageHelper.error(getErrorMessage(error));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <DashboardCard title="Versions">
+      <Flex vertical gap={16}>
+        <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
+          A per-project list of Fix/Affected versions issues can reference. Independent from Releases
+          — attach a version to a release once it ships.
+        </Typography.Paragraph>
+        {canManage && (
+          <Flex gap={8}>
+            <Input
+              placeholder="Version name (e.g. v1.2.0)"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              style={{ flex: 1 }}
+            />
+            <Button
+              type="primary"
+              icon={<Plus size={14} />}
+              loading={isCreating}
+              onClick={handleCreate}
+            >
+              Add
+            </Button>
+          </Flex>
+        )}
+
+        {isLoading ? (
+          <ChipsSkeleton />
+        ) : versions && versions.length > 0 ? (
+          <Flex gap={8} wrap="wrap">
+            {versions.map((version) => (
+              <Flex key={version.id} align="center" gap={2}>
+                <Tag color={version.isReleased ? 'green' : undefined}>{version.name}</Tag>
+                {canManage && (
+                  <Popconfirm title="Delete this version?" onConfirm={() => handleDelete(version.id)}>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<X size={12} />}
+                      loading={busyId === version.id}
+                      aria-label="Delete version"
+                    />
+                  </Popconfirm>
+                )}
+              </Flex>
+            ))}
+          </Flex>
+        ) : (
+          <EmptyState description="No versions yet" />
+        )}
+      </Flex>
+    </DashboardCard>
+  );
+}
+
 function PlaceholderTab({ title, description }: { title: string; description: string }) {
   return (
     <DashboardCard title={title}>
@@ -845,6 +942,11 @@ export default function ProjectSettingsPage() {
             key: 'priorities',
             label: 'Priorities',
             children: <PrioritiesTab projectId={projectId} canManage={canManage} />,
+          },
+          {
+            key: 'versions',
+            label: 'Versions',
+            children: <VersionsTab projectId={projectId} canManage={canManage} />,
           },
           {
             key: 'automation',

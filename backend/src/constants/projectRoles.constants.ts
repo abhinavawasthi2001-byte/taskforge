@@ -45,6 +45,17 @@ export const DEFAULT_PROJECT_ROLE: ProjectRole = 'developer';
  * itself, so it's granted down to `reporter` (everyone who can create/
  * comment on issues can also triage them on the board) while `board:manage`
  * stays at qa/developer/manager/owner — see docs/phase-6-boards.md.
+ *
+ * `sprint:manage` is filled in for real in Phase 7 (full sprint lifecycle
+ * — create/edit/delete/archive/duplicate/start/complete/reopen/cancel —
+ * plus Release/Version management and configuring a Retrospective).
+ * `sprint:plan` is a NEW, deliberately narrower permission mirroring
+ * `board:move_issue`'s reasoning exactly: moving issues between the
+ * backlog and a sprint during planning is a much lower bar than the
+ * sprint lifecycle actions above, so it's granted down to `reporter`.
+ * Participating in a Retrospective (adding/voting on items) or
+ * submitting a daily Standup entry needs no permission beyond
+ * `project:view` at all — see `docs/phase-7-sprints.md`.
  */
 export const PROJECT_PERMISSIONS = [
   'project:view',
@@ -56,6 +67,7 @@ export const PROJECT_PERMISSIONS = [
   'board:manage',
   'board:move_issue',
   'sprint:manage',
+  'sprint:plan',
   'issue:create',
   'issue:edit',
   'issue:delete',
@@ -79,6 +91,7 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'board:manage',
     'board:move_issue',
     'sprint:manage',
+    'sprint:plan',
     'issue:create',
     'issue:edit',
     'issue:delete',
@@ -93,6 +106,8 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'project:edit',
     'board:manage',
     'board:move_issue',
+    'sprint:manage',
+    'sprint:plan',
     'issue:create',
     'issue:edit',
     'issue:assign',
@@ -105,6 +120,8 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
     'project:view',
     'board:manage',
     'board:move_issue',
+    'sprint:manage',
+    'sprint:plan',
     'issue:create',
     'issue:edit',
     'issue:assign',
@@ -116,6 +133,7 @@ export const PROJECT_ROLE_PERMISSIONS: Record<ProjectRole, readonly ProjectPermi
   reporter: [
     'project:view',
     'board:move_issue',
+    'sprint:plan',
     'issue:create',
     'issue:comment',
     'issue:upload',

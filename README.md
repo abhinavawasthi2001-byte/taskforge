@@ -30,6 +30,9 @@ TaskForge/
 - [Phase 6 — Boards](./docs/phase-6-boards.md) — Kanban boards/columns/backlog, `dnd-kit`
   drag-and-drop architecture, LexoRank card ordering, swimlanes/filters/statistics, and the full
   board folder structure.
+- [Phase 7 — Sprints & Releases](./docs/phase-7-sprints.md) — sprint lifecycle & planning,
+  burndown/burnup/velocity, retrospectives, daily standups, release & version management, and the
+  full sprint/release folder structure.
 
 ## Quick start
 
@@ -89,5 +92,16 @@ ranks for O(1) reordering at scale, a dedicated Backlog page with search and bul
 read-only swimlane grouping (assignee/priority/epic/type/label), saved board filters, a board
 statistics dashboard (active/completed/blocked counts, cycle/lead time, recent activity), and a
 Socket.IO real-time layer reusing Issues' project room. See
-[docs/phase-6-boards.md](./docs/phase-6-boards.md). Phase 7 (Sprints, Agile Planning & Releases)
-begins on top of this foundation.
+[docs/phase-6-boards.md](./docs/phase-6-boards.md).
+
+**Phase 7 — complete.** Sprints, agile planning & release management: full sprint lifecycle
+(create/edit/delete/archive/duplicate/start/complete/reopen/cancel) scoped to a Scrum board, a
+Planning surface moving issues between backlog and sprint with live capacity/overload tracking,
+multiple per-sprint goals, an Active Sprint Board reusing Phase 6's Kanban board filtered to the
+sprint's own issues, a dashboard with progress/burndown/burnup/velocity charts and blocked-issue/
+upcoming-deadline/activity panels, sprint retrospectives (Went Well / Needs Improvement / Action
+Items, voting, optional anonymous mode), daily standups with a real computed "suggest from my
+activity" draft, and project-scoped release management (release CRUD, TipTap release notes,
+attached issues) plus an independent per-project version taxonomy. See
+[docs/phase-7-sprints.md](./docs/phase-7-sprints.md). Phase 8 (Advanced Search, Global Filters,
+Saved Views & Productivity Features) begins on top of this foundation.

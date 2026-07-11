@@ -14,7 +14,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, horizontalListSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { Flex } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { messageHelper } from '@/components/ui/messageHelper';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -77,8 +77,16 @@ export function KanbanBoard({
 }: KanbanBoardProps) {
   const [columns, setColumns] = useState(serverColumns);
   const [activeCard, setActiveCard] = useState<BoardCard | null>(null);
+  const isDraggingRef = useRef(false);
 
-  useEffect(() => setColumns(serverColumns), [serverColumns]);
+  // A background refetch (realtime event, window refocus, even the one our
+  // own drop triggers) can land WHILE a drag is still in progress — resyncing
+  // from the server mid-drag would blow away `handleDragOver`'s in-progress
+  // reorder and make the drag look like it "isn't doing anything." Skipping
+  // the resync until the drag actually ends avoids that race.
+  useEffect(() => {
+    if (!isDraggingRef.current) setColumns(serverColumns);
+  }, [serverColumns]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -111,6 +119,7 @@ export function KanbanBoard({
   }
 
   const handleDragStart = (event: DragStartEvent) => {
+    isDraggingRef.current = true;
     const data = event.active.data.current as { type?: string; card?: BoardCard } | undefined;
     if (data?.type === 'card' && data.card) setActiveCard(data.card);
   };
@@ -127,8 +136,12 @@ export function KanbanBoard({
       | { type?: string; columnId?: string; card?: BoardCard }
       | undefined;
     const fromColumnId = findColumnIdForCard(columns, activeId);
+    // 'column' (the column's own draggable header/wrapper) and 'column-dropzone'
+    // (its card-list container) both carry `columnId` — hovering the column
+    // ANYWHERE while dragging a card should count as targeting it, not just
+    // its inner dropzone specifically (closestCenter can resolve to either).
     const toColumnId =
-      overData?.type === 'column-dropzone'
+      overData?.type === 'column-dropzone' || overData?.type === 'column'
         ? (overData.columnId ?? null)
         : overData?.type === 'card'
           ? findColumnIdForCard(columns, over.id.toString())
@@ -167,9 +180,17 @@ export function KanbanBoard({
     });
   };
 
+  /** Escape (or any other cancelled drag) never fires `onDragEnd` — without this, `isDraggingRef` would stay stuck `true` and the board would never resync from the server again. */
+  const handleDragCancel = () => {
+    setActiveCard(null);
+    isDraggingRef.current = false;
+    setColumns(serverColumns);
+  };
+
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveCard(null);
+    isDraggingRef.current = false;
     if (!over) return;
 
     const activeData = active.data.current as { type?: string; columnId?: string } | undefined;
@@ -226,6 +247,7 @@ export function KanbanBoard({
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
     >
       <SortableContext
         items={columns.map((c) => `column-${c.id}`)}

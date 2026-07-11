@@ -6,6 +6,8 @@ import healthRoutes from '@/routes/health.routes';
 import issueRoutes from '@/routes/issue.routes';
 import projectRoutes from '@/routes/project.routes';
 import projectTemplateRoutes from '@/routes/projectTemplate.routes';
+import releaseRoutes from '@/routes/release.routes';
+import sprintRoutes from '@/routes/sprint.routes';
 import workspaceRoutes from '@/routes/workspace.routes';
 
 /**
@@ -22,5 +24,7 @@ router.use('/projects', projectRoutes);
 router.use('/project-templates', projectTemplateRoutes);
 router.use('/issues', issueRoutes);
 router.use('/boards', boardRoutes);
+router.use('/sprints', sprintRoutes);
+router.use('/releases', releaseRoutes);
 
 export default router;

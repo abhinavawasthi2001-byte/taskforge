@@ -12,6 +12,7 @@ import type {
   ProjectSort,
   ProjectStatusItem,
   ProjectTemplate,
+  ProjectVersion,
 } from '@/types/project.types';
 import type {
   AddProjectMemberFormValues,
@@ -19,12 +20,14 @@ import type {
   CreateProjectLabelFormValues,
   CreateProjectPriorityFormValues,
   CreateProjectStatusFormValues,
+  CreateVersionFormValues,
   DuplicateProjectFormValues,
   UpdateProjectFormValues,
   UpdateProjectLabelFormValues,
   UpdateProjectMemberFormValues,
   UpdateProjectPriorityFormValues,
   UpdateProjectStatusFormValues,
+  UpdateVersionFormValues,
 } from '@/validators/project.schemas';
 
 export interface ListProjectsParams {
@@ -305,6 +308,37 @@ export const projectApi = {
 
   async deletePriority(projectId: string, priorityId: string): Promise<void> {
     await httpClient.delete(`/projects/${projectId}/priorities/${priorityId}`);
+  },
+
+  async listVersions(id: string): Promise<ProjectVersion[]> {
+    const { data } = await httpClient.get<ApiSuccessResponse<{ versions: ProjectVersion[] }>>(
+      `/projects/${id}/versions`,
+    );
+    return data.data!.versions;
+  },
+
+  async createVersion(id: string, values: CreateVersionFormValues): Promise<ProjectVersion> {
+    const { data } = await httpClient.post<ApiSuccessResponse<{ version: ProjectVersion }>>(
+      `/projects/${id}/versions`,
+      values,
+    );
+    return data.data!.version;
+  },
+
+  async updateVersion(
+    projectId: string,
+    versionId: string,
+    values: UpdateVersionFormValues,
+  ): Promise<ProjectVersion> {
+    const { data } = await httpClient.patch<ApiSuccessResponse<{ version: ProjectVersion }>>(
+      `/projects/${projectId}/versions/${versionId}`,
+      values,
+    );
+    return data.data!.version;
+  },
+
+  async deleteVersion(projectId: string, versionId: string): Promise<void> {
+    await httpClient.delete(`/projects/${projectId}/versions/${versionId}`);
   },
 
   async listTemplates(): Promise<ProjectTemplate[]> {

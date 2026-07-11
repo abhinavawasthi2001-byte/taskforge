@@ -175,3 +175,26 @@ export const updateProjectPrioritySchema = z
   .partial()
   .refine((data) => Object.keys(data).length > 0, { message: 'No fields to update' });
 export type UpdateProjectPriorityInput = z.infer<typeof updateProjectPrioritySchema>;
+
+// ── Versions (Phase 7) ───────────────────────────────────────────────────
+// Structurally identical to Labels/Priorities above — see version.model.ts.
+
+export const createVersionSchema = z.object({
+  name: z.string().trim().min(1, 'Version name is required').max(50),
+  description: z.string().trim().max(500).optional(),
+  releaseDate: z.string().trim().optional(),
+});
+export type CreateVersionInput = z.infer<typeof createVersionSchema>;
+
+export const updateVersionSchema = z
+  .object({
+    name: z.string().trim().min(1).max(50),
+    description: z.string().trim().max(500),
+    releaseId: z.string().trim().min(1).nullable(),
+    isReleased: z.boolean(),
+    releaseDate: z.string().trim().nullable(),
+    order: z.coerce.number().int().min(0),
+  })
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, { message: 'No fields to update' });
+export type UpdateVersionInput = z.infer<typeof updateVersionSchema>;

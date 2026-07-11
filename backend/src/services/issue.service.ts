@@ -27,6 +27,8 @@ import { projectMemberRepository } from '@/repositories/projectMember.repository
 import { projectPriorityRepository } from '@/repositories/projectPriority.repository';
 import { projectRepository } from '@/repositories/project.repository';
 import { projectStatusRepository } from '@/repositories/projectStatus.repository';
+import { releaseIssueRepository } from '@/repositories/releaseIssue.repository';
+import { sprintIssueRepository } from '@/repositories/sprintIssue.repository';
 import { userRepository } from '@/repositories/user.repository';
 import { emailService } from '@/services/email.service';
 import { storageService } from '@/services/storage.service';
@@ -614,6 +616,9 @@ export const issueService = {
    * displayed on once the issue itself is gone. See docs/phase-5-issues.md.
    * `boardIssuePositionRepository.deleteAllForIssue` was added in Phase 6 —
    * a deleted issue must not leave a dangling card on any board.
+   * `sprintIssueRepository`/`releaseIssueRepository.deleteAllForIssue` were
+   * added in Phase 7 for the same reason — a deleted issue must not leave
+   * a dangling sprint-membership or release-attachment row either.
    */
   async remove(issueId: string): Promise<void> {
     const issue = await issueRepository.findById(issueId);
@@ -645,6 +650,8 @@ export const issueService = {
       issueActivityRepository.deleteAllForIssue(issueId),
       issueHistoryRepository.deleteAllForIssue(issueId),
       boardIssuePositionRepository.deleteAllForIssue(issueId),
+      sprintIssueRepository.deleteAllForIssue(issueId),
+      releaseIssueRepository.deleteAllForIssue(issueId),
     ]);
     await issueRepository.deleteById(issueId);
 
