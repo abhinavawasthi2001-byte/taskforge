@@ -9,6 +9,7 @@ import {
   ChartColumn,
   FileText,
   GitBranch,
+  History,
   Kanban,
   LayoutDashboard,
   LayoutGrid,
@@ -16,8 +17,10 @@ import {
   MonitorSmartphone,
   Plug,
   Rocket,
+  Search as SearchIcon,
   Settings,
   SlidersHorizontal,
+  Star,
   User,
   Users,
   Zap,
@@ -66,6 +69,10 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
   const sprintsHref = boardsHref;
   const releasesHref =
     workspaceId && projectId ? ROUTES.projectReleases(workspaceId, projectId) : projectsHref;
+  // Search/Favorites/Recent Activity (Phase 8) are workspace-scoped, not project-scoped — same fallback shape as Issues.
+  const searchHref = workspaceId ? ROUTES.workspaceSearch(workspaceId) : ROUTES.WORKSPACES;
+  const favoritesHref = workspaceId ? ROUTES.workspaceFavorites(workspaceId) : ROUTES.WORKSPACES;
+  const recentActivityHref = workspaceId ? ROUTES.workspaceRecentActivity(workspaceId) : ROUTES.WORKSPACES;
 
   return [
     {
@@ -97,6 +104,21 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       key: releasesHref,
       icon: <Rocket size={NAV_ICON_SIZE} />,
       label: <Link href={releasesHref}>Releases</Link>,
+    },
+    {
+      key: searchHref,
+      icon: <SearchIcon size={NAV_ICON_SIZE} />,
+      label: <Link href={searchHref}>Advanced Search</Link>,
+    },
+    {
+      key: favoritesHref,
+      icon: <Star size={NAV_ICON_SIZE} />,
+      label: <Link href={favoritesHref}>Favorites</Link>,
+    },
+    {
+      key: recentActivityHref,
+      icon: <History size={NAV_ICON_SIZE} />,
+      label: <Link href={recentActivityHref}>Recent Activity</Link>,
     },
     {
       key: ROUTES.REPORTS,

@@ -27,6 +27,7 @@ import { useBoardRealtime } from '@/hooks/useBoardRealtime';
 import { useProject } from '@/hooks/useProject';
 import { useProjectMembers } from '@/hooks/useProjectMembers';
 import { useProjectTaxonomy } from '@/hooks/useProjectTaxonomy';
+import { useRecordRecentItem } from '@/hooks/useRecordRecentItem';
 import { boardApi } from '@/services/board.service';
 import { issueApi } from '@/services/issue.service';
 import type { BoardCard, BoardColumnWithCards, BoardFilterCriteria, CardDensityMode, SwimlaneMode } from '@/types/board.types';
@@ -58,6 +59,7 @@ export default function KanbanBoardPage() {
   const { prioritiesById, labelsById, statuses, priorities, labels } = useProjectTaxonomy(projectId);
   const { data: membersPage } = useProjectMembers(projectId, { limit: 100 });
   useBoardRealtime(projectId, boardId);
+  useRecordRecentItem(workspaceId, 'board', boardId);
 
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<BoardViewMode>('kanban');

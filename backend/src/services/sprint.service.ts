@@ -19,9 +19,12 @@ import type { ISprint } from '@/models/sprint.model';
 import type { IUser } from '@/models/user.model';
 import { boardIssuePositionRepository } from '@/repositories/boardIssuePosition.repository';
 import { boardRepository } from '@/repositories/board.repository';
+import { favoriteRepository } from '@/repositories/favorite.repository';
 import { issueChecklistRepository } from '@/repositories/issueChecklist.repository';
 import { issueRepository } from '@/repositories/issue.repository';
+import { pinnedItemRepository } from '@/repositories/pinnedItem.repository';
 import { projectStatusRepository } from '@/repositories/projectStatus.repository';
+import { recentItemRepository } from '@/repositories/recentItem.repository';
 import { sprintActivityRepository } from '@/repositories/sprintActivity.repository';
 import { sprintGoalRepository } from '@/repositories/sprintGoal.repository';
 import { sprintIssueRepository } from '@/repositories/sprintIssue.repository';
@@ -222,7 +225,13 @@ export const sprintService = {
     emitToProject(sprint.projectId.toString(), 'sprint:restored', { sprintId });
   },
 
-  /** Hard delete, cascading every child collection — same posture as `board.service.ts#remove`. Member issues fall back to the backlog (`sprintId: null`), never silently orphaned. */
+  /**
+   * Hard delete, cascading every child collection — same posture as
+   * `board.service.ts#remove`. Member issues fall back to the backlog
+   * (`sprintId: null`), never silently orphaned. `favoriteRepository`/
+   * `pinnedItemRepository`/`recentItemRepository.deleteAllForEntity` were
+   * added in Phase 8 — a sprint can be favorited/pinned/recently-viewed.
+   */
   async remove(sprintId: string): Promise<void> {
     const sprint = await requireSprint(sprintId);
     const memberships = await sprintIssueRepository.listActiveForSprint(sprintId);
@@ -236,6 +245,9 @@ export const sprintService = {
       sprintStandupRepository.deleteAllForBoard([sprintId]),
       sprintActivityRepository.deleteAllForBoard([sprintId]),
       sprintVelocityRepository.deleteBySprintId(sprintId),
+      favoriteRepository.deleteAllForEntity('sprint', sprintId),
+      pinnedItemRepository.deleteAllForEntity('sprint', sprintId),
+      recentItemRepository.deleteAllForEntity('sprint', sprintId),
     ]);
     await sprintRepository.deleteById(sprintId);
     emitToProject(sprint.projectId.toString(), 'sprint:deleted', { sprintId });
@@ -263,6 +275,9 @@ export const sprintService = {
     await Promise.all([
       ...sprintIds.map((id) => sprintIssueRepository.deleteAllForSprint(id)),
       ...sprintIds.map((id) => sprintGoalRepository.deleteAllForSprint(id)),
+      ...sprintIds.map((id) => favoriteRepository.deleteAllForEntity('sprint', id)),
+      ...sprintIds.map((id) => pinnedItemRepository.deleteAllForEntity('sprint', id)),
+      ...sprintIds.map((id) => recentItemRepository.deleteAllForEntity('sprint', id)),
       sprintRetrospectiveRepository.deleteAllForBoard(sprintIds),
       sprintStandupRepository.deleteAllForBoard(sprintIds),
       sprintActivityRepository.deleteAllForBoard(sprintIds),

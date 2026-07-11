@@ -27,6 +27,11 @@ export const sprintRepository = {
     return SprintModel.find(query).sort({ order: -1 }).exec();
   },
 
+  /** Added in Phase 8 — bulk fetch across many projects so `search.service.ts` can resolve `sprint = "..."` / `sprint = Current` query-language tokens in one query instead of one per project. */
+  listForProjects(projectIds: (Types.ObjectId | string)[]): Promise<ISprint[]> {
+    return SprintModel.find({ projectId: { $in: projectIds } }).exec();
+  },
+
   countForBoard(boardId: Types.ObjectId | string): Promise<number> {
     return SprintModel.countDocuments({ boardId, isArchived: false }).exec();
   },

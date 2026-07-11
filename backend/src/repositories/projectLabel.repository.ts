@@ -25,6 +25,11 @@ export const projectLabelRepository = {
     return ProjectLabelModel.find({ projectId }).sort({ name: 1 }).exec();
   },
 
+  /** Added in Phase 8 — see `projectStatusRepository.listForProjects`'s doc comment for why. */
+  listForProjects(projectIds: (Types.ObjectId | string)[]): Promise<IProjectLabel[]> {
+    return ProjectLabelModel.find({ projectId: { $in: projectIds } }).exec();
+  },
+
   updateById(
     id: Types.ObjectId | string,
     update: UpdateQuery<IProjectLabel>,

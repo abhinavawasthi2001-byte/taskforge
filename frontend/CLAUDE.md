@@ -27,6 +27,8 @@ Deeper architectural writeups exist in `../docs/`:
   ordering, swimlane/filter/statistics scope decisions.
 - `../docs/phase-7-sprints.md` — sprint planning/dashboard model, burndown/burnup/velocity charts,
   retrospective/standup UI, release/version management, page/route consolidation decisions.
+- `../docs/phase-8-search-productivity.md` — Command Palette architecture, Query Builder design,
+  saved searches/favorites/pinned items/recent activity, page/route consolidation decisions.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -210,6 +212,23 @@ their own, matching how those other per-project taxonomies are already surfaced.
 Boards-list href Boards itself uses when no board is active; a new "Releases" nav item falls back
 to the Projects list. See `../docs/phase-7-sprints.md` for the full reasoning.
 
+**Advanced Search, Saved Views & Productivity (Phase 8)**: `components/search/CommandPalette.tsx`
+(Cmd/Ctrl+K) replaces Phase 5's issue-only `GlobalIssueSearchModal` (deleted, no other callers) —
+empty-query state shows Pinned/Recently-Viewed/Recent-Searches/Quick-Actions, a 2+ character query
+runs `searchApi.globalSearch` and groups results by entity type, and ONE flat keyboard-navigable row
+list spans both states so arrow keys/Enter behave identically regardless of what's showing.
+`components/search/QueryBuilder.tsx` is a deliberate simplification: a flat AND/OR condition list
+("Basic" mode) that round-trips to/from the full Query Language grammar ("Query Language" mode,
+plain text) — opening a saved query too structurally rich for the flat form (nested parens, `NOT`,
+mixed AND+OR) automatically forces text mode rather than mangling it. `SavedSearch` backs BOTH the
+spec's "Saved Views" and "Saved Searches" — one page (`workspaces/[id]/search`), tabbed, not two
+routes. Favorites/Pinned Items are their own generic mechanism covering Issue/Sprint/SavedSearch
+ONLY — Board/Project keep their pre-existing favorite/pin buttons and pages; the new
+`workspaces/[id]/favorites` page is explicit in its own copy about that split rather than pretending
+to be a single unified store. `useRecordRecentItem` is a fire-and-forget "beacon" hook mounted on
+every entity detail page (Issue/Project/Board/Sprint/Release) for the "Recently Viewed" list at
+`workspaces/[id]/recent`. See `../docs/phase-8-search-productivity.md` for the full reasoning.
+
 ## Where to look
 
 | Concern                                                              | File(s)                                                                                                                                             |
@@ -274,3 +293,9 @@ to the Projects list. See `../docs/phase-7-sprints.md` for the full reasoning.
 | Release components + types                                           | `src/components/release/*.tsx` (barrel: `index.ts`), `src/types/release.types.ts`                                                                     |
 | Release pages (list/details)                                         | `src/app/(dashboard)/workspaces/[id]/projects/[projectId]/releases/**/page.tsx`                                                                       |
 | Version CRUD (Project Settings' "Versions" tab)                      | `src/hooks/useProjectVersions.ts`, `src/services/project.service.ts` (`listVersions`/etc.), `settings/page.tsx`'s `VersionsTab`                       |
+| Command Palette (Cmd/Ctrl+K)                                          | `src/components/search/CommandPalette.tsx`, mounted in `src/layouts/DashboardLayout.tsx`                                                              |
+| Query Builder (Basic ⇄ Query Language modes)                          | `src/components/search/QueryBuilder.tsx`                                                                                                              |
+| All `/api/search` calls + Saved Search/Recent Search/Recent Item/Command History hooks | `src/services/search.service.ts`, `src/hooks/use{SavedSearches,RecentSearches,RecentItems,RecentCommands,RecordRecentItem}.ts` |
+| All `/api/favorites` / `/api/pinned` calls                            | `src/services/favorite.service.ts`, `src/services/pinnedItem.service.ts`, `src/hooks/useFavorites.ts`, `src/hooks/usePinnedItems.ts`                   |
+| Search/Saved-Views/Favorites/Pinned/Recent-Activity pages              | `src/app/(dashboard)/workspaces/[id]/{search,favorites,recent}/page.tsx`                                                                               |
+| Search types + entity-route builder                                   | `src/types/search.types.ts`, `src/utils/buildEntityRoute.util.ts`                                                                                      |

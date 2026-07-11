@@ -63,5 +63,12 @@ const projectSchema = new Schema<IProject>(
 // Key and slug are scoped to a workspace, not globally unique — two different workspaces can each have a "WEB" project.
 projectSchema.index({ workspaceId: 1, key: 1 }, { unique: true });
 projectSchema.index({ workspaceId: 1, slug: 1 }, { unique: true });
+// Added in Phase 8 — substrate for Global Search's project lookup. The
+// current implementation still matches via regex (search.repository.ts),
+// mirroring Issue's own text-index-defined-but-regex-executed precedent
+// (see issue.model.ts's index comment) rather than mixing `$text` for
+// some entities and regex for others; this index is what a future move
+// to `$text` would run against.
+projectSchema.index({ name: 'text', description: 'text' });
 
 export const ProjectModel = model<IProject>('Project', projectSchema);

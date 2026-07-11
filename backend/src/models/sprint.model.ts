@@ -66,5 +66,7 @@ sprintSchema.index(
   { boardId: 1, status: 1 },
   { unique: true, partialFilterExpression: { status: 'active' } },
 );
+// Added in Phase 8 — see project.model.ts's identical comment on why this sits alongside, not instead of, the current regex-based search.
+sprintSchema.index({ name: 'text' });
 
 export const SprintModel = model<ISprint>('Sprint', sprintSchema);

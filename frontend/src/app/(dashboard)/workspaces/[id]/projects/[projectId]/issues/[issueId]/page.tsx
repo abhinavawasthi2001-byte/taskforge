@@ -31,6 +31,7 @@ import { useIssueRealtime } from '@/hooks/useIssueRealtime';
 import { useProject } from '@/hooks/useProject';
 import { useProjectMembers } from '@/hooks/useProjectMembers';
 import { useProjectTaxonomy } from '@/hooks/useProjectTaxonomy';
+import { useRecordRecentItem } from '@/hooks/useRecordRecentItem';
 import { issueApi } from '@/services/issue.service';
 
 export default function IssueDetailPage() {
@@ -50,6 +51,7 @@ export default function IssueDetailPage() {
   const { statuses, priorities, labels } = useProjectTaxonomy(projectId);
   const { data: membersPage } = useProjectMembers(projectId, { limit: 100 });
   const { typingUserIds, setTyping } = useIssueRealtime(issueId);
+  useRecordRecentItem(workspaceId, 'issue', issueId);
 
   useEffect(() => {
     document.title = issue ? `${issue.key} · ${issue.title}` : 'Issue';

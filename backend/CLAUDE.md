@@ -22,6 +22,8 @@ Deeper architectural writeups already exist in `../docs/`:
   ordering, board permissions, statistics definitions.
 - `../docs/phase-7-sprints.md` — sprint lifecycle, planning/backlog model, burndown/burnup/
   velocity derivation, retrospective/standup design, release/version management.
+- `../docs/phase-8-search-productivity.md` — cross-entity search architecture, the Query Language
+  parser/compiler, saved searches/favorites/pinned items/recent history, permission scoping.
 - `../docs/environment-variables.md` — what every env var does.
 
 ## Commands
@@ -209,6 +211,27 @@ and is nested under `/api/projects/:id/versions` rather than getting its own top
 Phase 5's `issue.service.ts#remove` (cascade-delete `SprintIssue`/`ReleaseIssue` rows) and Phase 6's
 `board.service.ts#remove` (cascade-delete a deleted board's sprints).
 
+**Advanced Search, Saved Views & Productivity (Phase 8)**: adds ZERO new permission constants — every
+operation is either an existing entity's own visibility rule (re-applied via
+`services/searchScope.service.ts` instead of a per-request middleware) or inherently personal,
+per-user state that only needs an ownership check. `searchScope.service.ts` replicates
+`projectAccess.middleware.ts#requireProjectAccess`'s exact visibility rule as a query-scope resolver
+— every cross-entity search result is narrowed to visible workspaces/projects BEFORE any regex runs,
+never filtered after. The Query Language (`utils/queryLanguage/`) is tokenizer → parser (AST) →
+compiler, with the compiler kept pure/synchronous/DB-free — all async name resolution
+(`status = "Done"` → status ids) happens in `search.service.ts#buildCompileContext`, scoped to the
+search's own visible projects. `Favorite`/`PinnedItem` are NEW, generic, polymorphic models covering
+only Issue/Sprint/SavedSearch — Board's `favoritedByUserIds` array and Project's
+`ProjectMember.isFavorite` boolean (both pre-existing) are untouched and keep their own dedicated
+endpoints; a combined "My Favorites" page merges both sources client-side. `SavedSearch` backs BOTH
+the spec's "Saved Views" and "Saved Searches" (the same object) and supports only `private`/
+`workspace` visibility — no "Public," since this app is multi-tenant and a cross-tenant saved query
+would leak data with no membership check. See `../docs/phase-8-search-productivity.md` for the full
+reasoning, including why search stays regex-based (new text indexes exist as substrate only, mirroring
+Issue's own already-established, still-regex-executed text index from Phase 5) and the additive-only
+bulk-lookup methods added to `project`/`projectStatus`/`projectPriority`/`projectLabel`/`sprint`/
+`issue`/`workspaceMember` repositories.
+
 ## Where to look
 
 | Concern                                                            | File(s)                                                                                |
@@ -278,3 +301,9 @@ Phase 5's `issue.service.ts#remove` (cascade-delete `SprintIssue`/`ReleaseIssue`
 | Release CRUD/notes/attached-issues logic                           | `src/services/release.service.ts`                                                      |
 | Release DTOs / mapper                                              | `src/interfaces/release.interface.ts`, `src/utils/releaseMapper.util.ts`               |
 | Version CRUD logic (nested under `/api/projects/:id/versions`)     | `src/services/version.service.ts`, `src/routes/project.routes.ts`                      |
+| Search routes (full endpoint list)                                 | `src/routes/search.routes.ts`, `src/routes/favorite.routes.ts`, `src/routes/pinnedItem.routes.ts` |
+| Permission scoping ("what can this user see") for all of search    | `src/services/searchScope.service.ts`                                                 |
+| Query Language tokenizer/parser/compiler                           | `src/utils/queryLanguage/{tokenizer,ast.types,parser,compiler}.util.ts`                |
+| Global search fan-out + Advanced Issue Search execution             | `src/services/search.service.ts`, `src/repositories/search.repository.ts`             |
+| Saved Search / Favorite / Pinned / Recent Item / Command History logic | `src/services/{savedSearch,favorite,pinnedItem,recentItem,recentSearch,commandPalette}.service.ts` |
+| Search DTOs / mapper                                                | `src/interfaces/search.interface.ts`, `src/utils/searchMapper.util.ts`                 |

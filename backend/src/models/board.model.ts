@@ -59,5 +59,7 @@ const boardSchema = new Schema<IBoard>(
 
 // Powers the default "Boards" list for a project (non-archived, newest first).
 boardSchema.index({ projectId: 1, isArchived: 1, _id: -1 });
+// Added in Phase 8 — see project.model.ts's identical comment on why this sits alongside, not instead of, the current regex-based search.
+boardSchema.index({ name: 'text' });
 
 export const BoardModel = model<IBoard>('Board', boardSchema);

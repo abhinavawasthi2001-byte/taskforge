@@ -65,6 +65,12 @@ export const projectRepository = {
     return ProjectModel.findById(id).exec();
   },
 
+  /** Added in Phase 8 — bulk fetch, mirrors `issueRepository.findManyByIds`/`userRepository.findManyByIds`'s own convention for resolving a batch of ids into full docs in one query. */
+  findManyByIds(ids: (Types.ObjectId | string)[]): Promise<IProject[]> {
+    if (ids.length === 0) return Promise.resolve([]);
+    return ProjectModel.find({ _id: { $in: ids } }).exec();
+  },
+
   findByWorkspaceAndKey(
     workspaceId: Types.ObjectId | string,
     key: string,
@@ -77,6 +83,28 @@ export const projectRepository = {
     slug: string,
   ): Promise<IProject | null> {
     return ProjectModel.findOne({ workspaceId, slug: slug.toLowerCase() }).exec();
+  },
+
+  /**
+   * Added in Phase 8 — every project id visible to a user in one
+   * workspace (their explicit memberships plus every `public`/`internal`
+   * project), unpaginated. This is the same OR-visibility rule
+   * `buildFilterQuery`'s `visibleOrMemberOf` branch already encodes for
+   * the paginated Projects List, just returning bare ids for
+   * `search.service.ts` to scope a cross-entity search query with —
+   * search needs the FULL visible set up front, not one page at a time.
+   */
+  async listVisibleProjectIds(
+    workspaceId: Types.ObjectId | string,
+    memberProjectIds: Types.ObjectId[],
+  ): Promise<Types.ObjectId[]> {
+    const rows = await ProjectModel.find({
+      workspaceId,
+      $or: [{ _id: { $in: memberProjectIds } }, { visibility: { $in: ['public', 'internal'] } }],
+    })
+      .select('_id')
+      .exec();
+    return rows.map((row) => row._id);
   },
 
   /**

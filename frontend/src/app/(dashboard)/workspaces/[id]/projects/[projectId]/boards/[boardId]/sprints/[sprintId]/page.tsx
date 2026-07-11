@@ -13,6 +13,7 @@ import { ROUTES } from '@/constants/routes.constants';
 import { useBoard } from '@/hooks/useBoard';
 import { useProject } from '@/hooks/useProject';
 import { useProjectTaxonomy } from '@/hooks/useProjectTaxonomy';
+import { useRecordRecentItem } from '@/hooks/useRecordRecentItem';
 import { useSprint } from '@/hooks/useSprint';
 import { useSprintRealtime } from '@/hooks/useSprintRealtime';
 import { sprintApi } from '@/services/sprint.service';
@@ -39,6 +40,7 @@ export default function ActiveSprintBoardPage() {
   const { data: boardData, isLoading, refetch: refetchBoard } = useBoard(boardId);
   const { prioritiesById, labelsById } = useProjectTaxonomy(projectId);
   useSprintRealtime(projectId, sprintId);
+  useRecordRecentItem(workspaceId, 'sprint', sprintId);
 
   const [previewIssueId, setPreviewIssueId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);

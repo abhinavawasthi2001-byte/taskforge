@@ -24,6 +24,7 @@ import { ROUTES } from '@/constants/routes.constants';
 import { useProjectContext } from '@/contexts/ProjectContext';
 import { useProjectDashboard } from '@/hooks/useProjectDashboard';
 import { useProjectMembers } from '@/hooks/useProjectMembers';
+import { useRecordRecentItem } from '@/hooks/useRecordRecentItem';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { projectApi } from '@/services/project.service';
 import { getErrorMessage } from '@/utils/getErrorMessage.util';
@@ -32,6 +33,7 @@ export default function ProjectDashboardPage() {
   const { id: workspaceId, projectId } = useParams<{ id: string; projectId: string }>();
   const queryClient = useQueryClient();
   const { switchProject } = useProjectContext();
+  useRecordRecentItem(workspaceId, 'project', projectId);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
   const [isTogglingPin, setIsTogglingPin] = useState(false);

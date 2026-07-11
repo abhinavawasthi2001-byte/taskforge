@@ -34,5 +34,7 @@ const releaseSchema = new Schema<IRelease>(
 );
 
 releaseSchema.index({ projectId: 1, status: 1, targetDate: 1 });
+// Added in Phase 8 — see project.model.ts's identical comment on why this sits alongside, not instead of, the current regex-based search.
+releaseSchema.index({ name: 'text', version: 'text' });
 
 export const ReleaseModel = model<IRelease>('Release', releaseSchema);

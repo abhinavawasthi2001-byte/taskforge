@@ -67,4 +67,10 @@ const userSchema = new Schema<IUser>(
   { timestamps: true },
 );
 
+// Added in Phase 8 — see project.model.ts's identical comment on why this
+// sits alongside, not instead of, the current regex-based search. `email`/
+// `username` already have their own field-level indexes above (from the
+// `unique` constraint) which the `$in`-scoped user search also benefits from.
+userSchema.index({ firstName: 'text', lastName: 'text' });
+
 export const UserModel = model<IUser>('User', userSchema);

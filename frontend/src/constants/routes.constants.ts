@@ -117,4 +117,15 @@ export const ROUTES = {
     `/workspaces/${workspaceId}/projects/${projectId}/releases`,
   projectRelease: (workspaceId: string, projectId: string, releaseId: string) =>
     `/workspaces/${workspaceId}/projects/${projectId}/releases/${releaseId}`,
+  /**
+   * Phase 8 — Advanced Search (Query Language + visual Query Builder) and
+   * Saved Views/Searches are ONE page with tabs, not two routes; Pinned
+   * Items are a second tab on the Favorites page for the same reason.
+   * "Quick Actions" from the spec's own page list has no route of its
+   * own — it's the Command Palette's (Cmd/Ctrl+K) built-in section, not
+   * a separate page to navigate to.
+   */
+  workspaceSearch: (workspaceId: string) => `/workspaces/${workspaceId}/search`,
+  workspaceFavorites: (workspaceId: string) => `/workspaces/${workspaceId}/favorites`,
+  workspaceRecentActivity: (workspaceId: string) => `/workspaces/${workspaceId}/recent`,
 } as const;

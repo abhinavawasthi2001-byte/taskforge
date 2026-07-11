@@ -19,6 +19,7 @@ import { IssueTypeBadge } from '@/components/issue/IssueTypeBadge';
 import { ReleaseFormModal, ReleaseStatusBadge } from '@/components/release';
 import { ROUTES } from '@/constants/routes.constants';
 import { useProject } from '@/hooks/useProject';
+import { useRecordRecentItem } from '@/hooks/useRecordRecentItem';
 import { useRelease } from '@/hooks/useRelease';
 import { releaseApi } from '@/services/release.service';
 import { RELEASE_STATUSES, type ReleaseStatus } from '@/types/release.types';
@@ -91,6 +92,7 @@ export default function ReleaseDetailPage() {
   const router = useRouter();
   const { data: project } = useProject(projectId);
   const { data, isLoading, refetch } = useRelease(releaseId);
+  useRecordRecentItem(workspaceId, 'release', releaseId);
   const [previewIssueId, setPreviewIssueId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);

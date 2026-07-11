@@ -27,6 +27,9 @@ import { projectMemberRepository } from '@/repositories/projectMember.repository
 import { projectPriorityRepository } from '@/repositories/projectPriority.repository';
 import { projectRepository } from '@/repositories/project.repository';
 import { projectStatusRepository } from '@/repositories/projectStatus.repository';
+import { favoriteRepository } from '@/repositories/favorite.repository';
+import { pinnedItemRepository } from '@/repositories/pinnedItem.repository';
+import { recentItemRepository } from '@/repositories/recentItem.repository';
 import { releaseIssueRepository } from '@/repositories/releaseIssue.repository';
 import { sprintIssueRepository } from '@/repositories/sprintIssue.repository';
 import { userRepository } from '@/repositories/user.repository';
@@ -619,6 +622,10 @@ export const issueService = {
    * `sprintIssueRepository`/`releaseIssueRepository.deleteAllForIssue` were
    * added in Phase 7 for the same reason — a deleted issue must not leave
    * a dangling sprint-membership or release-attachment row either.
+   * `favoriteRepository`/`pinnedItemRepository`/`recentItemRepository
+   * .deleteAllForEntity` were added in Phase 8 for the same reason again —
+   * an issue can be favorited/pinned/recently-viewed, and none of those
+   * generic rows should survive the issue itself.
    */
   async remove(issueId: string): Promise<void> {
     const issue = await issueRepository.findById(issueId);
@@ -652,6 +659,9 @@ export const issueService = {
       boardIssuePositionRepository.deleteAllForIssue(issueId),
       sprintIssueRepository.deleteAllForIssue(issueId),
       releaseIssueRepository.deleteAllForIssue(issueId),
+      favoriteRepository.deleteAllForEntity('issue', issueId),
+      pinnedItemRepository.deleteAllForEntity('issue', issueId),
+      recentItemRepository.deleteAllForEntity('issue', issueId),
     ]);
     await issueRepository.deleteById(issueId);
 

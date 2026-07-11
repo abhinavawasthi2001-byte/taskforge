@@ -163,6 +163,38 @@ export const issueRepository = {
     return { items: rows.slice(0, limit), nextCursor: null };
   },
 
+  /**
+   * Added in Phase 8 — runs an ALREADY-COMPILED Mongo filter (from the
+   * Query Language compiler, `utils/queryLanguage/compiler.util.ts`)
+   * against Issue, scoped to `projectIds`. A separate path from `list()`
+   * above (Phase 5's fixed-filter-field list) rather than an extension of
+   * it — `list()`'s `ListIssuesFilter` has no way to express OR/NOT or
+   * arbitrary nesting, which a compiled query-language filter needs.
+   * Same sort trade-off `list()` already documents: no `sort` (plain
+   * `ORDER BY`-less query) gets real `_id`-cursor pagination; a custom
+   * `ORDER BY` gets a single bounded window with `nextCursor: null`.
+   */
+  async searchCompiled(
+    projectIds: (Types.ObjectId | string)[],
+    compiledFilter: Record<string, unknown>,
+    sort: Record<string, 1 | -1> | null,
+    cursor: string | undefined,
+    limit: number,
+  ): Promise<CursorPaginationResult<IIssue>> {
+    const scopedQuery = { projectId: { $in: projectIds }, isArchived: false, ...compiledFilter };
+
+    if (!sort) {
+      const rows = await IssueModel.find({ ...scopedQuery, ...buildCursorMatch(cursor) })
+        .sort({ _id: -1 })
+        .limit(limit + 1)
+        .exec();
+      return paginateResults(rows, limit);
+    }
+
+    const rows = await IssueModel.find(scopedQuery).sort(sort).limit(BOUNDED_SORT_FETCH_LIMIT).exec();
+    return { items: rows.slice(0, limit), nextCursor: null };
+  },
+
   updateById(id: Types.ObjectId | string, update: UpdateQuery<IIssue>): Promise<IIssue | null> {
     return IssueModel.findByIdAndUpdate(id, update, { new: true, runValidators: true }).exec();
   },
@@ -190,6 +222,11 @@ export const issueRepository = {
 
   countForProject(projectId: Types.ObjectId | string): Promise<number> {
     return IssueModel.countDocuments({ projectId, isArchived: false }).exec();
+  },
+
+  /** Added in Phase 8 — every Epic (`type: 'epic'`) across a set of projects, so `search.service.ts` can resolve an `epic = "..."` query-language token by title to the matching Epic issue ids in scope. Epics per project are few, so an unbounded fetch within the already-permission-narrowed scope is fine — same reasoning `projectStatusRepository.listForProjects` documents. */
+  listEpicsForProjects(projectIds: (Types.ObjectId | string)[]): Promise<IIssue[]> {
+    return IssueModel.find({ projectId: { $in: projectIds }, type: 'epic', isArchived: false }).exec();
   },
 
   /** `Version` has no hard FK to `Issue` (see `version.model.ts`) — its `issueCount` is a free-text match against the legacy `version`/`fixVersion` fields instead. */

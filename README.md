@@ -33,6 +33,9 @@ TaskForge/
 - [Phase 7 — Sprints & Releases](./docs/phase-7-sprints.md) — sprint lifecycle & planning,
   burndown/burnup/velocity, retrospectives, daily standups, release & version management, and the
   full sprint/release folder structure.
+- [Phase 8 — Search & Productivity](./docs/phase-8-search-productivity.md) — the Command Palette,
+  the Query Language parser/compiler, saved searches/views, favorites, pinned items, recent
+  activity, and the full search folder structure.
 
 ## Quick start
 
@@ -103,5 +106,17 @@ upcoming-deadline/activity panels, sprint retrospectives (Went Well / Needs Impr
 Items, voting, optional anonymous mode), daily standups with a real computed "suggest from my
 activity" draft, and project-scoped release management (release CRUD, TipTap release notes,
 attached issues) plus an independent per-project version taxonomy. See
-[docs/phase-7-sprints.md](./docs/phase-7-sprints.md). Phase 8 (Advanced Search, Global Filters,
-Saved Views & Productivity Features) begins on top of this foundation.
+[docs/phase-7-sprints.md](./docs/phase-7-sprints.md).
+
+**Phase 8 — complete.** Advanced search, global filters & productivity: a Cmd/Ctrl+K Command
+Palette (grouped cross-entity results across workspaces/projects/issues/boards/sprints/releases/
+people/comments, recent searches/items, pinned shortcuts, quick actions, full keyboard navigation),
+a hand-written Query Language parser/compiler (`status = "Done" AND priority = High order by
+updated desc`, with relative dates like `LastWeek` and a `Me`/`Current` shorthand) powering both a
+one-off Advanced Issue Search and reusable Saved Searches/Views (private or shared with a
+workspace), a visual Query Builder for the common flat-AND/OR case, Smart View presets, a generic
+Favorites/Pinned-Items mechanism for issues/sprints/saved searches (alongside Boards/Projects'
+pre-existing favorite/pin buttons), and a Recently-Viewed + Recent-Searches activity page. See
+[docs/phase-8-search-productivity.md](./docs/phase-8-search-productivity.md). Phase 9
+(Notifications, Activity Center, Real-Time Collaboration & Team Communication) begins on top of
+this foundation.

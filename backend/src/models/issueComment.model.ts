@@ -67,5 +67,7 @@ const issueCommentSchema = new Schema<IIssueComment>(
 
 // Powers the issue's comment thread, newest-first.
 issueCommentSchema.index({ issueId: 1, _id: -1 });
+// Added in Phase 8 — see project.model.ts's identical comment on why this sits alongside, not instead of, the current regex-based search.
+issueCommentSchema.index({ bodyText: 'text' });
 
 export const IssueCommentModel = model<IIssueComment>('IssueComment', issueCommentSchema);

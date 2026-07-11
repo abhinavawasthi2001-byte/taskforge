@@ -15,6 +15,11 @@ export const projectPriorityRepository = {
     return ProjectPriorityModel.find({ projectId }).sort({ order: 1 }).exec();
   },
 
+  /** Added in Phase 8 — see `projectStatusRepository.listForProjects`'s doc comment for why. */
+  listForProjects(projectIds: (Types.ObjectId | string)[]): Promise<IProjectPriority[]> {
+    return ProjectPriorityModel.find({ projectId: { $in: projectIds } }).exec();
+  },
+
   updateById(
     id: Types.ObjectId | string,
     update: UpdateQuery<IProjectPriority>,

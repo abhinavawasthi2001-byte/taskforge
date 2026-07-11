@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { GlobalIssueSearchModal } from '@/components/issue/GlobalIssueSearchModal';
+import { CommandPalette } from '@/components/search/CommandPalette';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -19,9 +19,10 @@ interface DashboardLayoutProps {
  * page content, and footer — the top bar starts after the sidebar, it
  * does not span above it.
  *
- * Also owns the app-wide Ctrl/Cmd+K "Global Search" keyboard shortcut
- * (Phase 5) — mounted here rather than per-page since it needs to work
- * from anywhere inside the dashboard shell.
+ * Also owns the app-wide Ctrl/Cmd+K Command Palette keyboard shortcut
+ * (Phase 5's issue-only search, upgraded to Phase 8's cross-entity
+ * `CommandPalette`) — mounted here rather than per-page since it needs to
+ * work from anywhere inside the dashboard shell.
  */
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -49,7 +50,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         </Layout.Content>
         <Footer />
       </Layout>
-      <GlobalIssueSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </Layout>
   );
 }

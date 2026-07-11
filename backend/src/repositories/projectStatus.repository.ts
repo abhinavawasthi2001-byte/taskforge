@@ -15,6 +15,11 @@ export const projectStatusRepository = {
     return ProjectStatusModel.find({ projectId }).sort({ order: 1 }).exec();
   },
 
+  /** Added in Phase 8 — bulk fetch across many projects at once, so `search.service.ts` can resolve a `status = "Done"` query-language token to every matching status id in its scope with one query instead of one per project. */
+  listForProjects(projectIds: (Types.ObjectId | string)[]): Promise<IProjectStatus[]> {
+    return ProjectStatusModel.find({ projectId: { $in: projectIds } }).exec();
+  },
+
   countForProject(projectId: Types.ObjectId | string): Promise<number> {
     return ProjectStatusModel.countDocuments({ projectId }).exec();
   },

@@ -158,6 +158,37 @@ export const workspaceMemberRepository = {
     return paginateResults(rows, options.limit);
   },
 
+  /**
+   * Added in Phase 8 — every active member of one workspace, joined with
+   * their user doc, unpaginated. Used by `search.service.ts` to resolve
+   * `assignee = "Jane Doe"`-style query-language name lookups against
+   * the FULL member list at once (bounded by realistic team size, the
+   * same assumption `listForUser`'s own doc comment already makes for
+   * "workspaces per user").
+   */
+  async listAllForWorkspaceWithUsers(
+    workspaceId: Types.ObjectId | string,
+  ): Promise<WorkspaceMemberWithUser[]> {
+    return WorkspaceMemberModel.aggregate<WorkspaceMemberWithUser>([
+      { $match: { workspaceId: new Types.ObjectId(workspaceId), status: { $ne: 'suspended' } } },
+      { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'user' } },
+      { $unwind: '$user' },
+      {
+        $project: {
+          workspaceId: 1,
+          role: 1,
+          status: 1,
+          'user._id': 1,
+          'user.firstName': 1,
+          'user.lastName': 1,
+          'user.email': 1,
+          'user.username': 1,
+          'user.avatarUrl': 1,
+        },
+      },
+    ]).exec();
+  },
+
   updateById(
     id: Types.ObjectId | string,
     update: UpdateQuery<IWorkspaceMember>,
