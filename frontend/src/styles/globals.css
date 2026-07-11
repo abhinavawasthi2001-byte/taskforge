@@ -105,6 +105,29 @@ body {
 .ant-card-hoverable:hover {
   box-shadow: var(--tf-shadow-sm) !important;
 }
+/* Sidebar's primary nav Menu (the only `mode="inline"` Menu in the app, so this can't leak into
+   Dropdown/other Menu usages) — a left accent bar for the active item. Ant Design's Menu tokens
+   (componentOverrides.config.ts) cover the soft background/text color but have no token for an
+   inline-mode accent bar, so it's added directly here. */
+.ant-menu-inline .ant-menu-item {
+  position: relative;
+}
+.ant-menu-inline .ant-menu-item-selected {
+  font-weight: 600;
+}
+.ant-menu-inline .ant-menu-item-selected::after {
+  content: '';
+  position: absolute;
+  /* `itemMarginInline: 12` (componentOverrides.config.ts) insets every item 12px from the Sider's
+     edge — cancel that here so the bar reaches the sidebar's true left edge, not just the item's
+     own margin box (previously landed 12px short of it). */
+  inset-inline-start: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--tf-color-primary);
+}
 .tf-mention {
   background: var(--tf-color-primary-soft);
   color: var(--tf-color-primary);

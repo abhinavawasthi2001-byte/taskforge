@@ -2,10 +2,11 @@
 
 import { Flex, Slider, Typography } from 'antd';
 import { Trash2, Upload } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 
 import { Button } from '@/components/ui/Button';
+import { FileUpload } from '@/components/ui/FileUpload';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { Modal } from '@/components/ui/Modal';
 import { ProjectAvatar } from '@/components/project/ProjectAvatar';
@@ -23,8 +24,6 @@ interface ProjectIconUploadProps {
 
 /** Same pick → crop (1:1) → upload flow as WorkspaceLogoUpload, targeting the project icon endpoints. */
 export function ProjectIconUpload({ project, onUpdated }: ProjectIconUploadProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -32,18 +31,7 @@ export function ProjectIconUpload({ project, onUpdated }: ProjectIconUploadProps
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-
-    if (!file) {
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      messageHelper.error('Image must be smaller than 2 MB');
-      return;
-    }
-
+  const handleFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       setCrop({ x: 0, y: 0 });
@@ -91,9 +79,14 @@ export function ProjectIconUpload({ project, onUpdated }: ProjectIconUploadProps
 
       <Flex vertical gap={8}>
         <Flex gap={8}>
-          <Button icon={<Upload size={14} />} onClick={() => fileInputRef.current?.click()}>
-            Upload
-          </Button>
+          <FileUpload
+            accept="image/jpeg,image/png,image/webp"
+            maxSizeBytes={MAX_FILE_BYTES}
+            maxSizeLabel="2 MB"
+            onFile={handleFile}
+            buttonIcon={<Upload size={14} />}
+            ariaLabel="Choose project icon"
+          />
           {project.iconUrl && (
             <Button danger icon={<Trash2 size={14} />} loading={isDeleting} onClick={handleDelete}>
               Remove
@@ -104,15 +97,6 @@ export function ProjectIconUpload({ project, onUpdated }: ProjectIconUploadProps
           JPEG, PNG or WebP. Max 2 MB.
         </Typography.Text>
       </Flex>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        style={{ display: 'none' }}
-        onChange={handleFileChange}
-        aria-label="Choose project icon"
-      />
 
       <Modal
         title="Crop project icon"

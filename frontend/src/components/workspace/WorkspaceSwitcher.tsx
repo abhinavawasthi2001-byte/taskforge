@@ -1,11 +1,12 @@
 'use client';
 
-import { Divider, Dropdown, Flex, Skeleton, Typography } from 'antd';
+import { Divider, Flex, Skeleton, Typography } from 'antd';
 import { Check, ChevronDown, Plus, Search, Settings2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { Input } from '@/components/ui/Input';
 import { RoleBadge } from '@/components/workspace/RoleBadge';
 import { WorkspaceAvatar } from '@/components/workspace/WorkspaceAvatar';
@@ -140,7 +141,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
               width: 300,
               background: 'var(--tf-color-bg-surface)',
               border: '1px solid var(--tf-color-border)',
-              borderRadius: 10,
+              borderRadius: 'var(--tf-radius-card)',
               boxShadow: 'var(--tf-shadow-md)',
               padding: 8,
             }}
@@ -222,7 +223,7 @@ export function WorkspaceSwitcher({ collapsed }: WorkspaceSwitcherProps) {
             height: 48,
             padding: '0 12px',
             border: '1px solid var(--tf-color-border)',
-            borderRadius: 10,
+            borderRadius: 'var(--tf-radius-card)',
           }}
         >
           <Flex align="center" gap={8} style={{ minWidth: 0 }}>

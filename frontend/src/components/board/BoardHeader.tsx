@@ -1,10 +1,12 @@
 'use client';
 
-import { Dropdown, Flex, Typography } from 'antd';
+import { Flex, Typography } from 'antd';
 import { Copy, MoreHorizontal, Pin, Star, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { IconButton } from '@/components/ui/IconButton';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { ROUTES } from '@/constants/routes.constants';
 import type { Board } from '@/types/board.types';
@@ -75,8 +77,7 @@ export function BoardHeader({
         </Flex>
         <Flex align="center" gap={4}>
           <Tooltip title={board.isFavorite ? 'Unfavorite' : 'Favorite'}>
-            <Button
-              type="text"
+            <IconButton
               icon={
                 <Star
                   size={16}
@@ -88,8 +89,7 @@ export function BoardHeader({
             />
           </Tooltip>
           <Tooltip title={board.isPinned ? 'Unpin' : 'Pin'}>
-            <Button
-              type="text"
+            <IconButton
               icon={
                 <Pin
                   size={16}
@@ -119,7 +119,7 @@ export function BoardHeader({
                 },
               }}
             >
-              <Button type="text" icon={<MoreHorizontal size={16} />} />
+              <IconButton icon={<MoreHorizontal size={16} />} />
             </Dropdown>
           )}
         </Flex>

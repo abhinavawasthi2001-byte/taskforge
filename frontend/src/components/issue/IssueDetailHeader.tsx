@@ -1,6 +1,6 @@
 'use client';
 
-import { Dropdown, Flex, Typography, type MenuProps } from 'antd';
+import { Flex, Typography, type MenuProps } from 'antd';
 import {
   Archive,
   ArchiveRestore,
@@ -14,7 +14,8 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { IconButton } from '@/components/ui/IconButton';
 import { confirmModal, Modal } from '@/components/ui/Modal';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { Select } from '@/components/ui/Select';
@@ -177,7 +178,7 @@ export function IssueDetailHeader({
 
         {canEdit && !issue.isMerged && (
           <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-            <Button type="text" icon={<MoreHorizontal size={16} />} />
+            <IconButton icon={<MoreHorizontal size={16} />} />
           </Dropdown>
         )}
       </Flex>

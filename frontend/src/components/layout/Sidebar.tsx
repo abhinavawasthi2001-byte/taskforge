@@ -2,26 +2,22 @@
 
 import { Flex, Layout, Menu, Typography, type MenuProps } from 'antd';
 import {
-  Bell,
   Calendar,
   ChevronsLeft,
   ChevronsRight,
   ChartColumn,
   FileText,
-  GitBranch,
   History,
   Kanban,
   LayoutDashboard,
   LayoutGrid,
   ListTodo,
-  MonitorSmartphone,
-  Plug,
   Rocket,
   Search as SearchIcon,
   Settings,
-  SlidersHorizontal,
   Star,
   User,
+  UserCheck,
   Users,
   Zap,
 } from 'lucide-react';
@@ -29,7 +25,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { UserDropdown } from '@/components/auth/UserDropdown';
-import { Badge } from '@/components/ui/Badge';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { ProjectSwitcher } from '@/components/project/ProjectSwitcher';
@@ -42,7 +37,7 @@ import { useWorkspaceContext } from '@/contexts/WorkspaceContext';
 
 type SidebarMenuItem = Required<MenuProps>['items'][number];
 
-const NAV_ICON_SIZE = 16;
+const NAV_ICON_SIZE = 18;
 
 /**
  * "Projects"/"Issues" are scoped to the active WORKSPACE (Phase 4/5);
@@ -62,6 +57,7 @@ const NAV_ICON_SIZE = 16;
  * reuses the Projects fallback directly.
  */
 function buildPrimaryNavItems(workspaceId: string | null, projectId: string | null): SidebarMenuItem[] {
+  const hasProject = Boolean(workspaceId && projectId);
   const projectsHref = workspaceId ? ROUTES.workspaceProjects(workspaceId) : ROUTES.PROJECTS;
   const issuesHref = workspaceId ? ROUTES.workspaceIssues(workspaceId) : ROUTES.ISSUES;
   const boardsHref =
@@ -69,16 +65,28 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
   const sprintsHref = boardsHref;
   const releasesHref =
     workspaceId && projectId ? ROUTES.projectReleases(workspaceId, projectId) : projectsHref;
-  // Search/Favorites/Recent Activity (Phase 8) are workspace-scoped, not project-scoped — same fallback shape as Issues.
+  // Advanced Search (Phase 8) is workspace-scoped, not project-scoped — same fallback shape as Issues.
   const searchHref = workspaceId ? ROUTES.workspaceSearch(workspaceId) : ROUTES.WORKSPACES;
-  const favoritesHref = workspaceId ? ROUTES.workspaceFavorites(workspaceId) : ROUTES.WORKSPACES;
-  const recentActivityHref = workspaceId ? ROUTES.workspaceRecentActivity(workspaceId) : ROUTES.WORKSPACES;
+
+  /**
+   * Boards/Sprints/Releases fall back to a shared URL (Projects' own list,
+   * or — for Sprints, always — Boards' own page) when there's nothing more
+   * specific to link to. antd's Menu highlights EVERY item whose `key`
+   * matches `selectedKeys`, so two items sharing a literal href/key both
+   * lit up simultaneously once you actually land on that shared page (the
+   * bug: Boards+Sprints both showing "active" at once). Suffixing the key
+   * only in fallback mode keeps navigation identical while making sure
+   * only the page's true "owner" item (or none, for Sprints, which never
+   * has an owned page of its own — see the doc comment above) highlights.
+   */
+  const navKey = (href: string, isFallback: boolean, discriminator: string) =>
+    isFallback ? `${href}#${discriminator}` : href;
 
   return [
     {
       key: ROUTES.DASHBOARD,
       icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.DASHBOARD}>Dashboard</Link>,
+      label: <Link href={ROUTES.DASHBOARD}>Overview</Link>,
     },
     {
       key: issuesHref,
@@ -91,17 +99,19 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={projectsHref}>Projects</Link>,
     },
     {
-      key: boardsHref,
+      key: navKey(boardsHref, !hasProject, 'boards'),
       icon: <Kanban size={NAV_ICON_SIZE} />,
       label: <Link href={boardsHref}>Boards</Link>,
     },
     {
-      key: sprintsHref,
+      // Always suffixed, never highlighted on its own — Sprints has no page
+      // of its own at this nav level, it's purely a shortcut onto Boards'.
+      key: navKey(sprintsHref, true, 'sprints'),
       icon: <Zap size={NAV_ICON_SIZE} />,
       label: <Link href={sprintsHref}>Sprints</Link>,
     },
     {
-      key: releasesHref,
+      key: navKey(releasesHref, !hasProject, 'releases'),
       icon: <Rocket size={NAV_ICON_SIZE} />,
       label: <Link href={releasesHref}>Releases</Link>,
     },
@@ -111,24 +121,14 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={searchHref}>Advanced Search</Link>,
     },
     {
-      key: favoritesHref,
-      icon: <Star size={NAV_ICON_SIZE} />,
-      label: <Link href={favoritesHref}>Favorites</Link>,
-    },
-    {
-      key: recentActivityHref,
-      icon: <History size={NAV_ICON_SIZE} />,
-      label: <Link href={recentActivityHref}>Recent Activity</Link>,
+      key: ROUTES.CALENDAR,
+      icon: <Calendar size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.CALENDAR}>Calendar</Link>,
     },
     {
       key: ROUTES.REPORTS,
       icon: <ChartColumn size={NAV_ICON_SIZE} />,
       label: <Link href={ROUTES.REPORTS}>Reports</Link>,
-    },
-    {
-      key: ROUTES.CALENDAR,
-      icon: <Calendar size={NAV_ICON_SIZE} />,
-      label: <Link href={ROUTES.CALENDAR}>Calendar</Link>,
     },
     {
       key: ROUTES.DOCUMENTS,
@@ -143,48 +143,66 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
   ];
 }
 
-const SETTINGS_NAV_ITEMS: SidebarMenuItem[] = [
-  {
-    key: ROUTES.PROFILE,
-    icon: <User size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.PROFILE}>My Profile</Link>,
-  },
-  {
-    key: ROUTES.SESSIONS,
-    icon: <MonitorSmartphone size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.SESSIONS}>Active Devices</Link>,
-  },
-  {
-    key: ROUTES.SETTINGS,
-    icon: <Settings size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.SETTINGS}>Settings</Link>,
-  },
-  {
-    key: ROUTES.INTEGRATIONS,
-    icon: <Plug size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.INTEGRATIONS}>Integrations</Link>,
-  },
-  {
-    key: ROUTES.CUSTOM_FIELDS,
-    icon: <SlidersHorizontal size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.CUSTOM_FIELDS}>Custom Fields</Link>,
-  },
-  {
-    key: ROUTES.WORKFLOWS,
-    icon: <GitBranch size={NAV_ICON_SIZE} />,
-    label: <Link href={ROUTES.WORKFLOWS}>Workflows</Link>,
-  },
-  {
-    key: ROUTES.NOTIFICATIONS,
-    icon: <Bell size={NAV_ICON_SIZE} />,
-    label: (
-      <Flex align="center" justify="space-between">
-        <Link href={ROUTES.NOTIFICATIONS}>Notifications</Link>
-        <Badge count={3} size="small" />
-      </Flex>
-    ),
-  },
-];
+/**
+ * Quick-access shortcuts, not a duplicate of the primary nav's own
+ * "Advanced Search" item — "My Issues"/"Assigned to me" deep-link into the
+ * Issues page pre-filtered (`?filter=`, read by `IssuesListView` via its
+ * `initialFilter` prop) rather than opening on the unfiltered "all" view;
+ * "Starred Issues"/"Recently Viewed" reuse Phase 8's existing
+ * Favorites/Recent Activity pages.
+ */
+function buildFavoritesNavItems(workspaceId: string | null): SidebarMenuItem[] {
+  const issuesHref = workspaceId ? ROUTES.workspaceIssues(workspaceId) : ROUTES.ISSUES;
+  const favoritesHref = workspaceId ? ROUTES.workspaceFavorites(workspaceId) : ROUTES.WORKSPACES;
+  const recentActivityHref = workspaceId ? ROUTES.workspaceRecentActivity(workspaceId) : ROUTES.WORKSPACES;
+
+  return [
+    {
+      key: `${issuesHref}?filter=my_issues`,
+      icon: <User size={NAV_ICON_SIZE} />,
+      label: <Link href={`${issuesHref}?filter=my_issues`}>My Issues</Link>,
+    },
+    {
+      key: `${issuesHref}?filter=assigned_to_me`,
+      icon: <UserCheck size={NAV_ICON_SIZE} />,
+      label: <Link href={`${issuesHref}?filter=assigned_to_me`}>Assigned to me</Link>,
+    },
+    {
+      key: favoritesHref,
+      icon: <Star size={NAV_ICON_SIZE} />,
+      label: <Link href={favoritesHref}>Starred Issues</Link>,
+    },
+    {
+      key: recentActivityHref,
+      icon: <History size={NAV_ICON_SIZE} />,
+      label: <Link href={recentActivityHref}>Recently Viewed</Link>,
+    },
+  ];
+}
+
+/**
+ * Deliberately just these two — "Active Devices" stays reachable via the
+ * bottom `UserDropdown`'s own menu instead of being duplicated here.
+ * Integrations/Custom Fields/Workflows/a plain `/settings` landing page
+ * were dropped rather than kept as dead links — none of them have a page
+ * behind their route yet (see routes.constants.ts's own doc comment).
+ */
+function buildSettingsNavItems(workspaceId: string | null): SidebarMenuItem[] {
+  const workspaceSettingsHref = workspaceId ? ROUTES.workspaceSettings(workspaceId) : ROUTES.WORKSPACES;
+
+  return [
+    {
+      key: ROUTES.PROFILE,
+      icon: <User size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.PROFILE}>My Profile</Link>,
+    },
+    {
+      key: workspaceSettingsHref,
+      icon: <Settings size={NAV_ICON_SIZE} />,
+      label: <Link href={workspaceSettingsHref}>Workspace Settings</Link>,
+    },
+  ];
+}
 
 function SectionLabel({ children, collapsed }: { children: string; collapsed: boolean }) {
   if (collapsed) {
@@ -209,18 +227,22 @@ function SectionLabel({ children, collapsed }: { children: string; collapsed: bo
 }
 
 /**
- * Full-height primary navigation: brand mark at the top, workspace
- * switcher directly beneath it, nav sections, and the user's profile
- * card + collapse control at the bottom. Width and collapsed state come
- * from `useSidebar` so the Navbar's toggle button and this component's
- * own "Collapse" control stay in sync.
+ * Full-height primary navigation: brand mark at the top (its own
+ * white-surface header strip, set off from the sidebar's own slightly
+ * off-white body), workspace switcher directly beneath it, nav sections,
+ * and the user's profile card + collapse control at the bottom. Width and
+ * collapsed state come from `useSidebar` so the Navbar's toggle button and
+ * this component's own "Collapse" control stay in sync.
  */
 export function Sidebar() {
   const pathname = usePathname();
   const { collapsed, toggleCollapsed } = useSidebar();
   const { currentWorkspace } = useWorkspaceContext();
   const { currentProject } = useProjectContext();
-  const primaryNavItems = buildPrimaryNavItems(currentWorkspace?.id ?? null, currentProject?.id ?? null);
+  const workspaceId = currentWorkspace?.id ?? null;
+  const primaryNavItems = buildPrimaryNavItems(workspaceId, currentProject?.id ?? null);
+  const favoritesNavItems = buildFavoritesNavItems(workspaceId);
+  const settingsNavItems = buildSettingsNavItems(workspaceId);
 
   return (
     <Layout.Sider
@@ -229,7 +251,7 @@ export function Sidebar() {
       collapsed={collapsed}
       trigger={null}
       style={{
-        background: 'var(--tf-color-bg-surface)',
+        background: 'var(--tf-color-bg-sidebar)',
         borderRight: '1px solid var(--tf-color-border)',
         transition: `width var(--tf-transition-fast)`,
         height: '100vh',
@@ -242,7 +264,12 @@ export function Sidebar() {
         <Flex
           align="center"
           gap={10}
-          style={{ height: 'var(--tf-navbar-height)', padding: '0 20px', flexShrink: 0 }}
+          style={{
+            height: 'var(--tf-navbar-height)',
+            padding: '0 20px',
+            flexShrink: 0,
+            background: 'var(--tf-color-bg-surface)',
+          }}
         >
           <BrandMark size={32} />
           {!collapsed && (
@@ -264,12 +291,21 @@ export function Sidebar() {
             style={{ border: 'none', background: 'transparent' }}
           />
 
+          <SectionLabel collapsed={collapsed}>Favorites</SectionLabel>
+          <Menu
+            mode="inline"
+            inlineCollapsed={collapsed}
+            selectedKeys={[pathname]}
+            items={favoritesNavItems}
+            style={{ border: 'none', background: 'transparent' }}
+          />
+
           <SectionLabel collapsed={collapsed}>Settings</SectionLabel>
           <Menu
             mode="inline"
             inlineCollapsed={collapsed}
             selectedKeys={[pathname]}
-            items={SETTINGS_NAV_ITEMS}
+            items={settingsNavItems}
             style={{ border: 'none', background: 'transparent' }}
           />
         </div>

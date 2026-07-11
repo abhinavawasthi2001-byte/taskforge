@@ -59,7 +59,7 @@ export function AssignedIssuesCard({ issues }: AssignedIssuesCardProps) {
         </Typography.Link>
       }
     >
-      <Flex vertical gap={18}>
+      <Flex vertical gap={16}>
         {issues.map((issue) => (
           <Flex key={issue.id} vertical gap={6}>
             <Flex align="center" gap={8}>

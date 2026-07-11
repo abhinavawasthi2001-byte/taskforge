@@ -59,7 +59,7 @@ export function WorkspaceStatistics({ statistics }: WorkspaceStatisticsProps) {
                   style={{
                     width: 40,
                     height: 40,
-                    borderRadius: 10,
+                    borderRadius: 'var(--tf-radius-card)',
                     background: soft,
                     color,
                     flexShrink: 0,

@@ -1,10 +1,12 @@
 'use client';
 
-import { Dropdown, Flex, Typography } from 'antd';
+import { Flex, Typography } from 'antd';
 import { Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { IconButton } from '@/components/ui/IconButton';
 import { SprintStatusBadge } from '@/components/sprint/SprintStatusBadge';
 import { ROUTES } from '@/constants/routes.constants';
 import type { Sprint } from '@/types/sprint.types';
@@ -117,7 +119,7 @@ export function SprintHeader({
                 },
               }}
             >
-              <Button type="text" icon={<MoreHorizontal size={16} />} />
+              <IconButton icon={<MoreHorizontal size={16} />} />
             </Dropdown>
           )}
         </Flex>

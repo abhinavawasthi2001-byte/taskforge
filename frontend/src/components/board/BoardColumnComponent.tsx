@@ -3,12 +3,13 @@
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Dropdown, Flex, Typography } from 'antd';
+import { Flex, Typography } from 'antd';
 import { ChevronDown, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconButton } from '@/components/ui/IconButton';
 import { BoardCardComponent } from '@/components/board/BoardCardComponent';
 import { QuickCreateCard } from '@/components/board/QuickCreateCard';
 import type { BoardCard, BoardColumnWithCards, CardDensityMode } from '@/types/board.types';
@@ -86,8 +87,7 @@ export function BoardColumnComponent({
         }}
         {...(canManage ? { ...sortable.attributes, ...sortable.listeners } : {})}
       >
-        <Button
-          type="text"
+        <IconButton
           size="small"
           icon={collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
           onClick={(event) => {
@@ -133,8 +133,7 @@ export function BoardColumnComponent({
                   },
                 }}
               >
-                <Button
-                  type="text"
+                <IconButton
                   size="small"
                   icon={<MoreHorizontal size={14} />}
                   onClick={(event) => event.stopPropagation()}

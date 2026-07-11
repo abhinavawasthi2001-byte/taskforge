@@ -1,6 +1,7 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
+import type { SemanticTone } from '@/utils/badgeTone.util';
 import type { WorkspaceRole } from '@/types/workspace.types';
 
 const ROLE_LABELS: Record<WorkspaceRole, string> = {
@@ -12,12 +13,12 @@ const ROLE_LABELS: Record<WorkspaceRole, string> = {
   guest: 'Guest',
 };
 
-const ROLE_COLORS: Record<WorkspaceRole, string> = {
-  owner: 'gold',
+const ROLE_TONE: Record<WorkspaceRole, SemanticTone> = {
+  owner: 'warning',
   admin: 'purple',
-  project_manager: 'blue',
-  developer: 'green',
-  reporter: 'cyan',
+  project_manager: 'info',
+  developer: 'success',
+  reporter: 'info',
   guest: 'default',
 };
 
@@ -26,5 +27,5 @@ interface RoleBadgeProps {
 }
 
 export function RoleBadge({ role }: RoleBadgeProps) {
-  return <Tag color={ROLE_COLORS[role]}>{ROLE_LABELS[role]}</Tag>;
+  return <SoftPill color={ROLE_TONE[role]}>{ROLE_LABELS[role]}</SoftPill>;
 }

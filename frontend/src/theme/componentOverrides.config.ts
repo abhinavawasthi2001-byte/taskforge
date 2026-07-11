@@ -48,14 +48,17 @@ export const componentOverrides: ThemeConfig['components'] = {
     footerBg: 'transparent',
   },
   Menu: {
-    // Solid filled "pill" for the active nav item, in both themes, instead
-    // of antd's default light-tint + left-border indicator.
-    itemSelectedBg: THEME_TOKENS.colorPrimary,
-    itemSelectedColor: '#ffffff',
+    // Soft tinted background + primary-colored text/icon for the active nav
+    // item, paired with a left accent bar (globals.css — no antd token
+    // covers that in inline mode) — the calmer, enterprise-nav treatment
+    // real product sidebars use, replacing the earlier solid-fill "pill."
+    itemSelectedBg: 'var(--tf-color-primary-soft)',
+    itemSelectedColor: 'var(--tf-color-primary)',
+    itemHoverBg: 'var(--tf-color-bg-surface-hover)',
     itemHoverColor: THEME_TOKENS.colorPrimary,
     itemBorderRadius: THEME_TOKENS.borderRadius,
     itemMarginInline: 12,
-    iconSize: 16,
+    iconSize: 18,
   },
   Form: {
     // Field-to-field spacing is controlled by the `gap` on the Flex/div

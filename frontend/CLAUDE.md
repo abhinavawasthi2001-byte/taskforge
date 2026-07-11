@@ -79,6 +79,27 @@ customization — if a component needs app-wide behavior changes, it happens in 
 at every call site. `messageHelper.ts`/`notificationHelper.ts` are the centralized toast/notification
 APIs (theme-aware, work outside React via `providers/antdApiBridge.ts` — see below).
 
+**Page headers — two sanctioned shapes, pick deliberately, don't invent a third**: every dashboard
+page's header renders through one of these — a page hand-rolling `Typography.Title` as its own
+top-level heading instead is drift, not a legitimate third pattern.
+
+- `components/ui/PageHeader.tsx` — the default for a simple page (title, optional description,
+  optional breadcrumb, a right-aligned actions slot). Used by the majority of `page.tsx` files.
+- `components/board/BoardHeader.tsx` / `components/sprint/SprintHeader.tsx` — for a tab-based
+  detail page (Board's Board/Backlog/Sprints/Dashboard/Activity/Settings tabs; Sprint's own
+  Board/Planning/Dashboard/Retrospective/Standup tabs), each rendering a tabbed sub-nav plus a
+  dropdown actions menu. `PageHeader` deliberately doesn't support tabs or a dropdown menu —
+  retrofitting it to do both would make it worse for its simple, common case — so this is a
+  second, equally sanctioned shape rather than a variant of `PageHeader`.
+- `components/issue/IssueDetailHeader.tsx` — a third shape, for the Issue Detail page only:
+  inline-editable title, type badge, and a dropdown actions menu, but no tab sub-nav (an issue
+  doesn't have Board/Sprint's multiple sub-pages). Same reasoning as the tab-based pair above —
+  purpose-built for what one specific detail page needs, not a generic component other pages
+  should reach for.
+- Legitimately exempt: the 6 standalone auth pages (`AuthLayout` instead), the top-level
+  `/dashboard` page (`WelcomeHeader`), and `app/page.tsx`/`app/unauthorized/page.tsx` (outside the
+  dashboard shell entirely, no page-header concept applies).
+
 **Theming — two systems, kept in sync by convention**:
 
 - Ant Design's own components are themed via `ConfigProvider` in `src/theme/ThemeProvider.tsx`, fed

@@ -1,6 +1,7 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
+import type { SemanticTone } from '@/utils/badgeTone.util';
 import type { SprintStatus } from '@/types/sprint.types';
 
 const STATUS_LABEL: Record<SprintStatus, string> = {
@@ -10,13 +11,13 @@ const STATUS_LABEL: Record<SprintStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-const STATUS_COLOR: Record<SprintStatus, string> = {
+const STATUS_TONE: Record<SprintStatus, SemanticTone> = {
   planning: 'default',
-  active: 'blue',
-  completed: 'green',
-  cancelled: 'red',
+  active: 'info',
+  completed: 'success',
+  cancelled: 'danger',
 };
 
 export function SprintStatusBadge({ status }: { status: SprintStatus }) {
-  return <Tag color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</Tag>;
+  return <SoftPill color={STATUS_TONE[status]}>{STATUS_LABEL[status]}</SoftPill>;
 }

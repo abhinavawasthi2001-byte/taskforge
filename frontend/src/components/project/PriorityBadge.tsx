@@ -1,6 +1,6 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
 import type { ProjectPriority } from '@/types/project.types';
 
 interface PriorityBadgeProps {
@@ -8,5 +8,5 @@ interface PriorityBadgeProps {
 }
 
 export function PriorityBadge({ priority }: PriorityBadgeProps) {
-  return <Tag color={priority.color}>{priority.name}</Tag>;
+  return <SoftPill color={priority.color}>{priority.name}</SoftPill>;
 }

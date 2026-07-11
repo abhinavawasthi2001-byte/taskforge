@@ -1,11 +1,12 @@
 'use client';
 
-import { Flex, Typography, Upload } from 'antd';
-import { Download, FileText, Trash2, UploadCloud } from 'lucide-react';
+import { Flex, Typography } from 'antd';
+import { Download, FileText, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FileUpload } from '@/components/ui/FileUpload';
+import { IconButton } from '@/components/ui/IconButton';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { Popconfirm } from '@/components/ui/Popconfirm';
 import { UserAvatar } from '@/components/issue/UserAvatar';
@@ -37,26 +38,27 @@ export function AttachmentPanel({ issueId }: AttachmentPanelProps) {
     } finally {
       setUploading(false);
     }
-    return false;
   };
 
   return (
     <Flex vertical gap={16}>
-      <Upload.Dragger
+      <FileUpload
+        variant="dragger"
         multiple
-        showUploadList={false}
-        beforeUpload={handleUpload}
-        disabled={uploading}
-        style={{ padding: 16 }}
-      >
-        <UploadCloud size={28} style={{ color: 'var(--tf-color-text-tertiary)' }} />
-        <Typography.Paragraph style={{ marginTop: 8, marginBottom: 0, fontSize: 13 }}>
-          Drag & drop files here, or click to browse
-        </Typography.Paragraph>
-        <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>
-          Images, videos, PDFs, ZIPs, and Office documents up to 25MB
-        </Typography.Text>
-      </Upload.Dragger>
+        maxSizeBytes={25 * 1024 * 1024}
+        maxSizeLabel="25 MB"
+        onFile={handleUpload}
+        uploading={uploading}
+        hint={
+          <>
+            Drag &amp; drop files here, or click to browse
+            <br />
+            <span style={{ fontSize: 11.5, color: 'var(--tf-color-text-secondary)' }}>
+              Images, videos, PDFs, ZIPs, and Office documents up to 25MB
+            </span>
+          </>
+        }
+      />
 
       {(attachments ?? []).length === 0 ? (
         <EmptyState description="No attachments yet" />
@@ -100,9 +102,8 @@ export function AttachmentPanel({ issueId }: AttachmentPanelProps) {
                 </Typography.Text>
               </Flex>
               <Flex gap={4}>
-                <Button
+                <IconButton
                   size="small"
-                  type="text"
                   icon={<Download size={13} />}
                   href={resolveFileUrl(attachment.fileUrl)}
                   target="_blank"
@@ -114,7 +115,7 @@ export function AttachmentPanel({ issueId }: AttachmentPanelProps) {
                     refetch();
                   }}
                 >
-                  <Button size="small" type="text" danger icon={<Trash2 size={13} />} />
+                  <IconButton size="small" danger icon={<Trash2 size={13} />} />
                 </Popconfirm>
               </Flex>
             </Flex>

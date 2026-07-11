@@ -45,7 +45,7 @@ export function SprintSummaryCard({ sprint, onClick }: SprintSummaryCardProps) {
             style={{
               width: 44,
               height: 44,
-              borderRadius: 10,
+              borderRadius: 'var(--tf-radius-card)',
               background: 'var(--tf-color-primary)',
               flexShrink: 0,
             }}

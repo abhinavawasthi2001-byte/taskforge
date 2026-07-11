@@ -43,7 +43,7 @@ export function KpiCard({ metric }: KpiCardProps) {
             style={{
               width: 44,
               height: 44,
-              borderRadius: 10,
+              borderRadius: 'var(--tf-radius-card)',
               background: soft,
               color,
               flexShrink: 0,

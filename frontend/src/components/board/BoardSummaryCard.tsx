@@ -42,7 +42,7 @@ export function BoardSummaryCard({ board, onClick, onToggleFavorite, onTogglePin
           <Flex
             align="center"
             justify="center"
-            style={{ width: 44, height: 44, borderRadius: 10, background: board.color, flexShrink: 0 }}
+            style={{ width: 44, height: 44, borderRadius: 'var(--tf-radius-card)', background: board.color, flexShrink: 0 }}
           >
             <LayoutGrid size={20} color="#ffffff" />
           </Flex>

@@ -22,6 +22,8 @@ interface IssuesListViewProps {
   workspaceId: string;
   /** Omitted for the workspace-wide "Issues" nav page — scopes the list to one project otherwise. */
   projectId?: string;
+  /** Seeds the filter toggle — lets a deep link (e.g. the Sidebar's "My Issues"/"Assigned to me" shortcuts) land pre-filtered instead of always opening on `'all'`. */
+  initialFilter?: IssueListFilter;
 }
 
 /**
@@ -31,10 +33,10 @@ interface IssuesListViewProps {
  * Workspaces List page established, rather than TanStack Query's
  * `useInfiniteQuery`.
  */
-export function IssuesListView({ workspaceId, projectId }: IssuesListViewProps) {
+export function IssuesListView({ workspaceId, projectId, initialFilter }: IssuesListViewProps) {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<IssueListFilter>('all');
+  const [filter, setFilter] = useState<IssueListFilter>(initialFilter ?? 'all');
   const [sort, setSort] = useState<IssueSort>('recent_created');
   const [viewMode, setViewMode] = useState<IssueViewMode>('table');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);

@@ -25,7 +25,11 @@ export { ListRowsSkeleton } from '@/components/ui/ListRowsSkeleton';
 export { ChipsSkeleton } from '@/components/ui/ChipsSkeleton';
 export { PageHeader, type PageHeaderProps } from '@/components/ui/PageHeader';
 export { FormItem, type FormItemProps } from '@/components/ui/FormItem';
-export { DataTable, type DataTableProps } from '@/components/ui/DataTable';
+export {
+  DataTable,
+  type DataTableProps,
+  type DataTableDensity,
+} from '@/components/ui/DataTable';
 export { Badge, type BadgeProps } from '@/components/ui/Badge';
 export { Avatar, type AvatarProps } from '@/components/ui/Avatar';
 export { Breadcrumb, type BreadcrumbProps } from '@/components/ui/Breadcrumb';
@@ -35,6 +39,18 @@ export { Tooltip, type TooltipProps } from '@/components/ui/Tooltip';
 export { Popconfirm, type PopconfirmProps } from '@/components/ui/Popconfirm';
 export { Alert, type AlertProps } from '@/components/ui/Alert';
 export { Tag, type TagProps } from '@/components/ui/Tag';
+export { SoftPill, type SoftPillProps } from '@/components/ui/SoftPill';
+export { IconButton, type IconButtonProps } from '@/components/ui/IconButton';
+export { Dropdown, type DropdownProps } from '@/components/ui/Dropdown';
+export { DatePicker, type DatePickerProps } from '@/components/ui/DatePicker';
+export { Popover, type PopoverProps } from '@/components/ui/Popover';
+export {
+  AvatarGroup,
+  type AvatarGroupProps,
+  type AvatarGroupItem,
+} from '@/components/ui/AvatarGroup';
+export { FileUpload, type FileUploadProps } from '@/components/ui/FileUpload';
+export { ErrorState, type ErrorStateProps } from '@/components/ui/ErrorState';
 export { Progress, type ProgressProps } from '@/components/ui/Progress';
 export { Sparkline, type SparklineProps } from '@/components/ui/Sparkline';
 export { BrandMark } from '@/components/ui/BrandMark';

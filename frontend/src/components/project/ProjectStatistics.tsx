@@ -49,7 +49,7 @@ export function ProjectStatistics({ statistics }: ProjectStatisticsProps) {
                   style={{
                     width: 40,
                     height: 40,
-                    borderRadius: 10,
+                    borderRadius: 'var(--tf-radius-card)',
                     background: soft,
                     color,
                     flexShrink: 0,

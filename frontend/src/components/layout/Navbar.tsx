@@ -1,6 +1,6 @@
 'use client';
 
-import { Dropdown, Flex, Layout, Space, Typography, type MenuProps } from 'antd';
+import { Flex, Layout, Space, Typography, type MenuProps } from 'antd';
 import {
   Bell,
   ChevronDown,
@@ -16,6 +16,8 @@ import type { ReactNode } from 'react';
 import { UserDropdown } from '@/components/auth/UserDropdown';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { useSidebar } from '@/contexts/SidebarContext';
@@ -87,12 +89,7 @@ export function Navbar() {
     >
       <Flex align="center" justify="space-between" gap={16} style={{ height: '100%' }}>
         <Flex align="center" gap={16} style={{ flex: 1, minWidth: 0 }}>
-          <Button
-            type="text"
-            icon={<MenuIcon size={18} />}
-            onClick={toggleCollapsed}
-            aria-label="Toggle sidebar"
-          />
+          <IconButton icon={<MenuIcon size={18} />} onClick={toggleCollapsed} aria-label="Toggle sidebar" />
 
           <Input
             prefix={<Search size={16} style={{ color: 'var(--tf-color-text-tertiary)' }} />}
@@ -113,11 +110,11 @@ export function Navbar() {
             trigger={['click']}
             placement="bottomRight"
           >
-            <Button type="text" aria-label="Notifications">
+            <IconButton aria-label="Notifications">
               <Badge count={3} size="small">
                 <Bell size={18} />
               </Badge>
-            </Button>
+            </IconButton>
           </Dropdown>
 
           <Dropdown
@@ -129,9 +126,7 @@ export function Navbar() {
             trigger={['click']}
             placement="bottomRight"
           >
-            <Button type="text" aria-label="Change theme">
-              {THEME_ICON[mode]}
-            </Button>
+            <IconButton aria-label="Change theme">{THEME_ICON[mode]}</IconButton>
           </Dropdown>
 
           <Space.Compact>
@@ -148,7 +143,7 @@ export function Navbar() {
               menu={{ items: NEW_MENU_ITEMS, onClick: handleNewMenuClick }}
               trigger={['click']}
             >
-              <Button
+              <IconButton
                 type="primary"
                 icon={<ChevronDown size={16} />}
                 aria-label="More create options"

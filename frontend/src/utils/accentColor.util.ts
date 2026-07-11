@@ -1,4 +1,5 @@
 import type { AccentColor } from '@/types/dashboard.types';
+import { getBadgeTone } from '@/utils/badgeTone.util';
 
 export interface AccentColorTokens {
   /** Solid accent color — icon glyphs, dots, trend text. */
@@ -7,15 +8,16 @@ export interface AccentColorTokens {
   soft: string;
 }
 
-const ACCENT_COLOR_MAP: Record<AccentColor, AccentColorTokens> = {
-  primary: { color: 'var(--tf-color-primary)', soft: 'var(--tf-color-primary-soft)' },
-  info: { color: 'var(--tf-color-info)', soft: 'var(--tf-color-info-soft)' },
-  success: { color: 'var(--tf-color-success)', soft: 'var(--tf-color-success-soft)' },
-  danger: { color: 'var(--tf-color-danger)', soft: 'var(--tf-color-danger-soft)' },
-  warning: { color: 'var(--tf-color-warning)', soft: 'var(--tf-color-warning-soft)' },
-  purple: { color: 'var(--tf-color-purple)', soft: 'var(--tf-color-purple-soft)' },
-};
-
+/**
+ * Thin adapter over `badgeTone.util.ts#getBadgeTone` — `AccentColor` is
+ * exactly `SemanticTone` minus `'default'`, and `{color, soft}` here maps
+ * 1:1 onto `{text, background}` there. Kept as its own function (rather
+ * than inlining `getBadgeTone` at every dashboard-card call site) only
+ * because `{color, soft}` is the established prop shape 6 dashboard
+ * components already destructure; the actual tone values now come from
+ * ONE place instead of two independently-maintained semantic color maps.
+ */
 export function getAccentColorTokens(accent: AccentColor): AccentColorTokens {
-  return ACCENT_COLOR_MAP[accent];
+  const tone = getBadgeTone(accent);
+  return { color: tone.text, soft: tone.background };
 }

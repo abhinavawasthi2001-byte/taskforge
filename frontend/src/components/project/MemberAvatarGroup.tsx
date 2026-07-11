@@ -1,9 +1,8 @@
 'use client';
 
-import { Avatar as AntAvatar, Tooltip } from 'antd';
-
+import { AvatarGroup } from '@/components/ui/AvatarGroup';
 import type { ProjectMemberUserSummary } from '@/types/project.types';
-import { resolveAvatarUrl } from '@/utils/resolveAvatarUrl.util';
+import { DICEBEAR_FALLBACK_BORDER, resolveAvatarSrc } from '@/utils/dicebearAvatar.util';
 
 interface MemberAvatarGroupProps {
   users: ProjectMemberUserSummary[];
@@ -14,17 +13,21 @@ interface MemberAvatarGroupProps {
 /** Overlapping avatar stack for a project's members — used on cards/headers where full rows don't fit. */
 export function MemberAvatarGroup({ users, max = 4, size = 28 }: MemberAvatarGroupProps) {
   return (
-    <AntAvatar.Group max={{ count: max, style: { color: 'var(--tf-color-primary)' } }} size={size}>
-      {users.map((user) => (
-        <Tooltip key={user.id} title={`${user.firstName} ${user.lastName}`}>
-          <AntAvatar
-            src={resolveAvatarUrl(user.avatarUrl)}
-            style={{ backgroundColor: 'var(--tf-color-primary)' }}
-          >
-            {`${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase()}
-          </AntAvatar>
-        </Tooltip>
-      ))}
-    </AntAvatar.Group>
+    <AvatarGroup
+      max={max}
+      size={size}
+      items={users.map((user) => {
+        const { src, isFallback } = resolveAvatarSrc(
+          user.avatarUrl,
+          `${user.firstName} ${user.lastName}`,
+          'initials',
+        );
+        return {
+          key: user.id,
+          tooltip: `${user.firstName} ${user.lastName}`,
+          avatar: { src, style: isFallback ? { border: DICEBEAR_FALLBACK_BORDER } : undefined },
+        };
+      })}
+    />
   );
 }

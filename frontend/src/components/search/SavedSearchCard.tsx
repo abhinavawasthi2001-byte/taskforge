@@ -1,9 +1,10 @@
 'use client';
 
-import { Dropdown, Flex, Typography } from 'antd';
+import { Flex, Typography } from 'antd';
 import { Copy, MoreHorizontal, Pin, Star, Trash2 } from 'lucide-react';
 
 import { Card } from '@/components/ui/Card';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { Tag } from '@/components/ui/Tag';
 import type { SavedSearch } from '@/types/search.types';
 

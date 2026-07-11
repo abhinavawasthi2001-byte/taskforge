@@ -1,6 +1,6 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
 import type { MemberStatus } from '@/types/workspace.types';
 
 interface MemberStatusBadgeProps {
@@ -9,8 +9,8 @@ interface MemberStatusBadgeProps {
 
 export function MemberStatusBadge({ status }: MemberStatusBadgeProps) {
   return (
-    <Tag color={status === 'active' ? 'success' : 'error'}>
+    <SoftPill color={status === 'active' ? 'success' : 'danger'}>
       {status === 'active' ? 'Active' : 'Suspended'}
-    </Tag>
+    </SoftPill>
   );
 }

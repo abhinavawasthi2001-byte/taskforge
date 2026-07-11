@@ -1,8 +1,9 @@
 'use client';
 
-import { DatePicker, Flex, InputNumber, Typography } from 'antd';
+import { Flex, InputNumber, Typography } from 'antd';
 import dayjs from 'dayjs';
 
+import { DatePicker } from '@/components/ui/DatePicker';
 import { MultiSelect } from '@/components/ui/MultiSelect';
 import { Select } from '@/components/ui/Select';
 import { UserAvatar } from '@/components/issue/UserAvatar';

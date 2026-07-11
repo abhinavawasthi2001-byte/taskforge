@@ -75,7 +75,14 @@
       "Bash(bash -lc 'source ~/.nvm/nvm.sh; nvm use 20 > /dev/null; npm run typecheck 2>&1 | tail -200')",
       "Bash(bash -lc 'source ~/.nvm/nvm.sh; nvm use 20 > /dev/null; echo \"--- build ---\"; npm run build 2>&1 | tail -100; echo \"--- lint ---\"; npm run lint 2>&1 | tail -150')",
       "Bash(bash -lc 'source ~/.nvm/nvm.sh; nvm use 20 > /dev/null; npm run typecheck 2>&1 | tail -100')",
-      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/search\" \\\\ *)"
+      "Bash(mkdir -p \"/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/\\(dashboard\\)/workspaces/[id]/search\" \\\\ *)",
+      "Bash(grep -oE \"[0-9.]+$\")",
+      "Bash(node -e \"console.log\\(Object.keys\\(require\\('next/font/google'\\)\\).filter\\(k=>/geist/i.test\\(k\\)\\)\\)\")",
+      "Bash(node -e ' *)",
+      "Bash(xargs ls)",
+      "Bash(sed -i '' 's/gap={10}/gap={8}/g' components/auth/ProfileCard.tsx components/dashboard/UpcomingDeadlinesCard.tsx components/dashboard/SprintProgressCard.tsx components/project/ProjectTemplateCard.tsx components/workspace/MemberCard.tsx components/project/ProjectMemberCard.tsx)",
+      "Bash(sed -i '' 's/gap={14}/gap={12}/g' components/auth/SessionCard.tsx)",
+      "Bash(sed -i '' 's/gap={18}/gap={16}/g' components/dashboard/AssignedIssuesCard.tsx)"
     ],
     "additionalDirectories": [
       "/Users/codeclouds-abhinav/Desktop/ai projects/TaskForge/frontend/src/app/(dashboard)/workspaces/[id]/projects/[projectId]/issues",

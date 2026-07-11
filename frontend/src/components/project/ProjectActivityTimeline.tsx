@@ -6,8 +6,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { ProjectActivity } from '@/types/project.types';
 import { describeProjectActivity } from '@/utils/describeProjectActivity.util';
+import { DICEBEAR_FALLBACK_BORDER, resolveAvatarSrc } from '@/utils/dicebearAvatar.util';
 import { formatRelativeTime } from '@/utils/formatRelativeTime.util';
-import { resolveAvatarUrl } from '@/utils/resolveAvatarUrl.util';
 
 interface ProjectActivityTimelineProps {
   activity: ProjectActivity[];
@@ -22,18 +22,23 @@ export function ProjectActivityTimeline({ activity }: ProjectActivityTimelinePro
   return (
     <Flex vertical gap={20}>
       {activity.map((item) => {
-        const initials = item.actor
-          ? `${item.actor.firstName[0] ?? ''}${item.actor.lastName[0] ?? ''}`.toUpperCase()
-          : '?';
+        const avatar = item.actor
+          ? resolveAvatarSrc(item.actor.avatarUrl, `${item.actor.firstName} ${item.actor.lastName}`, 'initials')
+          : null;
 
         return (
           <Flex key={item.id} gap={12} align="flex-start">
             <Avatar
               size={32}
-              src={item.actor ? resolveAvatarUrl(item.actor.avatarUrl) : undefined}
-              style={{ backgroundColor: 'var(--tf-color-primary)', flexShrink: 0 }}
+              src={avatar?.src}
+              style={{
+                backgroundColor: item.actor ? undefined : 'var(--tf-color-bg-subtle)',
+                color: item.actor ? undefined : 'var(--tf-color-text-tertiary)',
+                border: avatar?.isFallback ? DICEBEAR_FALLBACK_BORDER : undefined,
+                flexShrink: 0,
+              }}
             >
-              {initials}
+              {item.actor ? undefined : '?'}
             </Avatar>
             <Typography.Text style={{ fontSize: 13.5, flex: 1 }}>
               <Typography.Text strong>

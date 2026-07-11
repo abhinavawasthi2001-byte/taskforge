@@ -160,6 +160,7 @@ export default function WorkspaceInvitationsPage() {
       </Flex>
 
       <DataTable<WorkspaceInvitation>
+        storageKey="workspace-invitations-table"
         rowKey="id"
         loading={isLoading}
         dataSource={items}

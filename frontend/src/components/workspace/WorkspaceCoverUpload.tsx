@@ -2,10 +2,11 @@
 
 import { Flex, Typography } from 'antd';
 import { ImageOff, Upload } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 
 import { Button } from '@/components/ui/Button';
+import { FileUpload } from '@/components/ui/FileUpload';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { Modal } from '@/components/ui/Modal';
 import { workspaceApi } from '@/services/workspace.service';
@@ -25,8 +26,6 @@ interface WorkspaceCoverUploadProps {
 
 /** Banner-shaped counterpart to `WorkspaceLogoUpload` — wide (4:1) crop instead of square. */
 export function WorkspaceCoverUpload({ workspace, onUpdated }: WorkspaceCoverUploadProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -34,18 +33,7 @@ export function WorkspaceCoverUpload({ workspace, onUpdated }: WorkspaceCoverUpl
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-
-    if (!file) {
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      messageHelper.error('Image must be smaller than 5 MB');
-      return;
-    }
-
+  const handleFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       setCrop({ x: 0, y: 0 });
@@ -108,9 +96,15 @@ export function WorkspaceCoverUpload({ workspace, onUpdated }: WorkspaceCoverUpl
       </div>
 
       <Flex gap={8}>
-        <Button icon={<Upload size={14} />} onClick={() => fileInputRef.current?.click()}>
-          Upload cover
-        </Button>
+        <FileUpload
+          accept="image/jpeg,image/png,image/webp"
+          maxSizeBytes={MAX_FILE_BYTES}
+          maxSizeLabel="5 MB"
+          onFile={handleFile}
+          buttonIcon={<Upload size={14} />}
+          buttonLabel="Upload cover"
+          ariaLabel="Choose workspace cover image"
+        />
         {workspace.coverImageUrl && (
           <Button loading={isDeleting} onClick={handleDelete}>
             Remove
@@ -120,15 +114,6 @@ export function WorkspaceCoverUpload({ workspace, onUpdated }: WorkspaceCoverUpl
       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
         JPEG, PNG or WebP. Max 5 MB. Recommended 1200×300.
       </Typography.Text>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        style={{ display: 'none' }}
-        onChange={handleFileChange}
-        aria-label="Choose workspace cover image"
-      />
 
       <Modal
         title="Crop cover image"

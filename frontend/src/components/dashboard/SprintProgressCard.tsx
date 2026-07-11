@@ -27,7 +27,7 @@ export function SprintProgressCard({ sprint }: SprintProgressCardProps) {
     <DashboardCard title="Sprint Progress">
       <Flex vertical gap={20}>
         <Flex align="center" justify="space-between" wrap="wrap" gap={12}>
-          <Flex align="center" gap={10}>
+          <Flex align="center" gap={8}>
             <Typography.Text strong style={{ fontSize: 15 }}>
               {sprint.name}
             </Typography.Text>

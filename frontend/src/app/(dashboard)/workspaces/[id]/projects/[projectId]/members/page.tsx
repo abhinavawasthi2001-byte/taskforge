@@ -181,6 +181,7 @@ export default function ProjectMembersPage() {
       </Flex>
 
       <DataTable<ProjectMember>
+        storageKey="project-members-table"
         rowKey="id"
         loading={isLoading}
         dataSource={items}

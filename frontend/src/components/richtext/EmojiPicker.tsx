@@ -1,9 +1,9 @@
 'use client';
 
-import { Popover } from 'antd';
 import { Smile } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
+import { Popover } from '@/components/ui/Popover';
 
 /**
  * A small static grid rather than a full emoji library (`emoji-mart`

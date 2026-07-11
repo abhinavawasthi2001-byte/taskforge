@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Tag } from '@/components/ui/Tag';
 import type { AuthUser } from '@/types/auth.types';
-import { resolveAvatarUrl } from '@/utils/resolveAvatarUrl.util';
+import { DICEBEAR_FALLBACK_BORDER, resolveAvatarSrc } from '@/utils/dicebearAvatar.util';
 
 const ROLE_LABELS: Record<AuthUser['role'], string> = {
   owner: 'Owner',
@@ -24,7 +24,7 @@ function DetailRow({ icon, label, value }: { icon: ReactNode; label: string; val
   }
 
   return (
-    <Flex align="center" gap={10}>
+    <Flex align="center" gap={8}>
       <span style={{ color: 'var(--tf-color-text-tertiary)', display: 'inline-flex' }}>{icon}</span>
       <Typography.Text type="secondary" style={{ fontSize: 13, width: 80 }}>
         {label}
@@ -36,18 +36,16 @@ function DetailRow({ icon, label, value }: { icon: ReactNode; label: string; val
 
 /** Read-only summary of the signed-in user for the My Profile page. */
 export function ProfileCard({ user }: { user: AuthUser }) {
-  const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
+  const { src, isFallback } = resolveAvatarSrc(user.avatarUrl, `${user.firstName} ${user.lastName}`, 'initials');
 
   return (
     <Flex vertical gap={20}>
       <Flex align="center" gap={16}>
         <Avatar
           size={64}
-          src={resolveAvatarUrl(user.avatarUrl)}
-          style={{ backgroundColor: 'var(--tf-color-primary)', fontSize: 22, flexShrink: 0 }}
-        >
-          {initials}
-        </Avatar>
+          src={src}
+          style={{ border: isFallback ? DICEBEAR_FALLBACK_BORDER : undefined, flexShrink: 0 }}
+        />
         <Flex vertical gap={2}>
           <Flex align="center" gap={8}>
             <Typography.Title level={5} style={{ margin: 0 }}>
@@ -73,7 +71,7 @@ export function ProfileCard({ user }: { user: AuthUser }) {
 
       {user.bio && <Typography.Paragraph style={{ margin: 0 }}>{user.bio}</Typography.Paragraph>}
 
-      <Flex vertical gap={10}>
+      <Flex vertical gap={8}>
         <DetailRow icon={<Mail size={14} />} label="Email" value={user.email} />
         <DetailRow icon={<Phone size={14} />} label="Phone" value={user.phone} />
         <DetailRow icon={<Briefcase size={14} />} label="Job title" value={user.jobTitle} />

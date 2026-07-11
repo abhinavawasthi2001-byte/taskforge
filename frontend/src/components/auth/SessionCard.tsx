@@ -31,14 +31,14 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
         background: 'var(--tf-color-bg-surface)',
       }}
     >
-      <Flex align="center" gap={14} style={{ minWidth: 0 }}>
+      <Flex align="center" gap={12} style={{ minWidth: 0 }}>
         <Flex
           align="center"
           justify="center"
           style={{
             width: 40,
             height: 40,
-            borderRadius: 10,
+            borderRadius: 'var(--tf-radius-card)',
             background: 'var(--tf-color-primary-soft)',
             color: 'var(--tf-color-primary)',
             flexShrink: 0,

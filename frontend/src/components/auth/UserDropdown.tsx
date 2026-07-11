@@ -1,15 +1,16 @@
 'use client';
 
-import { Dropdown, Flex, Typography, type MenuProps } from 'antd';
-import { ChevronDown, LogOut, MonitorSmartphone, Settings, User } from 'lucide-react';
+import { Flex, Typography, type MenuProps } from 'antd';
+import { ChevronDown, LogOut, MonitorSmartphone, MoreVertical, Settings, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { ROUTES } from '@/constants/routes.constants';
 import { useAuth } from '@/contexts/AuthContext';
+import { DICEBEAR_FALLBACK_BORDER, resolveAvatarSrc } from '@/utils/dicebearAvatar.util';
 import { getErrorMessage } from '@/utils/getErrorMessage.util';
-import { resolveAvatarUrl } from '@/utils/resolveAvatarUrl.util';
 
 interface UserDropdownProps {
   /** 'navbar' renders avatar + chevron; 'sidebar' adds name/role text. */
@@ -29,7 +30,7 @@ export function UserDropdown({ variant = 'navbar' }: UserDropdownProps) {
     return null;
   }
 
-  const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
+  const avatar = resolveAvatarSrc(user.avatarUrl, `${user.firstName} ${user.lastName}`, 'initials');
 
   const menuItems: MenuProps['items'] = [
     {
@@ -93,21 +94,22 @@ export function UserDropdown({ variant = 'navbar' }: UserDropdownProps) {
         style={{ cursor: 'pointer', padding: variant === 'sidebar' ? '12px 20px' : '0 4px' }}
       >
         <Avatar
-          src={resolveAvatarUrl(user.avatarUrl)}
-          style={{ backgroundColor: 'var(--tf-color-primary)', flexShrink: 0 }}
-        >
-          {initials}
-        </Avatar>
+          src={avatar.src}
+          style={{ border: avatar.isFallback ? DICEBEAR_FALLBACK_BORDER : undefined, flexShrink: 0 }}
+        />
 
         {variant === 'sidebar' ? (
-          <Flex vertical style={{ minWidth: 0, flex: 1 }}>
-            <Typography.Text strong ellipsis style={{ fontSize: 13 }}>
-              {user.firstName} {user.lastName}
-            </Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              @{user.username}
-            </Typography.Text>
-          </Flex>
+          <>
+            <Flex vertical style={{ minWidth: 0, flex: 1 }}>
+              <Typography.Text strong ellipsis style={{ fontSize: 13 }}>
+                {user.firstName} {user.lastName}
+              </Typography.Text>
+              <Typography.Text type="secondary" ellipsis style={{ fontSize: 12 }}>
+                {user.email}
+              </Typography.Text>
+            </Flex>
+            <MoreVertical size={16} style={{ color: 'var(--tf-color-text-tertiary)', flexShrink: 0 }} />
+          </>
         ) : (
           <ChevronDown size={14} style={{ color: 'var(--tf-color-text-tertiary)' }} />
         )}

@@ -1,6 +1,7 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
+import type { SemanticTone } from '@/utils/badgeTone.util';
 import type { ProjectHealth } from '@/types/project.types';
 
 const LABELS: Record<ProjectHealth, string> = {
@@ -9,10 +10,10 @@ const LABELS: Record<ProjectHealth, string> = {
   off_track: 'Off Track',
 };
 
-const COLORS: Record<ProjectHealth, string> = {
+const TONE: Record<ProjectHealth, SemanticTone> = {
   on_track: 'success',
   at_risk: 'warning',
-  off_track: 'error',
+  off_track: 'danger',
 };
 
 interface ProjectHealthBadgeProps {
@@ -21,5 +22,5 @@ interface ProjectHealthBadgeProps {
 
 /** Heuristic indicator — see project.service.ts#computeHealth for what drives it until Phase 5's issue data can. */
 export function ProjectHealthBadge({ health }: ProjectHealthBadgeProps) {
-  return <Tag color={COLORS[health]}>{LABELS[health]}</Tag>;
+  return <SoftPill color={TONE[health]}>{LABELS[health]}</SoftPill>;
 }

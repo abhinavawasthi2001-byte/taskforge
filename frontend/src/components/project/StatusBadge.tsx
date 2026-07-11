@@ -1,6 +1,6 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
 import type { ProjectStatusItem } from '@/types/project.types';
 
 interface StatusBadgeProps {
@@ -9,5 +9,5 @@ interface StatusBadgeProps {
 
 /** A project's custom issue-workflow status (e.g. "In Review") — distinct from `ProjectLifecycleStatusBadge`. */
 export function StatusBadge({ status }: StatusBadgeProps) {
-  return <Tag color={status.color}>{status.name}</Tag>;
+  return <SoftPill color={status.color}>{status.name}</SoftPill>;
 }

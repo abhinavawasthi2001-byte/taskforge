@@ -32,9 +32,10 @@
   --tf-radius-card: 8px;
   --tf-radius-pill: 999px;
 
-  /* Typography */
+  /* Typography — `--font-geist-sans` is set by `next/font/google`'s Geist loader in app/layout.tsx */
   --tf-font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    var(--font-geist-sans), Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
 
   /* Brand + status accents */
   --tf-color-primary: #4f46e5;
@@ -61,6 +62,10 @@
   --tf-color-bg-page: #fafafa;
   --tf-color-bg-surface: #ffffff;
   --tf-color-bg-surface-hover: #f2f3f7;
+  /* Sidebar body — a hair off-white so the pure-white logo header strip and page content both read as distinct surfaces against it. */
+  --tf-color-bg-sidebar: #fcfcfd;
+  /* Neutral muted fill — chips/placeholders/"default" tone badges with no semantic color of their own. Was referenced by 8+ components but never actually defined (silently resolved to nothing) before Design System v2.0. */
+  --tf-color-bg-subtle: #f1f2f5;
   --tf-color-border: #e1e7ed;
   --tf-color-text-primary: rgba(17, 24, 39, 0.92);
   --tf-color-text-secondary: rgba(17, 24, 39, 0.62);
@@ -83,6 +88,8 @@
   --tf-color-bg-page: #0b0e14;
   --tf-color-bg-surface: #141824;
   --tf-color-bg-surface-hover: #1b202f;
+  --tf-color-bg-sidebar: #0b1220;
+  --tf-color-bg-subtle: #1e2432;
   --tf-color-border: #262c3d;
   --tf-color-text-primary: rgba(255, 255, 255, 0.92);
   --tf-color-text-secondary: rgba(255, 255, 255, 0.64);

@@ -19,7 +19,7 @@ export function CardGridSkeleton({ count = 8 }: CardGridSkeletonProps) {
             styles={{ body: { padding: 'var(--tf-space-5)' } }}
           >
             <Flex vertical gap={12}>
-              <Skeleton.Avatar active size={44} shape="square" style={{ borderRadius: 10 }} />
+              <Skeleton.Avatar active size={44} shape="square" style={{ borderRadius: 'var(--tf-radius-card)' }} />
               <Flex vertical gap={6}>
                 <Skeleton.Input active size="small" style={{ width: '70%' }} />
                 <Skeleton.Input active size="small" style={{ width: '90%' }} />

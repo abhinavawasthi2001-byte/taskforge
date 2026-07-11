@@ -4,7 +4,7 @@ import { Flex, Typography } from 'antd';
 
 import { Avatar } from '@/components/ui/Avatar';
 import type { WorkspaceMemberUserSummary } from '@/types/workspace.types';
-import { resolveAvatarUrl } from '@/utils/resolveAvatarUrl.util';
+import { DICEBEAR_FALLBACK_BORDER, resolveAvatarSrc } from '@/utils/dicebearAvatar.util';
 
 interface MemberCardProps {
   user: WorkspaceMemberUserSummary;
@@ -12,16 +12,11 @@ interface MemberCardProps {
 
 /** Compact avatar + name + email — the standard "who" cell for member/invitation rows. */
 export function MemberCard({ user }: MemberCardProps) {
-  const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
+  const { src, isFallback } = resolveAvatarSrc(user.avatarUrl, `${user.firstName} ${user.lastName}`, 'initials');
 
   return (
-    <Flex align="center" gap={10}>
-      <Avatar
-        src={resolveAvatarUrl(user.avatarUrl)}
-        style={{ backgroundColor: 'var(--tf-color-primary)', flexShrink: 0 }}
-      >
-        {initials}
-      </Avatar>
+    <Flex align="center" gap={8}>
+      <Avatar src={src} style={{ border: isFallback ? DICEBEAR_FALLBACK_BORDER : undefined, flexShrink: 0 }} />
       <Flex vertical style={{ minWidth: 0 }}>
         <Typography.Text strong ellipsis style={{ fontSize: 13.5 }}>
           {user.firstName} {user.lastName}

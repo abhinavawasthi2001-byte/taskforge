@@ -2,7 +2,7 @@
 
 import { Globe, Lock } from 'lucide-react';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
 import type { WorkspaceVisibility } from '@/types/workspace.types';
 
 interface VisibilityBadgeProps {
@@ -13,11 +13,8 @@ export function VisibilityBadge({ visibility }: VisibilityBadgeProps) {
   const isPublic = visibility === 'public';
 
   return (
-    <Tag
-      icon={isPublic ? <Globe size={12} /> : <Lock size={12} />}
-      color={isPublic ? 'blue' : 'default'}
-    >
+    <SoftPill icon={isPublic ? <Globe size={12} /> : <Lock size={12} />} color={isPublic ? 'info' : 'default'}>
       {isPublic ? 'Public' : 'Private'}
-    </Tag>
+    </SoftPill>
   );
 }

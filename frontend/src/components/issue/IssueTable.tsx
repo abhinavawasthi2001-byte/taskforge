@@ -47,6 +47,7 @@ export function IssueTable({
 }: IssueTableProps) {
   return (
     <DataTable<IssueListItem>
+      storageKey="issue-table"
       rowKey="id"
       loading={loading}
       dataSource={items}

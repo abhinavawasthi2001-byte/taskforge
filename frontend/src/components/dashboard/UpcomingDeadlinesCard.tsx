@@ -31,7 +31,7 @@ export function UpcomingDeadlinesCard({ deadlines }: UpcomingDeadlinesCardProps)
 
           return (
             <Flex key={deadline.id} align="center" justify="space-between" gap={12}>
-              <Flex align="center" gap={10}>
+              <Flex align="center" gap={8}>
                 <span
                   style={{
                     width: 8,

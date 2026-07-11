@@ -1,6 +1,7 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
+import type { SemanticTone } from '@/utils/badgeTone.util';
 import type { ReleaseStatus } from '@/types/release.types';
 
 const STATUS_LABEL: Record<ReleaseStatus, string> = {
@@ -9,12 +10,12 @@ const STATUS_LABEL: Record<ReleaseStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-const STATUS_COLOR: Record<ReleaseStatus, string> = {
-  upcoming: 'blue',
-  released: 'green',
-  cancelled: 'red',
+const STATUS_TONE: Record<ReleaseStatus, SemanticTone> = {
+  upcoming: 'info',
+  released: 'success',
+  cancelled: 'danger',
 };
 
 export function ReleaseStatusBadge({ status }: { status: ReleaseStatus }) {
-  return <Tag color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</Tag>;
+  return <SoftPill color={STATUS_TONE[status]}>{STATUS_LABEL[status]}</SoftPill>;
 }

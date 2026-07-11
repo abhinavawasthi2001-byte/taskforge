@@ -50,7 +50,7 @@ export function ProjectTemplateCard({ template, selected, onSelect }: ProjectTem
       }}
       styles={{ body: { padding: 'var(--tf-space-4)' } }}
     >
-      <Flex vertical gap={10}>
+      <Flex vertical gap={8}>
         <Flex
           align="center"
           justify="center"

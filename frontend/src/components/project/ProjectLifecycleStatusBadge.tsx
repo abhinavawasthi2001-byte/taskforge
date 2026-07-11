@@ -1,6 +1,7 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
+import type { SemanticTone } from '@/utils/badgeTone.util';
 import type { ProjectLifecycleStatus } from '@/types/project.types';
 
 const LABELS: Record<ProjectLifecycleStatus, string> = {
@@ -10,10 +11,10 @@ const LABELS: Record<ProjectLifecycleStatus, string> = {
   archived: 'Archived',
 };
 
-const COLORS: Record<ProjectLifecycleStatus, string> = {
+const TONE: Record<ProjectLifecycleStatus, SemanticTone> = {
   planning: 'default',
   active: 'success',
-  completed: 'blue',
+  completed: 'info',
   archived: 'warning',
 };
 
@@ -23,5 +24,5 @@ interface ProjectLifecycleStatusBadgeProps {
 
 /** The project's own lifecycle stage — distinct from `StatusBadge`, which renders a project's custom issue-workflow statuses. */
 export function ProjectLifecycleStatusBadge({ status }: ProjectLifecycleStatusBadgeProps) {
-  return <Tag color={COLORS[status]}>{LABELS[status]}</Tag>;
+  return <SoftPill color={TONE[status]}>{LABELS[status]}</SoftPill>;
 }

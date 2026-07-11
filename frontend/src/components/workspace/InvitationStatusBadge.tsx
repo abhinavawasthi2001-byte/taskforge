@@ -1,6 +1,7 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
+import type { SemanticTone } from '@/utils/badgeTone.util';
 import type { InvitationStatus } from '@/types/workspace.types';
 
 const STATUS_LABELS: Record<InvitationStatus, string> = {
@@ -11,10 +12,10 @@ const STATUS_LABELS: Record<InvitationStatus, string> = {
   expired: 'Expired',
 };
 
-const STATUS_COLORS: Record<InvitationStatus, string> = {
-  pending: 'processing',
+const STATUS_TONE: Record<InvitationStatus, SemanticTone> = {
+  pending: 'info',
   accepted: 'success',
-  rejected: 'error',
+  rejected: 'danger',
   cancelled: 'default',
   expired: 'warning',
 };
@@ -24,5 +25,5 @@ interface InvitationStatusBadgeProps {
 }
 
 export function InvitationStatusBadge({ status }: InvitationStatusBadgeProps) {
-  return <Tag color={STATUS_COLORS[status]}>{STATUS_LABELS[status]}</Tag>;
+  return <SoftPill color={STATUS_TONE[status]}>{STATUS_LABELS[status]}</SoftPill>;
 }

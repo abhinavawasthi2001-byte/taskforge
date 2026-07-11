@@ -1,6 +1,6 @@
 'use client';
 
-import { Tag } from '@/components/ui/Tag';
+import { SoftPill } from '@/components/ui/SoftPill';
 import type { ProjectLabel } from '@/types/project.types';
 
 interface LabelBadgeProps {
@@ -8,9 +8,5 @@ interface LabelBadgeProps {
 }
 
 export function LabelBadge({ label }: LabelBadgeProps) {
-  return (
-    <Tag color={label.color} style={{ borderRadius: 999 }}>
-      {label.name}
-    </Tag>
-  );
+  return <SoftPill color={label.color}>{label.name}</SoftPill>;
 }

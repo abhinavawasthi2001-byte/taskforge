@@ -2,18 +2,19 @@
 
 import { Flex, Slider, Typography } from 'antd';
 import { Trash2, Upload } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { FileUpload } from '@/components/ui/FileUpload';
 import { messageHelper } from '@/components/ui/messageHelper';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/contexts/AuthContext';
 import { authApi } from '@/services/auth.service';
 import { cropImageToBlob } from '@/utils/cropImage.util';
+import { DICEBEAR_FALLBACK_BORDER, resolveAvatarSrc } from '@/utils/dicebearAvatar.util';
 import { getErrorMessage } from '@/utils/getErrorMessage.util';
-import { resolveAvatarUrl } from '@/utils/resolveAvatarUrl.util';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
@@ -24,7 +25,6 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024;
  */
 export function AvatarUploader() {
   const { user, setUser } = useAuth();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -33,20 +33,11 @@ export function AvatarUploader() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const initials = user ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() : '';
+  const avatar = user
+    ? resolveAvatarSrc(user.avatarUrl, `${user.firstName} ${user.lastName}`, 'initials')
+    : null;
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-
-    if (!file) {
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      messageHelper.error('Image must be smaller than 2 MB');
-      return;
-    }
-
+  const handleFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       setCrop({ x: 0, y: 0 });
@@ -92,17 +83,20 @@ export function AvatarUploader() {
     <Flex align="center" gap={16}>
       <Avatar
         size={72}
-        src={resolveAvatarUrl(user?.avatarUrl ?? null)}
-        style={{ backgroundColor: 'var(--tf-color-primary)', fontSize: 24, flexShrink: 0 }}
-      >
-        {initials}
-      </Avatar>
+        src={avatar?.src}
+        style={{ border: avatar?.isFallback ? DICEBEAR_FALLBACK_BORDER : undefined, flexShrink: 0 }}
+      />
 
       <Flex vertical gap={8}>
         <Flex gap={8}>
-          <Button icon={<Upload size={14} />} onClick={() => fileInputRef.current?.click()}>
-            Upload
-          </Button>
+          <FileUpload
+            accept="image/jpeg,image/png,image/webp"
+            maxSizeBytes={MAX_FILE_BYTES}
+            maxSizeLabel="2 MB"
+            onFile={handleFile}
+            buttonIcon={<Upload size={14} />}
+            ariaLabel="Choose avatar image"
+          />
           {user?.avatarUrl && (
             <Button danger icon={<Trash2 size={14} />} loading={isDeleting} onClick={handleDelete}>
               Remove
@@ -113,15 +107,6 @@ export function AvatarUploader() {
           JPEG, PNG or WebP. Max 2 MB.
         </Typography.Text>
       </Flex>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        style={{ display: 'none' }}
-        onChange={handleFileChange}
-        aria-label="Choose avatar image"
-      />
 
       <Modal
         title="Crop your avatar"

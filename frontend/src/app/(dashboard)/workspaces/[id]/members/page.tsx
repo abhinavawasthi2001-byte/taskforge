@@ -183,6 +183,7 @@ export default function WorkspaceMembersPage() {
       </Flex>
 
       <DataTable<WorkspaceMember>
+        storageKey="workspace-members-table"
         rowKey="id"
         loading={isLoading}
         dataSource={items}

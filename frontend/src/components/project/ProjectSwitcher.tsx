@@ -1,11 +1,12 @@
 'use client';
 
-import { Divider, Dropdown, Flex, Skeleton, Typography } from 'antd';
+import { Divider, Flex, Skeleton, Typography } from 'antd';
 import { Check, ChevronDown, LayoutGrid, Plus, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { Input } from '@/components/ui/Input';
 import { ProjectAvatar } from '@/components/project/ProjectAvatar';
 import { ProjectRoleBadge } from '@/components/project/ProjectRoleBadge';
@@ -142,7 +143,7 @@ export function ProjectSwitcher({ collapsed }: ProjectSwitcherProps) {
               width: 300,
               background: 'var(--tf-color-bg-surface)',
               border: '1px solid var(--tf-color-border)',
-              borderRadius: 10,
+              borderRadius: 'var(--tf-radius-card)',
               boxShadow: 'var(--tf-shadow-md)',
               padding: 8,
             }}
