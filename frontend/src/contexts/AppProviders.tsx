@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { AuthProvider } from '@/contexts/AuthProvider';
+import { NotificationProvider } from '@/contexts/NotificationProvider';
 import { ProjectProvider } from '@/contexts/ProjectProvider';
 import { QueryProvider } from '@/contexts/QueryProvider';
 import { SidebarProvider } from '@/contexts/SidebarProvider';
@@ -16,6 +17,12 @@ interface AppProvidersProps {
  * Single composition root for all app-wide providers.
  * The root layout imports only this component, so adding a new global
  * provider never requires touching layout.tsx.
+ *
+ * `NotificationProvider` (Phase 9) sits directly inside `AuthProvider` —
+ * it needs `isAuthenticated` to know when to connect the shared socket,
+ * but deliberately does NOT depend on the workspace/project providers
+ * below it: notifications are user-scoped and must flow on every page,
+ * including ones with no active workspace.
  */
 export function AppProviders({ children }: AppProvidersProps) {
   return (
@@ -23,11 +30,13 @@ export function AppProviders({ children }: AppProvidersProps) {
       <AntdAppProvider>
         <QueryProvider>
           <AuthProvider>
-            <WorkspaceProvider>
-              <ProjectProvider>
-                <SidebarProvider>{children}</SidebarProvider>
-              </ProjectProvider>
-            </WorkspaceProvider>
+            <NotificationProvider>
+              <WorkspaceProvider>
+                <ProjectProvider>
+                  <SidebarProvider>{children}</SidebarProvider>
+                </ProjectProvider>
+              </WorkspaceProvider>
+            </NotificationProvider>
           </AuthProvider>
         </QueryProvider>
       </AntdAppProvider>

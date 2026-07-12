@@ -7,7 +7,10 @@ import { useEffect, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { AnnouncementBanner } from '@/components/notification/AnnouncementBanner';
 import { CommandPalette } from '@/components/search/CommandPalette';
+import { useWorkspaceContext } from '@/contexts/WorkspaceContext';
+import { useWorkspacePresence } from '@/hooks/useWorkspacePresence';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -26,6 +29,11 @@ interface DashboardLayoutProps {
  */
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const { currentWorkspace } = useWorkspaceContext();
+  // Phase 9: keep the active workspace's socket room joined from ANY page —
+  // it carries presence transitions, `activity:new`, and the announcement
+  // banner's live refresh.
+  useWorkspacePresence(currentWorkspace?.id ?? null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -43,6 +51,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <Sidebar />
       <Layout>
         <Navbar />
+        <AnnouncementBanner />
         <Layout.Content
           style={{ padding: 'var(--tf-space-6)', background: 'var(--tf-color-bg-page)' }}
         >

@@ -183,6 +183,51 @@ export const emailService = {
     });
   },
 
+  /**
+   * Phase 9's generic notification email — the email channel of
+   * `notification.service.ts#dispatch`. One template for every
+   * NotificationType because the title/body are already rendered display
+   * strings frozen at dispatch time; a per-type template would just
+   * re-derive the same sentence.
+   */
+  async sendNotificationEmail(
+    to: string,
+    title: string,
+    body: string,
+    actionUrl: string,
+  ): Promise<void> {
+    await sendEmail({
+      to,
+      subject: title,
+      html: actionEmailHtml(title, body || title, actionUrl, 'View in TaskForge'),
+    });
+  },
+
+  /** Phase 9's daily/weekly digest — a plain list of unread notification titles since the last digest, linking to the Notifications page. */
+  async sendDigestEmail(
+    to: string,
+    frequencyLabel: 'daily' | 'weekly',
+    items: { title: string; body: string }[],
+  ): Promise<void> {
+    const url = `${env.clientOrigin}/notifications`;
+    const list = items
+      .map(
+        (item) =>
+          `<li style="margin-bottom:8px;"><strong>${item.title}</strong>${item.body ? `<br/><span style="color:#6b7280;">${item.body}</span>` : ''}</li>`,
+      )
+      .join('');
+    await sendEmail({
+      to,
+      subject: `Your ${frequencyLabel} TaskForge digest — ${items.length} unread notification${items.length === 1 ? '' : 's'}`,
+      html: actionEmailHtml(
+        `Your ${frequencyLabel} digest`,
+        `While you were away:<ul style="padding-left:18px;">${list}</ul>`,
+        url,
+        'Open Notifications',
+      ),
+    });
+  },
+
   /** "Notify Watchers" from the spec's Watchers section — fired for every watcher (minus the actor) on a new comment or a status change. */
   async sendWatcherNotificationEmail(
     to: string,

@@ -33,7 +33,7 @@ import { recentItemRepository } from '@/repositories/recentItem.repository';
 import { releaseIssueRepository } from '@/repositories/releaseIssue.repository';
 import { sprintIssueRepository } from '@/repositories/sprintIssue.repository';
 import { userRepository } from '@/repositories/user.repository';
-import { emailService } from '@/services/email.service';
+import { issueNotificationsService } from '@/services/issueNotifications.service';
 import { storageService } from '@/services/storage.service';
 import { emitToIssue, emitToProject } from '@/socket/socketManager';
 import { ApiError } from '@/utils/ApiError.util';
@@ -248,25 +248,10 @@ export const issueService = {
       watcherCount: issue.assigneeId && !issue.assigneeId.equals(issue.reporterId) ? 2 : 1,
     });
 
-    if (issue.assigneeId && !issue.assigneeId.equals(new Types.ObjectId(userId))) {
-      const [assignee, actor] = await Promise.all([
-        userRepository.findById(issue.assigneeId),
-        userRepository.findById(userId),
-      ]);
-      if (assignee && actor) {
-        await emailService
-          .sendIssueAssignedEmail(
-            assignee.email,
-            `${actor.firstName} ${actor.lastName}`,
-            issue.key,
-            issue.title,
-            project.workspaceId.toString(),
-            project._id.toString(),
-            issue._id.toString(),
-          )
-          .catch(() => undefined);
-      }
-    }
+    // Phase 9: assignment notification (in-app + socket + preference-gated
+    // email — replaces the Phase 5 direct email, which had no preference
+    // gating), description @mentions, and the unified activity feed row.
+    await issueNotificationsService.onIssueCreated(issue, userId);
 
     emitToProject(project._id.toString(), 'issue:created', { issueId: issue._id.toString() });
 
@@ -547,30 +532,18 @@ export const issueService = {
         action: 'issue.updated',
         metadata: { fields: changedFields },
       });
-    }
 
-    if (
-      input.assigneeId &&
-      input.assigneeId !== existing.assigneeId?.toString() &&
-      input.assigneeId !== actorUserId
-    ) {
-      const [assignee, actor] = await Promise.all([
-        userRepository.findById(input.assigneeId),
-        userRepository.findById(actorUserId),
-      ]);
-      if (assignee && actor) {
-        await emailService
-          .sendIssueAssignedEmail(
-            assignee.email,
-            `${actor.firstName} ${actor.lastName}`,
-            updated.key,
-            updated.title,
-            updated.workspaceId.toString(),
-            projectId,
-            updated._id.toString(),
-          )
-          .catch(() => undefined);
-      }
+      // Phase 9: watcher/assignee/mention notifications + unified activity
+      // feed row, reusing the history `changes` array's frozen display
+      // strings. Replaces the Phase 5 direct assignment email (now
+      // preference-gated inside the dispatcher) and closes the documented
+      // gap where status changes never notified watchers.
+      await issueNotificationsService.onIssueUpdated(
+        updated,
+        existing.description,
+        changes,
+        actorUserId,
+      );
     }
 
     emitToIssue(issueId, 'issue:updated', { issueId, fields: changedFields });

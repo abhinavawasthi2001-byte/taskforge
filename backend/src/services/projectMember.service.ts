@@ -6,9 +6,8 @@ import type { CursorPageDto } from '@/interfaces/workspace.interface';
 import { projectActivityRepository } from '@/repositories/projectActivity.repository';
 import { projectMemberRepository } from '@/repositories/projectMember.repository';
 import { projectRepository } from '@/repositories/project.repository';
-import { userRepository } from '@/repositories/user.repository';
 import { workspaceMemberRepository } from '@/repositories/workspaceMember.repository';
-import { emailService } from '@/services/email.service';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
 import { toProjectDto, toProjectMemberDto } from '@/utils/projectMapper.util';
@@ -82,26 +81,14 @@ export const projectMemberService = {
       metadata: { targetUserId: input.userId, role: input.role },
     });
 
-    const [withUser, actor, targetUser] = await Promise.all([
-      projectMemberRepository.findByIdWithUser(member._id),
-      userRepository.findById(actorUserId),
-      userRepository.findById(input.userId),
-    ]);
+    const withUser = await projectMemberRepository.findByIdWithUser(member._id);
     if (!withUser) {
       throw new ApiError(404, 'Member not found');
     }
 
-    if (actor && targetUser) {
-      emailService
-        .sendAddedToProjectEmail(
-          targetUser.email,
-          `${actor.firstName} ${actor.lastName}`,
-          project.name,
-          project.workspaceId.toString(),
-          project._id.toString(),
-        )
-        .catch(() => undefined);
-    }
+    // Phase 9: replaces the Phase 4 direct email — the added user now gets
+    // the full preference-gated channel set, plus a unified feed row.
+    await collabNotificationsService.onProjectMemberAdded(project, input.userId, actorUserId);
 
     return toProjectMemberDto(withUser);
   },
@@ -173,6 +160,16 @@ export const projectMemberService = {
       action: 'member.removed',
       metadata: { targetUserId: target.userId.toString() },
     });
+
+    // Phase 9: notify the removed user + unified feed row.
+    const project = await projectRepository.findById(projectId);
+    if (project) {
+      await collabNotificationsService.onProjectMemberRemoved(
+        project,
+        target.userId.toString(),
+        actor.userId,
+      );
+    }
   },
 
   async transferOwnership(

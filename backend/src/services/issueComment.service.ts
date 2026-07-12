@@ -5,67 +5,12 @@ import { issueActivityRepository } from '@/repositories/issueActivity.repository
 import { issueCommentRepository } from '@/repositories/issueComment.repository';
 import { issueRepository } from '@/repositories/issue.repository';
 import { issueWatcherRepository } from '@/repositories/issueWatcher.repository';
-import { userRepository } from '@/repositories/user.repository';
-import { emailService } from '@/services/email.service';
+import { issueNotificationsService } from '@/services/issueNotifications.service';
 import { emitToIssue, emitToProject } from '@/socket/socketManager';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
 import { toIssueCommentDto } from '@/utils/issueMapper.util';
 import type { CreateCommentInput, UpdateCommentInput } from '@/validators/issue.validators';
-
-/** Best-effort watcher/mention notifications — fired after the comment is already persisted, never awaited by the caller in a way that would fail the request if delivery fails. */
-async function notifyWatchersAndMentions(
-  issueId: string,
-  actorUserId: string,
-  mentionedUserIds: string[],
-): Promise<void> {
-  const issue = await issueRepository.findById(issueId);
-  if (!issue) return;
-
-  const [actor, watchers] = await Promise.all([
-    userRepository.findById(actorUserId),
-    issueWatcherRepository.listForIssue(issueId),
-  ]);
-  if (!actor) return;
-  const actorName = `${actor.firstName} ${actor.lastName}`;
-
-  const mentioned = new Set(mentionedUserIds);
-  await Promise.all(
-    watchers
-      .filter((watcher) => watcher.userId._id.toString() !== actorUserId)
-      .map((watcher) =>
-        emailService
-          .sendWatcherNotificationEmail(
-            watcher.userId.email,
-            issue.key,
-            `${actorName} commented on ${issue.key}`,
-            issue.workspaceId.toString(),
-            issue.projectId.toString(),
-            issueId,
-          )
-          .catch(() => undefined),
-      ),
-  );
-
-  const mentionedNotWatched = [...mentioned].filter(
-    (userId) => userId !== actorUserId && !watchers.some((w) => w.userId._id.toString() === userId),
-  );
-  const mentionedUsers = await userRepository.findManyByIds(mentionedNotWatched);
-  await Promise.all(
-    mentionedUsers.map((user) =>
-      emailService
-        .sendMentionedInCommentEmail(
-          user.email,
-          actorName,
-          issue.key,
-          issue.workspaceId.toString(),
-          issue.projectId.toString(),
-          issueId,
-        )
-        .catch(() => undefined),
-    ),
-  );
-}
 
 export const issueCommentService = {
   async create(
@@ -106,7 +51,18 @@ export const issueCommentService = {
     emitToIssue(issueId, 'issue:comment_added', { commentId: comment._id.toString() });
     emitToProject(issue.projectId.toString(), 'issue:comment_added', { issueId });
 
-    await notifyWatchersAndMentions(issueId, authorId, input.mentionedUserIds ?? []);
+    // Phase 9: mention ids come from the doc's OWN mention nodes (unioned
+    // with the client-provided array for backward compatibility), and
+    // delivery goes through the preference-gated dispatcher — replacing
+    // Phase 5's email-only `notifyWatchersAndMentions`.
+    await issueNotificationsService.onCommentAdded(
+      issue,
+      comment._id.toString(),
+      input.body,
+      input.bodyText ?? '',
+      input.mentionedUserIds ?? [],
+      authorId,
+    );
 
     const withAuthor = await issueCommentRepository.listForIssue(issueId, { limit: 1 });
     const created = withAuthor.items.find((row) => row._id.toString() === comment._id.toString());

@@ -1,11 +1,15 @@
 import { Router } from 'express';
 
+import { activityRouter, inboxRouter, presenceRouter } from '@/routes/activity.routes';
+import announcementRoutes from '@/routes/announcement.routes';
 import authRoutes from '@/routes/auth.routes';
 import boardRoutes from '@/routes/board.routes';
 import favoriteRoutes from '@/routes/favorite.routes';
 import healthRoutes from '@/routes/health.routes';
 import issueRoutes from '@/routes/issue.routes';
+import notificationRoutes from '@/routes/notification.routes';
 import pinnedItemRoutes from '@/routes/pinnedItem.routes';
+import preferenceRoutes from '@/routes/preference.routes';
 import projectRoutes from '@/routes/project.routes';
 import projectTemplateRoutes from '@/routes/projectTemplate.routes';
 import releaseRoutes from '@/routes/release.routes';
@@ -32,5 +36,11 @@ router.use('/releases', releaseRoutes);
 router.use('/search', searchRoutes);
 router.use('/favorites', favoriteRoutes);
 router.use('/pinned', pinnedItemRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/preferences', preferenceRoutes);
+router.use('/activity', activityRouter);
+router.use('/inbox', inboxRouter);
+router.use('/presence', presenceRouter);
+router.use('/announcements', announcementRoutes);
 
 export default router;

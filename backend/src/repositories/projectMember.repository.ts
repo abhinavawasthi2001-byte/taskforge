@@ -146,4 +146,12 @@ export const projectMemberRepository = {
   async deleteAllForProject(projectId: Types.ObjectId | string): Promise<void> {
     await ProjectMemberModel.deleteMany({ projectId }).exec();
   },
+
+  /** Phase 9 (additive): every active member's userId — the audience for sprint/release fan-out notifications. */
+  async listUserIdsForProject(projectId: Types.ObjectId | string): Promise<string[]> {
+    const rows = await ProjectMemberModel.find({ projectId, status: { $ne: 'suspended' } })
+      .select('userId')
+      .exec();
+    return rows.map((row) => row.userId.toString());
+  },
 };

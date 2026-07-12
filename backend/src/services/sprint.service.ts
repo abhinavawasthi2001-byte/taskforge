@@ -33,6 +33,7 @@ import { sprintRetrospectiveRepository } from '@/repositories/sprintRetrospectiv
 import { sprintStandupRepository } from '@/repositories/sprintStandup.repository';
 import { sprintVelocityRepository } from '@/repositories/sprintVelocity.repository';
 import { userRepository } from '@/repositories/user.repository';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { emitToProject } from '@/socket/socketManager';
 import { ApiError } from '@/utils/ApiError.util';
 import { toBoardCardDto } from '@/utils/boardMapper.util';
@@ -344,6 +345,8 @@ export const sprintService = {
 
     await logActivity(updated._id, userId, 'sprint.started');
     emitToProject(updated.projectId.toString(), 'sprint:started', { sprintId });
+    // Phase 9: project-member fan-out notification + unified activity feed row.
+    await collabNotificationsService.onSprintTransition(updated, userId, 'started');
 
     return toDto(updated);
   },
@@ -396,6 +399,8 @@ export const sprintService = {
       incompleteIssueCount: incompleteIssues.length,
     });
     emitToProject(updated.projectId.toString(), 'sprint:completed', { sprintId });
+    // Phase 9: project-member fan-out notification + unified activity feed row.
+    await collabNotificationsService.onSprintTransition(updated, userId, 'completed');
 
     return toDto(updated);
   },

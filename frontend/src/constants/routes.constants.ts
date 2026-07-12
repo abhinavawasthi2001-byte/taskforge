@@ -30,10 +30,15 @@ export const ROUTES = {
   CUSTOM_FIELDS: '/settings/custom-fields',
   WORKFLOWS: '/settings/workflows',
   NOTIFICATIONS: '/notifications',
+  INBOX: '/inbox',
+  ACTIVITY: '/activity',
+  NOTIFICATION_SETTINGS: '/settings/notifications',
   WORKSPACES: '/workspaces',
   WORKSPACE_CREATE: '/workspaces/new',
   /** Below: routes that take a dynamic segment, so they're builder functions rather than plain strings. */
   workspaceDashboard: (id: string) => `/workspaces/${id}`,
+  /** Phase 9 — workspace announcements (Team Communication). */
+  workspaceAnnouncements: (id: string) => `/workspaces/${id}/announcements`,
   workspaceMembers: (id: string) => `/workspaces/${id}/members`,
   workspaceInvitations: (id: string) => `/workspaces/${id}/invitations`,
   workspaceSettings: (id: string) => `/workspaces/${id}/settings`,

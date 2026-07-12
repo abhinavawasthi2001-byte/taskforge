@@ -28,6 +28,7 @@ import { projectRepository } from '@/repositories/project.repository';
 import { projectStatusRepository } from '@/repositories/projectStatus.repository';
 import { userRepository } from '@/repositories/user.repository';
 import { sprintService } from '@/services/sprint.service';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { emitToProject } from '@/socket/socketManager';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
@@ -189,6 +190,13 @@ export const boardService = {
 
     await logActivity(updated._id, userId, 'board.updated', { fields: Object.keys(input) });
     emitToProject(updated.projectId.toString(), 'board:updated', { boardId });
+    // Phase 9: unified activity feed row.
+    await collabNotificationsService.onBoardUpdated(
+      updated.workspaceId,
+      updated.projectId,
+      userId,
+      updated.name,
+    );
 
     return toFullDto(updated, userId);
   },

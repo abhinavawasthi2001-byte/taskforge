@@ -8,6 +8,7 @@ import { releaseIssueRepository } from '@/repositories/releaseIssue.repository';
 import { releaseNoteRepository } from '@/repositories/releaseNote.repository';
 import { releaseRepository } from '@/repositories/release.repository';
 import { userRepository } from '@/repositories/user.repository';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
 import { toIssueListItemDto } from '@/utils/issueMapper.util';
@@ -84,7 +85,12 @@ export const releaseService = {
     return { items, nextCursor: page.nextCursor };
   },
 
-  async update(releaseId: string, input: UpdateReleaseInput): Promise<ReleaseDto> {
+  async update(
+    releaseId: string,
+    input: UpdateReleaseInput,
+    actorUserId?: string,
+  ): Promise<ReleaseDto> {
+    const existing = await releaseRepository.findById(releaseId);
     const update: Record<string, unknown> = { ...input };
     if (input.targetDate !== undefined) {
       update.targetDate = input.targetDate ? new Date(input.targetDate) : null;
@@ -93,6 +99,13 @@ export const releaseService = {
       update.releasedAt = new Date();
     }
     const updated = await releaseRepository.updateById(releaseId, update);
+
+    // Phase 9: publishing (any status → released transition) notifies every
+    // project member through the preference-gated dispatcher.
+    if (actorUserId && updated && input.status === 'released' && existing?.status !== 'released') {
+      await collabNotificationsService.onReleasePublished(updated, actorUserId);
+    }
+
     return toReleaseDtoResolved(updated);
   },
 

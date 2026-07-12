@@ -4,6 +4,7 @@ import type { IssueAttachmentDto } from '@/interfaces/issue.interface';
 import { issueActivityRepository } from '@/repositories/issueActivity.repository';
 import { issueAttachmentRepository } from '@/repositories/issueAttachment.repository';
 import { issueRepository } from '@/repositories/issue.repository';
+import { issueNotificationsService } from '@/services/issueNotifications.service';
 import { storageService } from '@/services/storage.service';
 import { emitToIssue, emitToProject } from '@/socket/socketManager';
 import { ApiError } from '@/utils/ApiError.util';
@@ -80,6 +81,9 @@ export const issueAttachmentService = {
 
     emitToIssue(issueId, 'issue:attachment_added', { attachmentId: attachment._id.toString() });
     emitToProject(issue.projectId.toString(), 'issue:attachment_added', { issueId });
+
+    // Phase 9: unified activity feed row (feed-worthy, not inbox-worthy).
+    await issueNotificationsService.onAttachmentUploaded(issue, uploaderId, file.originalname);
 
     return loadWithUploader(attachment._id, issueId);
   },

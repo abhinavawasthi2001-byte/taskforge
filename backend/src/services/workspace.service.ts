@@ -10,6 +10,7 @@ import type {
 import { workspaceActivityRepository } from '@/repositories/workspaceActivity.repository';
 import { workspaceMemberRepository } from '@/repositories/workspaceMember.repository';
 import { workspaceRepository } from '@/repositories/workspace.repository';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
 import { slugify, slugWithRandomSuffix } from '@/utils/slug.util';
@@ -142,6 +143,7 @@ export const workspaceService = {
     workspaceId: string,
     input: UpdateWorkspaceInput,
     myRole: WorkspaceRole,
+    actorUserId?: string,
   ): Promise<WorkspaceDto> {
     if (input.slug) {
       const existing = await workspaceRepository.findBySlug(input.slug);
@@ -153,6 +155,11 @@ export const workspaceService = {
     const workspace = await workspaceRepository.updateById(workspaceId, input);
     if (!workspace) {
       throw new ApiError(404, 'Workspace not found');
+    }
+
+    // Phase 9: unified activity feed row.
+    if (actorUserId) {
+      await collabNotificationsService.onWorkspaceUpdated(workspaceId, actorUserId);
     }
 
     return toWorkspaceDto(workspace, myRole);

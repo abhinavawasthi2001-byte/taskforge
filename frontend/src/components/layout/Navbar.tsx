@@ -2,7 +2,6 @@
 
 import { Flex, Layout, Space, Typography, type MenuProps } from 'antd';
 import {
-  Bell,
   ChevronDown,
   Menu as MenuIcon,
   Monitor,
@@ -14,7 +13,7 @@ import {
 import type { ReactNode } from 'react';
 
 import { UserDropdown } from '@/components/auth/UserDropdown';
-import { Badge } from '@/components/ui/Badge';
+import { NotificationBell } from '@/components/notification/NotificationBell';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { IconButton } from '@/components/ui/IconButton';
@@ -47,14 +46,6 @@ const NEW_MENU_ITEMS: MenuProps['items'] = [
   { key: 'issue', label: 'New Issue' },
   { key: 'project', label: 'New Project' },
   { key: 'sprint', label: 'New Sprint' },
-];
-
-const NOTIFICATIONS_MENU_ITEMS: MenuProps['items'] = [
-  { key: 'header', label: <Typography.Text strong>Notifications</Typography.Text>, disabled: true },
-  { type: 'divider' },
-  { key: 'n1', label: 'Neha Sharma commented on BUG-245' },
-  { key: 'n2', label: 'Sprint 24 is 68% complete' },
-  { key: 'n3', label: 'Landing page redesign is due in 3 days' },
 ];
 
 /**
@@ -105,17 +96,7 @@ export function Navbar() {
         </Flex>
 
         <Flex align="center" gap={8}>
-          <Dropdown
-            menu={{ items: NOTIFICATIONS_MENU_ITEMS }}
-            trigger={['click']}
-            placement="bottomRight"
-          >
-            <IconButton aria-label="Notifications">
-              <Badge count={3} size="small">
-                <Bell size={18} />
-              </Badge>
-            </IconButton>
-          </Dropdown>
+          <NotificationBell />
 
           <Dropdown
             menu={{

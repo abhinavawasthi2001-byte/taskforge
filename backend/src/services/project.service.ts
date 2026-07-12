@@ -19,6 +19,7 @@ import { projectPriorityRepository } from '@/repositories/projectPriority.reposi
 import { projectRepository, type ProjectSort } from '@/repositories/project.repository';
 import { projectStatusRepository } from '@/repositories/projectStatus.repository';
 import { projectTemplateRepository } from '@/repositories/projectTemplate.repository';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
 import { toProjectActivityDto, toProjectDto, toProjectMemberDto } from '@/utils/projectMapper.util';
@@ -325,6 +326,9 @@ export const projectService = {
       action: 'project.updated',
       metadata: { fields: Object.keys(input) },
     });
+    // Phase 9: unified activity feed row (same actor choice as the
+    // per-project log above).
+    await collabNotificationsService.onProjectUpdated(project, project.ownerId.toString());
 
     return toProjectDto(project, myRole, memberState);
   },

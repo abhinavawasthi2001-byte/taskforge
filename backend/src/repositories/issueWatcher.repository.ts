@@ -41,6 +41,16 @@ export const issueWatcherRepository = {
     return IssueWatcherModel.countDocuments({ issueId }).exec();
   },
 
+  /** Phase 9 (additive): the Inbox "Watching" tab badge — how many issues this user watches. */
+  countForUser(userId: Types.ObjectId | string): Promise<number> {
+    return IssueWatcherModel.countDocuments({ userId }).exec();
+  },
+
+  /** Phase 9 (additive): the Inbox "Watching" tab list — this user's watch rows, newest first. */
+  listForUser(userId: Types.ObjectId | string, limit: number): Promise<IIssueWatcher[]> {
+    return IssueWatcherModel.find({ userId }).sort({ _id: -1 }).limit(limit).exec();
+  },
+
   async remove(issueId: Types.ObjectId | string, userId: Types.ObjectId | string): Promise<void> {
     await IssueWatcherModel.deleteOne({ issueId, userId }).exec();
   },

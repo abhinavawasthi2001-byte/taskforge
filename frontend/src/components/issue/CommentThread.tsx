@@ -1,7 +1,7 @@
 'use client';
 
 import { Flex, Typography } from 'antd';
-import { CornerDownRight, Pin, Trash2 } from 'lucide-react';
+import { CornerDownRight, Pencil, Pin, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
@@ -17,6 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useIssueComments } from '@/hooks/useIssueComments';
 import { issueApi } from '@/services/issue.service';
 import type { IssueComment, RichTextDoc, UserSummary } from '@/types/issue.types';
+import { extractMentionIds } from '@/utils/extractMentionIds.util';
 import { formatRelativeTime } from '@/utils/formatRelativeTime.util';
 import { resolveFileUrl } from '@/utils/resolveFileUrl.util';
 
@@ -45,9 +46,10 @@ function CommentComposer({
     if (!body || !bodyText.trim() || submitting) return;
     setSubmitting(true);
     try {
-      const mentionedUserIds = mentionCandidates
-        .filter((user) => bodyText.includes(`${user.firstName} ${user.lastName}`))
-        .map((user) => user.id);
+      // Phase 9: mention ids come from the doc's OWN mention nodes (the
+      // editor stores the real user id on each), not plaintext name
+      // matching — the backend re-extracts from the doc authoritatively.
+      const mentionedUserIds = extractMentionIds(body);
       await issueApi.createComment(issueId, { body, bodyText, parentCommentId, mentionedUserIds });
       setBody(null);
       setBodyText('');
@@ -112,7 +114,25 @@ function CommentItem({
   isReply,
 }: CommentItemProps) {
   const [replying, setReplying] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draftBody, setDraftBody] = useState<RichTextDoc | null>(null);
+  const [draftText, setDraftText] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
   const isAuthor = comment.author.id === currentUserId;
+
+  const saveEdit = async () => {
+    if (!draftBody || !draftText.trim() || savingEdit) return;
+    setSavingEdit(true);
+    try {
+      await issueApi.updateComment(comment.id, { body: draftBody, bodyText: draftText });
+      setEditing(false);
+      onChanged();
+    } catch {
+      messageHelper.error('Could not save the edit');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   const toggleReact = async (emoji: string) => {
     await issueApi.reactToComment(comment.id, emoji);
@@ -140,15 +160,46 @@ function CommentItem({
             )}
           </Flex>
 
-          <div
-            style={{
-              background: 'var(--tf-color-bg-subtle)',
-              borderRadius: 8,
-              padding: '8px 12px',
-            }}
-          >
-            <RichTextContent doc={comment.body} emptyText="" />
-          </div>
+          {editing ? (
+            <Flex vertical gap={8}>
+              <RichTextEditor
+                compact
+                value={draftBody}
+                onChange={(doc, text) => {
+                  setDraftBody(doc);
+                  setDraftText(text);
+                }}
+                mentionCandidates={mentionCandidates}
+                onSubmitShortcut={saveEdit}
+                minHeight={70}
+                autoFocus
+              />
+              <Flex gap={8} justify="flex-end">
+                <Button size="small" onClick={() => setEditing(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  loading={savingEdit}
+                  disabled={!draftText.trim()}
+                  onClick={saveEdit}
+                >
+                  Save
+                </Button>
+              </Flex>
+            </Flex>
+          ) : (
+            <div
+              style={{
+                background: 'var(--tf-color-bg-subtle)',
+                borderRadius: 8,
+                padding: '8px 12px',
+              }}
+            >
+              <RichTextContent doc={comment.body} emptyText="" />
+            </div>
+          )}
 
           {comment.reactions.length > 0 && (
             <Flex gap={4}>
@@ -206,6 +257,23 @@ function CommentItem({
             >
               {comment.isResolved ? 'Reopen' : 'Resolve'}
             </Button>
+            {isAuthor && !editing && (
+              <Tooltip title="Edit">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<Pencil size={13} />}
+                  // Save stays disabled until the editor fires a real change
+                  // (draftText starts empty) — a no-op "edit" can't overwrite
+                  // the stored plaintext with a blank.
+                  onClick={() => {
+                    setDraftBody(comment.body);
+                    setDraftText('');
+                    setEditing(true);
+                  }}
+                />
+              </Tooltip>
+            )}
             {isAuthor && (
               <Popconfirm
                 title="Delete this comment?"

@@ -52,7 +52,12 @@ export async function getWorkspace(req: Request, res: Response): Promise<void> {
 /** PATCH /api/workspaces/:id */
 export async function updateWorkspace(req: Request, res: Response): Promise<void> {
   const member = requireWorkspaceMember(req);
-  const workspace = await workspaceService.update(member.workspaceId, req.body, member.role);
+  const workspace = await workspaceService.update(
+    member.workspaceId,
+    req.body,
+    member.role,
+    req.auth?.userId,
+  );
   sendSuccess(res, { message: 'Workspace updated', data: { workspace } });
 }
 

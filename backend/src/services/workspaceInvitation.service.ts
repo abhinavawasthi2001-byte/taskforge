@@ -13,6 +13,7 @@ import { workspaceActivityRepository } from '@/repositories/workspaceActivity.re
 import { workspaceInvitationRepository } from '@/repositories/workspaceInvitation.repository';
 import { workspaceMemberRepository } from '@/repositories/workspaceMember.repository';
 import { workspaceRepository } from '@/repositories/workspace.repository';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { emailService } from '@/services/email.service';
 import { ApiError } from '@/utils/ApiError.util';
 import { generateOpaqueToken, hashToken } from '@/utils/cryptoToken.util';
@@ -110,6 +111,14 @@ export const workspaceInvitationService = {
         action: 'member.invited',
         metadata: { email, role: invite.role },
       });
+      // Phase 9: in-app companion to the invitation email, when the invited
+      // address already belongs to an account.
+      await collabNotificationsService.onWorkspaceInvitationCreated(
+        email,
+        workspace._id.toString(),
+        workspace.name,
+        inviter._id.toString(),
+      );
 
       summary.sent.push(toInvitationDtoLoose(invitation, inviter));
     }
@@ -276,6 +285,11 @@ export const workspaceInvitationService = {
       action: 'member.joined',
       metadata: { via: 'invitation' },
     });
+    // Phase 9: workspace owner/admins learn a member arrived + unified feed row.
+    await collabNotificationsService.onWorkspaceMemberJoined(
+      invitation.workspaceId.toString(),
+      currentUser._id.toString(),
+    );
 
     const withUser = await workspaceMemberRepository.findByIdWithUser(member._id);
     return toWorkspaceMemberDto(withUser!);
@@ -349,6 +363,11 @@ export const workspaceInvitationService = {
       action: 'member.joined',
       metadata: { via: 'invite_link' },
     });
+    // Phase 9: workspace owner/admins learn a member arrived + unified feed row.
+    await collabNotificationsService.onWorkspaceMemberJoined(
+      workspace._id.toString(),
+      currentUser._id.toString(),
+    );
 
     const withUser = await workspaceMemberRepository.findByIdWithUser(member._id);
     return toWorkspaceMemberDto(withUser!);

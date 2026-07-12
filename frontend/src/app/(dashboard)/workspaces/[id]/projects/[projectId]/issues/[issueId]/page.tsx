@@ -24,6 +24,7 @@ import {
   WatchersPanel,
 } from '@/components/issue';
 import { TimeTrackingPanel } from '@/components/issue/TimeTrackingPanel';
+import { IssuePresenceBar } from '@/components/notification/IssuePresenceBar';
 import { ROUTES } from '@/constants/routes.constants';
 import { useIssue } from '@/hooks/useIssue';
 import { useIssueKeyboardShortcuts } from '@/hooks/useIssueKeyboardShortcuts';
@@ -50,7 +51,7 @@ export default function IssueDetailPage() {
   const { data: project } = useProject(projectId);
   const { statuses, priorities, labels } = useProjectTaxonomy(projectId);
   const { data: membersPage } = useProjectMembers(projectId, { limit: 100 });
-  const { typingUserIds, setTyping } = useIssueRealtime(issueId);
+  const { typingUserIds, viewerIds, setTyping } = useIssueRealtime(issueId);
   useRecordRecentItem(workspaceId, 'issue', issueId);
 
   useEffect(() => {
@@ -153,19 +154,11 @@ export default function IssueDetailPage() {
               <RichTextContent doc={issue.description} />
             </Flex>
 
-            {typingUserIds.length > 0 && (
-              <Flex style={{ marginTop: 8 }}>
-                <span
-                  style={{
-                    fontSize: 12,
-                    color: 'var(--tf-color-text-tertiary)',
-                    fontStyle: 'italic',
-                  }}
-                >
-                  Someone is typing…
-                </span>
-              </Flex>
-            )}
+            <IssuePresenceBar
+              viewerIds={viewerIds}
+              typingUserIds={typingUserIds}
+              members={members}
+            />
 
             <Tabs items={tabItems} style={{ marginTop: 20 }} />
           </DashboardCard>

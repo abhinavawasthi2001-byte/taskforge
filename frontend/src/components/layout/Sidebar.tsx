@@ -2,16 +2,19 @@
 
 import { Flex, Layout, Menu, Typography, type MenuProps } from 'antd';
 import {
+  Bell,
   Calendar,
   ChevronsLeft,
   ChevronsRight,
   ChartColumn,
   FileText,
   History,
+  Inbox,
   Kanban,
   LayoutDashboard,
   LayoutGrid,
   ListTodo,
+  Megaphone,
   Rocket,
   Search as SearchIcon,
   Settings,
@@ -67,6 +70,9 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
     workspaceId && projectId ? ROUTES.projectReleases(workspaceId, projectId) : projectsHref;
   // Advanced Search (Phase 8) is workspace-scoped, not project-scoped — same fallback shape as Issues.
   const searchHref = workspaceId ? ROUTES.workspaceSearch(workspaceId) : ROUTES.WORKSPACES;
+  const announcementsHref = workspaceId
+    ? ROUTES.workspaceAnnouncements(workspaceId)
+    : ROUTES.WORKSPACES;
 
   /**
    * Boards/Sprints/Releases fall back to a shared URL (Projects' own list,
@@ -94,6 +100,11 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       label: <Link href={issuesHref}>Issues</Link>,
     },
     {
+      key: ROUTES.INBOX,
+      icon: <Inbox size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.INBOX}>Inbox</Link>,
+    },
+    {
       key: projectsHref,
       icon: <LayoutGrid size={NAV_ICON_SIZE} />,
       label: <Link href={projectsHref}>Projects</Link>,
@@ -119,6 +130,16 @@ function buildPrimaryNavItems(workspaceId: string | null, projectId: string | nu
       key: searchHref,
       icon: <SearchIcon size={NAV_ICON_SIZE} />,
       label: <Link href={searchHref}>Advanced Search</Link>,
+    },
+    {
+      key: ROUTES.ACTIVITY,
+      icon: <History size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.ACTIVITY}>Activity</Link>,
+    },
+    {
+      key: announcementsHref,
+      icon: <Megaphone size={NAV_ICON_SIZE} />,
+      label: <Link href={announcementsHref}>Announcements</Link>,
     },
     {
       key: ROUTES.CALENDAR,
@@ -181,7 +202,7 @@ function buildFavoritesNavItems(workspaceId: string | null): SidebarMenuItem[] {
 }
 
 /**
- * Deliberately just these two — "Active Devices" stays reachable via the
+ * Deliberately compact — "Active Devices" stays reachable via the
  * bottom `UserDropdown`'s own menu instead of being duplicated here.
  * Integrations/Custom Fields/Workflows/a plain `/settings` landing page
  * were dropped rather than kept as dead links — none of them have a page
@@ -195,6 +216,11 @@ function buildSettingsNavItems(workspaceId: string | null): SidebarMenuItem[] {
       key: ROUTES.PROFILE,
       icon: <User size={NAV_ICON_SIZE} />,
       label: <Link href={ROUTES.PROFILE}>My Profile</Link>,
+    },
+    {
+      key: ROUTES.NOTIFICATION_SETTINGS,
+      icon: <Bell size={NAV_ICON_SIZE} />,
+      label: <Link href={ROUTES.NOTIFICATION_SETTINGS}>Notifications</Link>,
     },
     {
       key: workspaceSettingsHref,

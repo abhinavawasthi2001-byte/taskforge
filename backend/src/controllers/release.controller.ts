@@ -43,8 +43,9 @@ export async function getRelease(req: Request, res: Response): Promise<void> {
 
 /** PATCH /api/releases/:id */
 export async function updateRelease(req: Request, res: Response): Promise<void> {
+  const auth = requireAuth(req);
   const release = requireRelease(req);
-  const dto = await releaseService.update(release.id, req.body);
+  const dto = await releaseService.update(release.id, req.body, auth.userId);
   sendSuccess(res, { message: 'Release updated', data: { release: dto } });
 }
 

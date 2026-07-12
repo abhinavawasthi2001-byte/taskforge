@@ -9,6 +9,7 @@ import type {
 import { workspaceActivityRepository } from '@/repositories/workspaceActivity.repository';
 import { workspaceMemberRepository } from '@/repositories/workspaceMember.repository';
 import { workspaceRepository } from '@/repositories/workspace.repository';
+import { collabNotificationsService } from '@/services/collabNotifications.service';
 import { ApiError } from '@/utils/ApiError.util';
 import { resolveLimit } from '@/utils/cursorPagination.util';
 import { toWorkspaceDto, toWorkspaceMemberDto } from '@/utils/workspaceMapper.util';
@@ -106,6 +107,12 @@ export const workspaceMemberService = {
       action: 'member.removed',
       metadata: { targetUserId: target.userId.toString() },
     });
+    // Phase 9: owner/admins learn the member left + unified feed row.
+    await collabNotificationsService.onWorkspaceMemberLeft(
+      workspaceId,
+      target.userId.toString(),
+      actor.userId,
+    );
   },
 
   async transferOwnership(
